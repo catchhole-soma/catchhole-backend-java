@@ -88,5 +88,6 @@
 | 20 VU · 16종 [ga198-vu20-16-2](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-2/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-2/grafana-17.jpg) | 20 / 18.087 | 600초 | 10,852 / 0 / 0 | 426ms | 61.1% / 0 | 완료 |
 | 20 VU · 16종 [ga198-vu20-16-3](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-3/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-3/grafana-17.jpg) | 20 / 18.077 | 600.156초 | 10,849 / 0 / 0 | 438ms | 62.4% / 0 | `incomplete_20vu_window` |
 | 20 VU · 16종 [ga198-vu20-16-4](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-4/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-4/grafana-17.jpg) | 20 / 18.09 | 600초 | 10,854 / 0 / 0 | 431.4ms | 56.7% / 0 | 완료 |
+| 50 VU · 16종 [ga198-vu50-16-2](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-2/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-2/grafana-17.jpg) | 50 / 27.586 | 3.48초 | 96 / 0 / 12 | 1,584ms | 96.7% / 7 | `character` 5초 제한 · 44 VU · `S2: Hikari pending connections` |
 
 정식 유지 구간에 진입하지 못한 회차의 RPS는 증가 구간의 성공 RPS다. 성공·실패·미관측 건수와 p95는 정식 구간 기준이며, 증가 구간 값은 각 JSON에 있다. CPU와 Hikari 대기는 해당 회차의 양쪽 Spring에서 수집한 표본의 최대다.
