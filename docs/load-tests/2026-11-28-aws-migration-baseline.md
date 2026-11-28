@@ -27,7 +27,7 @@
 4. **증거 보존**은 회차별 요청 집계와 Prometheus 시계열, CloudWatch 숫자 파일, Grafana 캡처를 함께 남긴다. API의 p50/p95/p99는 요청 수와 실패율을 같이 표시한다. 운영 트래픽이 섞인 서버 지표와 k6 요청만의 수치를 분리한다.
 5. **순차 배포 검증**은 위 기준과 자료 보존이 끝난 뒤 두 Spring 구성이 남아 있을 때 진행한다.
 
-운영 대상의 각 단계는 실행 전에 강도와 예상 시간의 확인을 받는다. 보호 기준은 노드별 CPU 85% 이상, Hikari 대기 발생, 풀 획득 실패, Spring 재시작, 공개 API 5xx 또는 필수 지표 누락이다. 고정 RPS는 첫 5초 시간 초과·5xx에도 중단한다. 5 RPS에서 보호 신호를 관측기에 각각 모의 주입해 k6의 신규 발사가 끝나는지 먼저 확인한다.
+운영 측정은 사전에 승인받은 강도와 시간 범위에서 진행한다. 보호 기준은 노드별 CPU 85% 이상, Hikari 대기 발생, 풀 획득 실패, Spring 재시작, 공개 API 5xx 또는 필수 지표 누락이다. 고정 RPS는 첫 5초 시간 초과·5xx에도 중단한다. 5 RPS에서 보호 신호를 관측기에 각각 모의 주입해 k6의 신규 발사가 끝나는지 먼저 확인한다.
 
 ## 보호 시험
 
@@ -46,6 +46,7 @@
 | 5 RPS 2차 | 1,500 / 1,500 / 0 | 1,500 / 0 / 0 | 5 / 379.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed5-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed5-2/grafana-17.jpg) |
 | 10 RPS 1차 | 3,000 / 3,000 / 0 | 3,000 / 0 / 0 | 10 / 428.3ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/grafana-17.jpg) |
 | 10 RPS 2차 | 3,000 / 3,000 / 0 | 3,000 / 0 / 0 | 10 / 461.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-2/grafana-17.jpg) |
+| 10 RPS 3차 | 3,000 / 3,000 / 0 | 3,000 / 0 / 0 | 10 / 505.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-3/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-3/grafana-17.jpg) |
 | 20 RPS 1차 | 6,000 / 605 / 0 | 595 / 6 / 4 | 19.699377565885314 / 738.4ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-1/grafana-17.jpg) |
 | 20 RPS 2차 | 6,000 / 3,801 / 0 | 3,789 / 7 / 5 | 19.941370581083856 / 633ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-2/grafana-17.jpg) |
 | 20 RPS 3차 | 6,000 / 2,605 / 0 | 2,595 / 4 / 6 | 19.927967500902326 / 576.5ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-3/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-3/grafana-17.jpg) |
@@ -57,3 +58,16 @@
 ## 이미 종료한 회차의 모니터링 보존
 
 기존 15회차의 시작·종료 시각을 실행 기록과 대조해 Prometheus·CloudWatch의 수치를 각 회차 폴더의 `observability.json`으로 저장했다. 같은 폴더의 Grafana 화면은 해당 구간의 API 패널을 담는다. 이전 구간에 존재하지 않았던 두 번째 대상의 시계열이나 관측되지 않은 지표는 빈 배열·객체로 남겼다. 통계 주기는 Prometheus 15초, RDS·ALB 1분, EC2 5분이다. CloudWatch의 경계 분은 회차 바깥 일부를 함께 포함할 수 있다. [기존 회차별 자료](results/2026-11-28-spring-rolling)
+
+## 고정률 비교에 사용할 값
+
+198화·18종에서 **5분간 무오류로 반복 확인한 최고 단계는 10 RPS**다. 세 회차 모두 각각 3,000건을 성공했다. 회차별 p95는 428.3ms, 461.1ms, 505.1ms이고, 세 회차 p95의 중앙값은 461.1ms다. Spring CPU 표본의 최대는 S1 39.0%, S2 41.0%였으며, 두 대상 모두 Hikari 대기 최대 0이었다. 20 RPS는 세 회차 모두 5초 시간 초과로 중단했다. 계획의 상승 중지 조건에 따라 30 RPS는 실행 대상에서 빠졌다.
+
+## 기존 VU 측정에서 이어 쓰는 회차
+
+| 회차 | 실제 유지 | 성공 RPS | 성공 / 실패 / 종료 미관측 | 첫 5초 시간 초과 |
+| --- | ---: | ---: | ---: | --- |
+| 20 VU · 18종 1차 | 600초 | 17.407 | 10,444 / 1 / 0 | 관계 후보 · 20 VU. [숫자 기록](results/2026-11-28-spring-rolling/c198-18-20-1-retry1/aggregate.json) |
+| 50 VU · 16종 1차 | 83.512초 | 28.99 | 2,421 / 47 / 18 | 인물 상세 · 42 VU. [숫자 기록](results/2026-11-28-spring-rolling/c198-16-50-1/aggregate.json) |
+
+기존 회차의 성공 RPS와 건수는 유지 구간 기준이다. 50 VU의 첫 시간 초과는 증가 구간에서 요청을 시작했을 때의 동시성이다.
