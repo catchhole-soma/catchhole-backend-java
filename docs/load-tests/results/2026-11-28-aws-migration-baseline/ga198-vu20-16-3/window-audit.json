@@ -1,0 +1,10 @@
+{
+  "distinctScenarioOrigins": 1,
+  "measurementStartsByActiveVUs": {
+    "19": 1,
+    "20": 10848
+  },
+  "startedAtOffsetMsFromRampFor19VUs": [
+    120000
+  ]
+}
