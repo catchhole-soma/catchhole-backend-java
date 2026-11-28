@@ -14,6 +14,8 @@
 
 단일 EC2 안에서 두 컨테이너를 교체하는 방법은 저렴하지만 호스트 한 대의 종료를 검증하기 어렵다. Fargate는 교체와 복구를 서비스가 관리하지만 컴퓨팅 환경과 배포 방식을 함께 바꾸게 된다. 이번 실험은 **같은 사양의 EC2 두 대**에 기존 Spring 이미지를 한 개씩 배치한다. 기존 방식과 비교하기 쉽고 이후 Oracle에서도 같은 소스를 사용할 수 있다. CPU 아키텍처가 바뀌면 해당 아키텍처로 빌드한 이미지 digest를 기록한다. Fargate와 관리형 캐시는 장기 운영 대안으로 남긴다. [ADR-0001](0001-api-multi-instance-ecs-fargate.md) · [ADR-0002](0002-shared-redis.md)
 
+운영에서 기존 작품 목록·상세는 공개 GET의 7.20%였다. 분석·검토·설정집·관계 탐색까지 포함한 18개 경로가 82.81%를 차지하므로, 먼저 이 조합으로 한 대가 배포 중 부하를 감당할 수 있는지 측정한다. 배포 판정에는 응답과 커밋을 추적할 수 있는 고정 주기 읽기·쓰기를 추가한다. [운영 근거와 경로별 검증 조건](../load-tests/2026-11-28-grafana-api-mix.md)
+
 ## 요청 경로와 상태
 
 - 공개 HTTPS ALB 하나에 서로 다른 가용 영역의 API A·B를 연결한다. Worker가 쓰는 안정된 주소도 이 ALB로 향한다. 내부 경로와 허용된 Worker 고정 출구 IP가 모두 맞으면 전달하고, 같은 내부 경로의 나머지 요청에는 ALB가 403을 반환한다. 일반 공개 라우팅은 그 뒤에 평가한다. `/api/internal`과 하위 경로 모두 적용한다. Worker의 실제 출구를 ALB 로그로 확인하고 Spring 내부 키와 기존 작업·lease 검사를 유지한다. [ALB 리스너 조건](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-condition-types.html)
