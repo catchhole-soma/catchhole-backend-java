@@ -57,7 +57,7 @@ public class RequestIdFilter extends OncePerRequestFilter {
 
     private boolean shouldLog(HttpServletRequest request, int status) {
         String path = request.getRequestURI();
-        return status >= 400 || !(path.equals("/healthz")
+        return status >= 400 || !(path.equals("/healthz") || path.equals("/readyz")
                 || path.equals("/actuator/health") || path.equals("/actuator/prometheus"));
     }
 }

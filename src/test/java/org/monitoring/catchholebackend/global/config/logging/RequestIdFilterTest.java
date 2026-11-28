@@ -121,7 +121,7 @@ class RequestIdFilterTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"/healthz,200,0", "/healthz,503,1", "/actuator/health,200,0", "/actuator/health,503,1",
+    @CsvSource({"/healthz,200,0", "/healthz,503,1", "/readyz,200,0", "/readyz,503,1", "/actuator/health,200,0", "/actuator/health,503,1",
             "/actuator/prometheus,200,0", "/actuator/prometheus,500,1"})
     @DisplayName("모니터링 성공만 완료 로그를 생략하고 헤더와 실패 로그는 유지한다")
     void limitsMonitoringLogs(String path, int status, int logCount) throws Exception {
