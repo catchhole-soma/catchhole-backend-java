@@ -16,6 +16,8 @@ Redis EC2도 Spring과 같이 SSM Agent가 AWS에 HTTPS 연결을 열어 관리�
 
 11월 28일 새 Redis에서 SSM 명령 실행과 값·만료·삭제 복제를 확인했다. 기존 Spring 한 대만 검증 ALB에서 요청을 받고 두 번째 Spring은 같은 이미지로 기동해 내부 상태와 지표를 제공한다. 최초 Redis 전환, 두 노드의 실제 요청 분배, 순차 배포 중 요청 연속성을 각각 관측한다. [실행 기록](../load-tests/2026-11-28-rolling-api.md#2109-kst--redis-관리-연결과-두-번째-spring-기동)
 
+기존 운영 진입점과 테스트 트래픽의 비교 조건을 유지하기 위해 같은 이미지로 임시 Spring을 예열했다. 승인된 두 EC2 사이의 배포를 시험하기 전에 먼저 Redis 쓰기 서버를 한 곳으로 전환했다. 전환·재기동 구간에서 공개 작품 읽기 1,220건과 쓰기 61건 및 즉시 재조회 61건이 성공했고 테스트 작품의 소개를 복구했다. [최초 이전 관측](../load-tests/2026-11-28-rolling-api.md#운영-redis-전환과-spring-요청-연속성)
+
 ## 결정 배경
 
 한 EC2에서 Caddy·Spring·Redis를 실행하고 Worker는 Spring 사설 포트를 직접 호출한다. 배포가 한 개의 컨테이너를 교체하던 중 Worker의 LLM 정산 호출이 실패했다. 당시 애플리케이션 종료 시작과 새 포트 기동 로그 사이가 45.6초였고 사용자가 겪은 중단 시간과 정산의 최종 DB 상태는 미측정이다. 첫 실험은 배포 전부터 인증된 공개 Spring API의 읽기·쓰기를 관찰한다. Worker는 한 대를 유지하며 내부 연동은 별도 호환 점검으로 둔다. [배포 기록](https://github.com/catchhole-soma/catchhole-backend-java/issues/280) · [현재 워크플로](../../.github/workflows/deploy-api-ec2.yml)
