@@ -3,10 +3,10 @@ const tokenFields = ['grantedTokens', 'usedTokens', 'reservedTokens', 'remaining
 const progressFields = ['pendingComparisonCount', 'processingComparisonCount', 'tokenInterruptedComparisonCount'];
 const sections = ['profile', 'stats', 'skills', 'items', 'statuses'];
 
-export function accountInputs(input, tokenFile) {
+export function accountInputs(input, tokenFile, targetVUs = 20) {
   const fixtures = Array.isArray(input) ? input : [input];
   const tokens = tokenFile.trim().split(/\r?\n/).map(token => token.trim());
-  if ((Array.isArray(input) && fixtures.length !== 20) || tokens.length !== fixtures.length ||
+  if ((Array.isArray(input) && fixtures.length !== targetVUs) || tokens.length !== fixtures.length ||
       tokens.some(token => !token) || new Set(tokens).size !== fixtures.length) {
     throw Error('Invalid account pool size or duplicate token');
   }

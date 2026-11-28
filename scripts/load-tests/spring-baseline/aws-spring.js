@@ -5,7 +5,9 @@ import encoding from 'k6/encoding';
 import execution from 'k6/execution';
 import { accountInputs, makeRoutes, makeSchedule, validResponse } from './routes.mjs';
 
-const accounts = accountInputs(JSON.parse(open(__ENV.FIXTURE_FILE)), open(__ENV.TOKEN_FILE));
+const targetVUs = Number(__ENV.TARGET_VUS || 20);
+if (![20, 50, 100].includes(targetVUs)) throw Error('Unsupported baseline VU count');
+const accounts = accountInputs(JSON.parse(open(__ENV.FIXTURE_FILE)), open(__ENV.TOKEN_FILE), targetVUs);
 const origin = 'https://api.catchhole.com';
 const warmupMs = 120000;
 const measureMs = 600000;
@@ -15,7 +17,7 @@ let schedule; // Each VU has its own JS runtime and a fixed account.
 
 export const options = {
   scenarios: { baseline: { executor: 'ramping-vus', startVUs: 1,
-    stages: [{duration:'2m',target:20},{duration:'10m',target:20}], gracefulStop:'7s' } },
+    stages: [{duration:'2m',target:targetVUs},{duration:'10m',target:targetVUs}], gracefulStop:'7s' } },
   maxRedirects: 0, userAgent: 'CatchHole-AWS-Baseline/1', setupTimeout: accounts.length === 1 ? '115s' : '5m',
   systemTags: ['name','method','status','scenario'],
 };

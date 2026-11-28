@@ -74,5 +74,10 @@ class CompleteEvidenceTest(unittest.TestCase):
         self.assertIsNotNone(baseline.coverage_problem(records[2:],routes,end))
         self.assertIsNotNone(baseline.coverage_problem(records[:-2],routes,{**end,"httpRequests":len(records)//2}))
         self.assertIsNotNone(baseline.coverage_problem(records,routes,{**end,"finished":origin+160000}))
+        for target in (50, 100):
+            with self.subTest(target=target):
+                scaled = [{**e, "activeVUs": target} for e in records]
+                self.assertIsNone(baseline.coverage_problem(scaled, routes, end, target_vus=target))
+                self.assertIsNotNone(baseline.coverage_problem(records, routes, end, target_vus=target))
         reduced=[{**e,"activeVUs":19} if e["phase"]=="measure" else e for e in records]
         self.assertIsNotNone(baseline.coverage_problem(reduced,routes,end))

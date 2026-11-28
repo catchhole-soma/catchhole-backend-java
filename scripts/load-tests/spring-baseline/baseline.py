@@ -1,4 +1,4 @@
-"""Run one 20 VU baseline round on the designated Seoul EC2 generator."""
+"""Run one 20, 50, or 100 VU baseline round on the designated Seoul EC2 generator."""
 import argparse
 import hashlib
 import json
@@ -55,7 +55,7 @@ def percentile(values, q):
     return round(values[lo] + (values[hi] - values[lo]) * (offset - lo), 3)
 
 
-def coverage_problem(records, routes, finish, account_count=1):
+def coverage_problem(records, routes, finish, account_count=1, target_vus=20):
     if len(set(routes)) != 18 or not finish:
         return "missing_k6_completion"
     starts = [e for e in records if e["event"] == "start"]
@@ -76,8 +76,8 @@ def coverage_problem(records, routes, finish, account_count=1):
     if {e["route"] for e in measured} != set(routes):
         return "incomplete_route_coverage"
     origins = {e["scenarioStartMs"] for e in measured}
-    if len(origins) != 1 or any(e["activeVUs"] != 20 for e in measured):
-        return "incomplete_20vu_window"
+    if len(origins) != 1 or any(e["activeVUs"] != target_vus for e in measured):
+        return f"incomplete_{target_vus}vu_window"
     measure_start = origins.pop() + 120_000
     minutes = {(e["started"] - measure_start) // 60_000 for e in measured}
     if minutes != set(range(10)) or finish["finished"] < measure_start + MEASURE_SECONDS * 1000:
@@ -137,8 +137,10 @@ def run_one(args):
             raise ValueError("Use owner-only input files (chmod 600)")
     metadata = json.loads(paths[2].read_text())
     fixtures = json.loads(paths[1].read_text())
+    if args.accounts not in (1, args.vus):
+        raise ValueError("Use one control account or one independent account per target VU")
     if (args.accounts == 1 and not isinstance(fixtures, dict)) or (
-            args.accounts == 20 and (not isinstance(fixtures, list) or len(fixtures) != 20)):
+            args.accounts > 1 and (not isinstance(fixtures, list) or len(fixtures) != args.accounts)):
         raise ValueError("Fixture does not match the requested account count")
     if any(metadata.get(key) is None for key in REQUIRED_MANIFEST):
         raise ValueError("Missing baseline manifest fields")
@@ -157,12 +159,12 @@ def run_one(args):
     out = new_directory(args.output, args.run_id)
     (out / "manifest.json").write_text(json.dumps({
         **metadata, "region": REGION, "generatorType": identity["instanceType"], "k6": version,
-        "startedAtMs": int(time.time()*1000), "runId": args.run_id, "accountCount": args.accounts,
+        "startedAtMs": int(time.time()*1000), "runId": args.run_id, "accountCount": args.accounts, "targetVUs": args.vus,
         "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in [paths[1], ROOT/"aws-spring.js", ROOT/"routes.mjs", Path(__file__)]},
     }, indent=2))
     env = {"PATH":os.environ["PATH"], "HOME":str(Path.home()), "FIXTURE_FILE":str(paths[1]),
-           "TOKEN_FILE":str(paths[0]), "GENERATOR_REGION":REGION, "RUN_ID":args.run_id}
+           "TOKEN_FILE":str(paths[0]), "TARGET_VUS":str(args.vus), "GENERATOR_REGION":REGION, "RUN_ID":args.run_id}
     command = [k6, "run", "--quiet", "--summary-mode=compact", "--log-format=raw",
                "--log-output=stdout", str(ROOT/"aws-spring.js")]
     events, routes = [], []
@@ -216,7 +218,7 @@ def run_one(args):
             if not routes:
                 reason = reason or "k6_failed_before_preflight"
             measured = [e for e in events if e["phase"] == "measure"]
-            problem = coverage_problem(events, routes, finish, args.accounts)
+            problem = coverage_problem(events, routes, finish, args.accounts, args.vus)
             complete = code == 0 and reason is None and problem is None
             summary = summarize(events, routes, complete)
             evidence_ok = complete and all(r["attempts"] and not r["missingResponses"] for r in summary["routes"].values())
@@ -227,7 +229,7 @@ def run_one(args):
                             "firstMeasuredStartMs": min((e["started"] for e in measured), default=None),
                             "lastMeasuredEndMs": max((e["finished"] for e in measured if e["event"]=="end"), default=None),
                             "endedAtMs":int(time.time()*1000), "coverageProblem":problem,
-                            "accountCount":args.accounts, "k6HttpRequests":finish["httpRequests"] if finish else None,
+                            "accountCount":args.accounts, "targetVUs":args.vus, "k6HttpRequests":finish["httpRequests"] if finish else None,
                             "evidenceComplete":evidence_ok,
                             "checksPassed":bool(latency_pass), "preflightPasses":sum(
                                 e["event"]=="end" and e["phase"]=="preflight" and e["ok"] for e in events)})
@@ -246,7 +248,8 @@ if __name__ == "__main__":
     for key in ["fixture","token","manifest","output"]:
         parser.add_argument("--"+key, type=Path, required=True)
     parser.add_argument("--run-id", required=True)
-    parser.add_argument("--accounts", type=int, choices=(1, 20), default=1)
+    parser.add_argument("--vus", type=int, choices=(20, 50, 100), default=20)
+    parser.add_argument("--accounts", type=int, choices=(1, 20, 50, 100), default=1)
     try:
         sys.exit(run_one(parser.parse_args()))
     except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
