@@ -1,0 +1,50 @@
+{
+  "checkedAt": "2026-11-28T20:10:51+09:00",
+  "region": "ap-northeast-2",
+  "availabilityZones": [
+    "ap-northeast-2a",
+    "ap-northeast-2d"
+  ],
+  "cloudFormationStatus": "UPDATE_COMPLETE",
+  "awsResourceCount": 10,
+  "loadBalancer": {
+    "scheme": "internet-facing",
+    "type": "application",
+    "state": "active",
+    "listenerPorts": [
+      80,
+      443
+    ],
+    "targetPort": 8082,
+    "registeredTargets": 0
+  },
+  "certificate": {
+    "status": "ISSUED",
+    "domains": [
+      "api.catchhole.com",
+      "api-rolling.catchhole.com"
+    ],
+    "domainValidation": [
+      "SUCCESS",
+      "SUCCESS"
+    ],
+    "authoritativeCnameTtlSeconds": [
+      600,
+      600
+    ]
+  },
+  "directValidation": {
+    "method": "curl --connect-to with api-rolling.catchhole.com as HTTPS SNI and Host; default CA validation, no redirects followed",
+    "httpHealth": 301,
+    "httpsReadyz": 403,
+    "httpsInternalRoot": 403,
+    "httpsHealthWithEmptyGroup": 503,
+    "sslVerifyResult": 0
+  },
+  "existingProduction": {
+    "authoritativeApiRecord": "A",
+    "healthHttpStatus": 200,
+    "sslVerifyResult": 0
+  },
+  "applicationCutover": false
+}
