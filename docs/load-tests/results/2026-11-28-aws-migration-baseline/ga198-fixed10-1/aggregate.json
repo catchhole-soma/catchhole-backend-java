@@ -1,0 +1,3943 @@
+{
+  "runId": "ga198-fixed10-1",
+  "mode": "fixed",
+  "targetVUs": null,
+  "targetRps": 10,
+  "accountCount": 1,
+  "routeMix": "all",
+  "coverageProblem": null,
+  "complete": true,
+  "checksPassed": true,
+  "stopReason": null,
+  "budget": {
+    "planned": 3000,
+    "started": 3000,
+    "notStarted": 0,
+    "droppedIterations": 0
+  },
+  "endedAtMs": 1795877524518,
+  "k6ExitCode": 0,
+  "k6HttpRequests": 3018,
+  "preflightPasses": 18,
+  "experiment": {
+    "sha256": {
+      "fixture.json": "70b1611ec06157ddfb233025a35835861f8bfd01543c1339050e041b8552fdcb",
+      "aws-spring.js": "49798e8b3ed1f60d2428ae0d505cb78657d3af006cd19eb2e519613c26128f0c",
+      "routes.mjs": "b12541e73554d80daccfcc7cf9cb3d5b41dde38135478fe7349103f4c4a73d46",
+      "baseline.py": "e720b4ffb14a2aab7724d7ee6fbb129147d06235bf359ba736e80f503d1b66d9"
+    },
+    "startedAtMs": 1795877219293,
+    "k6": "k6 v2.1.0 (commit/83a87a41e2, go1.26.4, linux/amd64)",
+    "topology": "C",
+    "ingress": "rolling",
+    "region": "ap-northeast-2",
+    "generatorType": "t3.small",
+    "trafficBefore": {
+      "rps5m": 3.014035087719298,
+      "windowEndUnix": 1795877219.1295066
+    },
+    "creditBalance": {
+      "S1": {
+        "observedAt": "2026-11-28T14:41:00+00:00",
+        "credits": 563.6339897333334
+      },
+      "S2": {
+        "observedAt": "2026-11-28T14:41:00+00:00",
+        "credits": 53.80382496666667
+      },
+      "generator": {
+        "observedAt": "2026-11-28T14:41:00+00:00",
+        "credits": 576
+      }
+    }
+  },
+  "phases": {
+    "preflight": {
+      "startMs": 1795877219372,
+      "durationSeconds": 4.888,
+      "maximumObservedVUs": null,
+      "overall": {
+        "attempts": 18,
+        "successful": 18,
+        "errors": {},
+        "failedResponses": 0,
+        "responseBytesMedian": 7688,
+        "responseBytesMax": 170864,
+        "missingServerIdsOnSuccess": 0,
+        "successFraction": 1,
+        "missingResponses": 0,
+        "successfulRps": 3.6824877250409167,
+        "p50Ms": 45,
+        "p95Ms": 1258.65,
+        "p99Ms": 1551.73,
+        "maxMs": 1625,
+        "p95ReferenceOnly": true,
+        "p99ReferenceOnly": true,
+        "maxStartGapMs": 1632
+      },
+      "firstFailures": [],
+      "failuresByRoute": {},
+      "routes": {
+        "batches": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 16233,
+          "responseBytesMax": 16233,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 56,
+          "p95Ms": 56,
+          "p99Ms": 56,
+          "maxMs": 56,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "character": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 37750,
+          "responseBytesMax": 37750,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 835,
+          "p95Ms": 835,
+          "p99Ms": 835,
+          "maxMs": 835,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "characters": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 8719,
+          "responseBytesMax": 8719,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 18,
+          "p95Ms": 18,
+          "p99Ms": 18,
+          "maxMs": 18,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "episodes": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 100108,
+          "responseBytesMax": 100108,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 37,
+          "p95Ms": 37,
+          "p99Ms": 37,
+          "maxMs": 37,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "family_tree": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 48044,
+          "responseBytesMax": 48044,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 1194,
+          "p95Ms": 1194,
+          "p99Ms": 1194,
+          "maxMs": 1194,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "job": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 6657,
+          "responseBytesMax": 6657,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 19,
+          "p95Ms": 19,
+          "p99Ms": 19,
+          "maxMs": 19,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "job_progress": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 1444,
+          "responseBytesMax": 1444,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 9,
+          "p95Ms": 9,
+          "p99Ms": 9,
+          "maxMs": 9,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "member": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 306,
+          "responseBytesMax": 306,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 50,
+          "p95Ms": 50,
+          "p99Ms": 50,
+          "maxMs": 50,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "payment_access": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 130,
+          "responseBytesMax": 130,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 6,
+          "p95Ms": 6,
+          "p99Ms": 6,
+          "maxMs": 6,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "relationship_candidates": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 24453,
+          "responseBytesMax": 24453,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 1625,
+          "p95Ms": 1625,
+          "p99Ms": 1625,
+          "maxMs": 1625,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "setting_book": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 2694,
+          "responseBytesMax": 2694,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 435,
+          "p95Ms": 435,
+          "p99Ms": 435,
+          "maxMs": 435,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "setting_candidates": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 170864,
+          "responseBytesMax": 170864,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 229,
+          "p95Ms": 229,
+          "p99Ms": 229,
+          "maxMs": 229,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "token_usage": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 300,
+          "responseBytesMax": 300,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 7,
+          "p95Ms": 7,
+          "p99Ms": 7,
+          "maxMs": 7,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "work": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 474,
+          "responseBytesMax": 474,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 9,
+          "p95Ms": 9,
+          "p99Ms": 9,
+          "maxMs": 9,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "works": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 14638,
+          "responseBytesMax": 14638,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 40,
+          "p95Ms": 40,
+          "p99Ms": 40,
+          "maxMs": 40,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "world_candidates": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 77305,
+          "responseBytesMax": 77305,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 103,
+          "p95Ms": 103,
+          "p99Ms": 103,
+          "maxMs": 103,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "world_progress": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 207,
+          "responseBytesMax": 207,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 12,
+          "p95Ms": 12,
+          "p99Ms": 12,
+          "maxMs": 12,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        },
+        "world_setting": {
+          "attempts": 1,
+          "successful": 1,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 2549,
+          "responseBytesMax": 2549,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.20458265139116202,
+          "p50Ms": 87,
+          "p95Ms": 87,
+          "p99Ms": 87,
+          "maxMs": 87,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": null
+        }
+      }
+    },
+    "warmup": {
+      "startMs": null,
+      "durationSeconds": 0,
+      "maximumObservedVUs": null,
+      "overall": {
+        "attempts": 0,
+        "successful": 0,
+        "errors": {},
+        "failedResponses": 0,
+        "responseBytesMedian": null,
+        "responseBytesMax": null,
+        "missingServerIdsOnSuccess": 0,
+        "successFraction": null,
+        "missingResponses": 0,
+        "successfulRps": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null,
+        "p95ReferenceOnly": true,
+        "p99ReferenceOnly": true,
+        "maxStartGapMs": null
+      },
+      "routes": {}
+    },
+    "measure": {
+      "startMs": 1795877224267,
+      "durationSeconds": 300,
+      "maximumObservedVUs": 7,
+      "overall": {
+        "attempts": 3000,
+        "successful": 3000,
+        "errors": {},
+        "failedResponses": 0,
+        "responseBytesMedian": 1444,
+        "responseBytesMax": 170864,
+        "missingServerIdsOnSuccess": 0,
+        "successFraction": 1,
+        "missingResponses": 0,
+        "successfulRps": 10,
+        "p50Ms": 14.5,
+        "p95Ms": 428.3,
+        "p99Ms": 1510.31,
+        "maxMs": 3483,
+        "p95ReferenceOnly": false,
+        "p99ReferenceOnly": false,
+        "maxStartGapMs": 119
+      },
+      "firstFailures": [],
+      "failuresByRoute": {},
+      "routes": {
+        "batches": {
+          "attempts": 132,
+          "successful": 132,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 16233,
+          "responseBytesMax": 16233,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.44,
+          "p50Ms": 52.5,
+          "p95Ms": 141,
+          "p99Ms": 327.69,
+          "maxMs": 368,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 2701
+        },
+        "character": {
+          "attempts": 78,
+          "successful": 78,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 37750,
+          "responseBytesMax": 37750,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.26,
+          "p50Ms": 866.5,
+          "p95Ms": 1669.2,
+          "p99Ms": 2360.02,
+          "maxMs": 2494,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 4201
+        },
+        "characters": {
+          "attempts": 123,
+          "successful": 123,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 8719,
+          "responseBytesMax": 8719,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.41,
+          "p50Ms": 12,
+          "p95Ms": 40.7,
+          "p99Ms": 53.78,
+          "maxMs": 166,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 2801
+        },
+        "episodes": {
+          "attempts": 129,
+          "successful": 129,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 100108,
+          "responseBytesMax": 100108,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.43,
+          "p50Ms": 40,
+          "p95Ms": 125.6,
+          "p99Ms": 248.64,
+          "maxMs": 374,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 2509
+        },
+        "family_tree": {
+          "attempts": 15,
+          "successful": 15,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 48044,
+          "responseBytesMax": 48044,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.05,
+          "p50Ms": 2149,
+          "p95Ms": 3023.8,
+          "p99Ms": 3391.16,
+          "maxMs": 3483,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 20300
+        },
+        "job": {
+          "attempts": 108,
+          "successful": 108,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 6657,
+          "responseBytesMax": 6657,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.36,
+          "p50Ms": 18,
+          "p95Ms": 56,
+          "p99Ms": 125.23,
+          "maxMs": 209,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 3101
+        },
+        "job_progress": {
+          "attempts": 381,
+          "successful": 381,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 1444,
+          "responseBytesMax": 1444,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 1.27,
+          "p50Ms": 12,
+          "p95Ms": 48,
+          "p99Ms": 133,
+          "maxMs": 327,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 1301
+        },
+        "member": {
+          "attempts": 153,
+          "successful": 153,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 306,
+          "responseBytesMax": 306,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.51,
+          "p50Ms": 7,
+          "p95Ms": 21.8,
+          "p99Ms": 135.88,
+          "maxMs": 192,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 2301
+        },
+        "payment_access": {
+          "attempts": 252,
+          "successful": 252,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 130,
+          "responseBytesMax": 130,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.84,
+          "p50Ms": 7,
+          "p95Ms": 28.35,
+          "p99Ms": 142.43,
+          "maxMs": 251,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 1406
+        },
+        "relationship_candidates": {
+          "attempts": 15,
+          "successful": 15,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 24453,
+          "responseBytesMax": 24453,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.05,
+          "p50Ms": 1755,
+          "p95Ms": 2934.7,
+          "p99Ms": 3180.54,
+          "maxMs": 3242,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 20301
+        },
+        "setting_book": {
+          "attempts": 246,
+          "successful": 246,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 2694,
+          "responseBytesMax": 2694,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.82,
+          "p50Ms": 251,
+          "p95Ms": 602,
+          "p99Ms": 972.05,
+          "maxMs": 1151,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 1601
+        },
+        "setting_candidates": {
+          "attempts": 237,
+          "successful": 237,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 170864,
+          "responseBytesMax": 170864,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.79,
+          "p50Ms": 154,
+          "p95Ms": 361.4,
+          "p99Ms": 431.76,
+          "maxMs": 487,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 1601
+        },
+        "token_usage": {
+          "attempts": 270,
+          "successful": 270,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 300,
+          "responseBytesMax": 300,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.9,
+          "p50Ms": 9,
+          "p95Ms": 26.55,
+          "p99Ms": 140.72,
+          "maxMs": 422,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 1501
+        },
+        "work": {
+          "attempts": 66,
+          "successful": 66,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 474,
+          "responseBytesMax": 474,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.22,
+          "p50Ms": 9,
+          "p95Ms": 38.75,
+          "p99Ms": 132.55,
+          "maxMs": 141,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 4901
+        },
+        "works": {
+          "attempts": 195,
+          "successful": 195,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 14638,
+          "responseBytesMax": 14638,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.65,
+          "p50Ms": 9,
+          "p95Ms": 32,
+          "p99Ms": 167.72,
+          "maxMs": 238,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 1801
+        },
+        "world_candidates": {
+          "attempts": 180,
+          "successful": 180,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 77305,
+          "responseBytesMax": 77305,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.6,
+          "p50Ms": 123,
+          "p95Ms": 227.55,
+          "p99Ms": 313.62,
+          "maxMs": 353,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 2101
+        },
+        "world_progress": {
+          "attempts": 381,
+          "successful": 381,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 207,
+          "responseBytesMax": 207,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 1.27,
+          "p50Ms": 12,
+          "p95Ms": 34,
+          "p99Ms": 121,
+          "maxMs": 171,
+          "p95ReferenceOnly": false,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 1301
+        },
+        "world_setting": {
+          "attempts": 39,
+          "successful": 39,
+          "errors": {},
+          "failedResponses": 0,
+          "responseBytesMedian": 2549,
+          "responseBytesMax": 2549,
+          "missingServerIdsOnSuccess": 0,
+          "successFraction": 1,
+          "missingResponses": 0,
+          "successfulRps": 0.13,
+          "p50Ms": 49,
+          "p95Ms": 73.6,
+          "p99Ms": 113.1,
+          "maxMs": 134,
+          "p95ReferenceOnly": true,
+          "p99ReferenceOnly": true,
+          "maxStartGapMs": 7901
+        }
+      }
+    }
+  },
+  "guard": {
+    "reason": null,
+    "baselineExit": 0,
+    "stopSentAtMs": null
+  },
+  "prometheusSamples": [
+    {
+      "unix": 1795877219.1295066,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 596,
+      "generatorCpuTicks": [
+        9843062,
+        67514,
+        3612056,
+        1020909816,
+        1324727,
+        0,
+        186719,
+        1793380
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.026148172980221252,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 274822408,
+          "gcSeconds": 249.98000000000002,
+          "apiRps5m": 1.4842105263157892,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.003005008347245409,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 852997760,
+          "gcSeconds": 98.76,
+          "apiRps5m": 1.5298245614035086,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877224.1698806,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 557,
+      "generatorCpuTicks": [
+        9843120,
+        67514,
+        3612067,
+        1020910733,
+        1324727,
+        0,
+        186720,
+        1793406
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.026148172980221252,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 274822408,
+          "gcSeconds": 249.98000000000002,
+          "apiRps5m": 1.4842105263157892,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.00933955970647098,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 331823880,
+          "gcSeconds": 98.808,
+          "apiRps5m": 1.414035087719298,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877229.1839037,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 542,
+      "generatorCpuTicks": [
+        9843230,
+        67514,
+        3612075,
+        1020911603,
+        1324727,
+        0,
+        186721,
+        1793406
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.0952705001701259,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 376003512,
+          "gcSeconds": 250.119,
+          "apiRps5m": 1.3894736842105262,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.00933955970647098,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 331823880,
+          "gcSeconds": 98.808,
+          "apiRps5m": 1.414035087719298,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877234.1982815,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 528,
+      "generatorCpuTicks": [
+        9843287,
+        67514,
+        3612083,
+        1020912532,
+        1324728,
+        0,
+        186721,
+        1793406
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.0952705001701259,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 376003512,
+          "gcSeconds": 250.119,
+          "apiRps5m": 1.3894736842105262,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.00933955970647098,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 331823880,
+          "gcSeconds": 98.808,
+          "apiRps5m": 1.414035087719298,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877239.2122781,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 526,
+      "generatorCpuTicks": [
+        9843341,
+        67514,
+        3612089,
+        1020913465,
+        1324728,
+        0,
+        186722,
+        1793406
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.0952705001701259,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 376003512,
+          "gcSeconds": 250.119,
+          "apiRps5m": 1.3894736842105262,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.31346351490236385,
+          "poolActive": 4,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 441400072,
+          "gcSeconds": 99.903,
+          "apiRps5m": 1.4701754385964911,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877244.2262166,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 519,
+      "generatorCpuTicks": [
+        9843401,
+        67514,
+        3612098,
+        1020914389,
+        1324728,
+        0,
+        186722,
+        1793406
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.21488716739642977,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 587029432,
+          "gcSeconds": 250.66899999999998,
+          "apiRps5m": 1.5298245614035086,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.31346351490236385,
+          "poolActive": 4,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 441400072,
+          "gcSeconds": 99.903,
+          "apiRps5m": 1.4701754385964911,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877249.2403715,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 514,
+      "generatorCpuTicks": [
+        9843489,
+        67514,
+        3612105,
+        1020915286,
+        1324729,
+        0,
+        186723,
+        1793406
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.21488716739642977,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 587029432,
+          "gcSeconds": 250.66899999999998,
+          "apiRps5m": 1.5298245614035086,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.31346351490236385,
+          "poolActive": 4,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 441400072,
+          "gcSeconds": 99.903,
+          "apiRps5m": 1.4701754385964911,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877254.254634,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 508,
+      "generatorCpuTicks": [
+        9843537,
+        67514,
+        3612113,
+        1020916224,
+        1324729,
+        0,
+        186724,
+        1793407
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.21488716739642977,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 587029432,
+          "gcSeconds": 250.66899999999998,
+          "apiRps5m": 1.5298245614035086,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.2307952622673435,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 679951112,
+          "gcSeconds": 100.607,
+          "apiRps5m": 1.607017543859649,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877259.2683897,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 504,
+      "generatorCpuTicks": [
+        9843586,
+        67514,
+        3612119,
+        1020917160,
+        1324729,
+        0,
+        186724,
+        1793407
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.19817997977755308,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 728325048,
+          "gcSeconds": 251.142,
+          "apiRps5m": 1.6596491228070174,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.2307952622673435,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 679951112,
+          "gcSeconds": 100.607,
+          "apiRps5m": 1.607017543859649,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877264.2822123,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 502,
+      "generatorCpuTicks": [
+        9843644,
+        67514,
+        3612127,
+        1020918081,
+        1324735,
+        0,
+        186725,
+        1793407
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.19817997977755308,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 728325048,
+          "gcSeconds": 251.142,
+          "apiRps5m": 1.6596491228070174,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.2307952622673435,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 679951112,
+          "gcSeconds": 100.607,
+          "apiRps5m": 1.607017543859649,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877269.3011644,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 501,
+      "generatorCpuTicks": [
+        9843704,
+        67514,
+        3612137,
+        1020918997,
+        1324742,
+        0,
+        186726,
+        1793407
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.19817997977755308,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 728325048,
+          "gcSeconds": 251.142,
+          "apiRps5m": 1.6596491228070174,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.18581081081081083,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 407321352,
+          "gcSeconds": 101.14699999999999,
+          "apiRps5m": 1.7473684210526315,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877274.3187332,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 498,
+      "generatorCpuTicks": [
+        9843763,
+        67514,
+        3612144,
+        1020919924,
+        1324742,
+        0,
+        186726,
+        1793407
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.32637251599865275,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 567237536,
+          "gcSeconds": 252.32399999999998,
+          "apiRps5m": 1.7929824561403507,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.18581081081081083,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 407321352,
+          "gcSeconds": 101.14699999999999,
+          "apiRps5m": 1.7473684210526315,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877279.3323774,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 494,
+      "generatorCpuTicks": [
+        9843835,
+        67514,
+        3612152,
+        1020920840,
+        1324742,
+        0,
+        186727,
+        1793407
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.32637251599865275,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 567237536,
+          "gcSeconds": 252.32399999999998,
+          "apiRps5m": 1.7929824561403507,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.18581081081081083,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 407321352,
+          "gcSeconds": 101.14699999999999,
+          "apiRps5m": 1.7473684210526315,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877284.3471746,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 490,
+      "generatorCpuTicks": [
+        9843894,
+        67514,
+        3612160,
+        1020921720,
+        1324742,
+        0,
+        186728,
+        1793475
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.32637251599865275,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 567237536,
+          "gcSeconds": 252.32399999999998,
+          "apiRps5m": 1.7929824561403507,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.1420397172669135,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 454507272,
+          "gcSeconds": 101.65599999999999,
+          "apiRps5m": 1.8736842105263156,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877289.360886,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 489,
+      "generatorCpuTicks": [
+        9843951,
+        67514,
+        3612168,
+        1020922648,
+        1324743,
+        0,
+        186728,
+        1793475
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.3275980729525121,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 1054301096,
+          "gcSeconds": 253.189,
+          "apiRps5m": 1.9298245614035086,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.1420397172669135,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 454507272,
+          "gcSeconds": 101.65599999999999,
+          "apiRps5m": 1.8736842105263156,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877294.3749282,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 486,
+      "generatorCpuTicks": [
+        9844003,
+        67514,
+        3612175,
+        1020923581,
+        1324744,
+        0,
+        186728,
+        1793475
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.3275980729525121,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 1054301096,
+          "gcSeconds": 253.189,
+          "apiRps5m": 1.9298245614035086,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.1420397172669135,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 454507272,
+          "gcSeconds": 101.65599999999999,
+          "apiRps5m": 1.8736842105263156,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877299.3887436,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 486,
+      "generatorCpuTicks": [
+        9844051,
+        67514,
+        3612182,
+        1020924519,
+        1324744,
+        0,
+        186729,
+        1793476
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.3275980729525121,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 1054301096,
+          "gcSeconds": 253.189,
+          "apiRps5m": 1.9298245614035086,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.20855795148247977,
+          "poolActive": 3,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 399063832,
+          "gcSeconds": 102.09200000000001,
+          "apiRps5m": 1.9999999999999998,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877304.4027789,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 485,
+      "generatorCpuTicks": [
+        9844108,
+        67514,
+        3612188,
+        1020925448,
+        1324744,
+        0,
+        186729,
+        1793476
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.27746053073563987,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 744971176,
+          "gcSeconds": 254.164,
+          "apiRps5m": 2.063157894736842,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.20855795148247977,
+          "poolActive": 3,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 399063832,
+          "gcSeconds": 102.09200000000001,
+          "apiRps5m": 1.9999999999999998,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877309.4162312,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 483,
+      "generatorCpuTicks": [
+        9844179,
+        67514,
+        3612195,
+        1020926364,
+        1324744,
+        0,
+        186730,
+        1793476
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.27746053073563987,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 744971176,
+          "gcSeconds": 254.164,
+          "apiRps5m": 2.063157894736842,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.20855795148247977,
+          "poolActive": 3,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 399063832,
+          "gcSeconds": 102.09200000000001,
+          "apiRps5m": 1.9999999999999998,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877314.4305413,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 484,
+      "generatorCpuTicks": [
+        9844227,
+        67514,
+        3612200,
+        1020927301,
+        1324744,
+        0,
+        186731,
+        1793476
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.27746053073563987,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 744971176,
+          "gcSeconds": 254.164,
+          "apiRps5m": 2.063157894736842,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.1470189701897019,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 594098968,
+          "gcSeconds": 102.302,
+          "apiRps5m": 2.1438596491228066,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877319.4439282,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 483,
+      "generatorCpuTicks": [
+        9844284,
+        67514,
+        3612205,
+        1020928231,
+        1324744,
+        0,
+        186732,
+        1793476
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.18752107925801012,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 805788584,
+          "gcSeconds": 254.385,
+          "apiRps5m": 2.182456140350877,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.1470189701897019,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 594098968,
+          "gcSeconds": 102.302,
+          "apiRps5m": 2.1438596491228066,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877324.457472,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 483,
+      "generatorCpuTicks": [
+        9844334,
+        67514,
+        3612212,
+        1020929159,
+        1324751,
+        0,
+        186732,
+        1793476
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.18752107925801012,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 805788584,
+          "gcSeconds": 254.385,
+          "apiRps5m": 2.182456140350877,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.1470189701897019,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 594098968,
+          "gcSeconds": 102.302,
+          "apiRps5m": 2.1438596491228066,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877329.4717727,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 484,
+      "generatorCpuTicks": [
+        9844396,
+        67514,
+        3612221,
+        1020930074,
+        1324757,
+        0,
+        186733,
+        1793476
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.18752107925801012,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 805788584,
+          "gcSeconds": 254.385,
+          "apiRps5m": 2.182456140350877,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.286772130595759,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 795818760,
+          "gcSeconds": 103.252,
+          "apiRps5m": 2.2701754385964907,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877334.489168,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 482,
+      "generatorCpuTicks": [
+        9844446,
+        67514,
+        3612228,
+        1020931012,
+        1324757,
+        0,
+        186733,
+        1793476
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.1632996632996633,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 523197352,
+          "gcSeconds": 254.97199999999998,
+          "apiRps5m": 2.31578947368421,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.286772130595759,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 795818760,
+          "gcSeconds": 103.252,
+          "apiRps5m": 2.2701754385964907,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877339.502793,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 482,
+      "generatorCpuTicks": [
+        9844531,
+        67514,
+        3612236,
+        1020931910,
+        1324758,
+        0,
+        186734,
+        1793476
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.1632996632996633,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 523197352,
+          "gcSeconds": 254.97199999999998,
+          "apiRps5m": 2.31578947368421,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.286772130595759,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 795818760,
+          "gcSeconds": 103.252,
+          "apiRps5m": 2.2701754385964907,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877344.5161388,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 482,
+      "generatorCpuTicks": [
+        9844592,
+        67514,
+        3612244,
+        1020932826,
+        1324759,
+        0,
+        186735,
+        1793491
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.1632996632996633,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 523197352,
+          "gcSeconds": 254.97199999999998,
+          "apiRps5m": 2.31578947368421,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.09435862995298859,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 922172168,
+          "gcSeconds": 103.329,
+          "apiRps5m": 2.4035087719298245,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877349.530036,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 482,
+      "generatorCpuTicks": [
+        9844640,
+        67514,
+        3612250,
+        1020933763,
+        1324759,
+        0,
+        186736,
+        1793491
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24753485209112547,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 1360354264,
+          "gcSeconds": 255.01999999999998,
+          "apiRps5m": 2.452631578947368,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.09435862995298859,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 922172168,
+          "gcSeconds": 103.329,
+          "apiRps5m": 2.4035087719298245,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877354.5440423,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 482,
+      "generatorCpuTicks": [
+        9844695,
+        67514,
+        3612259,
+        1020934695,
+        1324760,
+        0,
+        186736,
+        1793491
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24753485209112547,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 1360354264,
+          "gcSeconds": 255.01999999999998,
+          "apiRps5m": 2.452631578947368,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.09435862995298859,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 922172168,
+          "gcSeconds": 103.329,
+          "apiRps5m": 2.4035087719298245,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877359.5584068,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 482,
+      "generatorCpuTicks": [
+        9844750,
+        67514,
+        3612265,
+        1020935628,
+        1324760,
+        0,
+        186737,
+        1793491
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24753485209112547,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 1360354264,
+          "gcSeconds": 255.01999999999998,
+          "apiRps5m": 2.452631578947368,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.23467660006772773,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 556219144,
+          "gcSeconds": 104.247,
+          "apiRps5m": 2.5298245614035086,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877364.5724096,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 481,
+      "generatorCpuTicks": [
+        9844806,
+        67514,
+        3612271,
+        1020936558,
+        1324760,
+        0,
+        186738,
+        1793491
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.125,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 400150880,
+          "gcSeconds": 255.178,
+          "apiRps5m": 2.5859649122807014,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.23467660006772773,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 556219144,
+          "gcSeconds": 104.247,
+          "apiRps5m": 2.5298245614035086,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877369.5855944,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 466,
+      "generatorCpuTicks": [
+        9844905,
+        67514,
+        3612283,
+        1020937442,
+        1324760,
+        0,
+        186738,
+        1793491
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.125,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 400150880,
+          "gcSeconds": 255.178,
+          "apiRps5m": 2.5859649122807014,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.23467660006772773,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 556219144,
+          "gcSeconds": 104.247,
+          "apiRps5m": 2.5298245614035086,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877374.5990932,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 464,
+      "generatorCpuTicks": [
+        9844961,
+        67514,
+        3612290,
+        1020938373,
+        1324760,
+        0,
+        186739,
+        1793492
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.125,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 400150880,
+          "gcSeconds": 255.178,
+          "apiRps5m": 2.5859649122807014,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.3072987721691678,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 800537352,
+          "gcSeconds": 105.345,
+          "apiRps5m": 2.6666666666666665,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877379.6125243,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 464,
+      "generatorCpuTicks": [
+        9845022,
+        67514,
+        3612297,
+        1020939296,
+        1324760,
+        0,
+        186739,
+        1793492
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.21885521885521883,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 832254976,
+          "gcSeconds": 255.761,
+          "apiRps5m": 2.708771929824561,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.3072987721691678,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 800537352,
+          "gcSeconds": 105.345,
+          "apiRps5m": 2.6666666666666665,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877384.6267717,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 464,
+      "generatorCpuTicks": [
+        9845073,
+        67514,
+        3612303,
+        1020940224,
+        1324766,
+        0,
+        186740,
+        1793492
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.21885521885521883,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 832254976,
+          "gcSeconds": 255.761,
+          "apiRps5m": 2.708771929824561,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.3072987721691678,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 800537352,
+          "gcSeconds": 105.345,
+          "apiRps5m": 2.6666666666666665,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877389.6493409,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 464,
+      "generatorCpuTicks": [
+        9845140,
+        67514,
+        3612312,
+        1020941135,
+        1324772,
+        0,
+        186741,
+        1793492
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.21885521885521883,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 832254976,
+          "gcSeconds": 255.761,
+          "apiRps5m": 2.708771929824561,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.21981738248224553,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 559102760,
+          "gcSeconds": 105.958,
+          "apiRps5m": 2.8491228070175434,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877394.6641881,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 464,
+      "generatorCpuTicks": [
+        9845187,
+        67514,
+        3612318,
+        1020942076,
+        1324772,
+        0,
+        186741,
+        1793492
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24781439139206457,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 881810344,
+          "gcSeconds": 256.677,
+          "apiRps5m": 2.9403508771929823,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.21981738248224553,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 559102760,
+          "gcSeconds": 105.958,
+          "apiRps5m": 2.8491228070175434,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877399.679212,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 464,
+      "generatorCpuTicks": [
+        9845278,
+        67514,
+        3612326,
+        1020942970,
+        1324774,
+        0,
+        186742,
+        1793492
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24781439139206457,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 881810344,
+          "gcSeconds": 256.677,
+          "apiRps5m": 2.9403508771929823,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.21981738248224553,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 559102760,
+          "gcSeconds": 105.958,
+          "apiRps5m": 3.0074074074074075,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877404.6974583,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 465,
+      "generatorCpuTicks": [
+        9845338,
+        67514,
+        3612332,
+        1020943873,
+        1324774,
+        0,
+        186743,
+        1793547
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24781439139206457,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 881810344,
+          "gcSeconds": 256.677,
+          "apiRps5m": 2.9403508771929823,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.36198179979777556,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 967785224,
+          "gcSeconds": 107.27399999999999,
+          "apiRps5m": 3.1122807017543854,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877409.7122402,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 465,
+      "generatorCpuTicks": [
+        9845391,
+        67514,
+        3612339,
+        1020944806,
+        1324774,
+        0,
+        186744,
+        1793547
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.1587193460490463,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 562518952,
+          "gcSeconds": 256.809,
+          "apiRps5m": 3.2035087719298243,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.36198179979777556,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 967785224,
+          "gcSeconds": 107.27399999999999,
+          "apiRps5m": 3.1122807017543854,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877414.7265353,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 465,
+      "generatorCpuTicks": [
+        9845442,
+        67514,
+        3612345,
+        1020945742,
+        1324775,
+        0,
+        186744,
+        1793547
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.1587193460490463,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 562518952,
+          "gcSeconds": 256.809,
+          "apiRps5m": 3.2035087719298243,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.21574858757062146,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 989281032,
+          "gcSeconds": 108.096,
+          "apiRps5m": 3.371929824561403,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877419.740513,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 465,
+      "generatorCpuTicks": [
+        9845500,
+        67514,
+        3612351,
+        1020946668,
+        1324775,
+        0,
+        186744,
+        1793547
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.1587193460490463,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 562518952,
+          "gcSeconds": 256.809,
+          "apiRps5m": 3.2035087719298243,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.21574858757062146,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 989281032,
+          "gcSeconds": 108.096,
+          "apiRps5m": 3.371929824561403,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877424.753584,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 465,
+      "generatorCpuTicks": [
+        9845547,
+        67514,
+        3612359,
+        1020947606,
+        1324775,
+        0,
+        186745,
+        1793548
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24402558061258836,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 557931448,
+          "gcSeconds": 257.523,
+          "apiRps5m": 3.4666666666666663,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.21574858757062146,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 989281032,
+          "gcSeconds": 108.096,
+          "apiRps5m": 3.371929824561403,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877429.7677786,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 465,
+      "generatorCpuTicks": [
+        9845624,
+        67514,
+        3612367,
+        1020948514,
+        1324775,
+        0,
+        186745,
+        1793548
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24402558061258836,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 557931448,
+          "gcSeconds": 257.523,
+          "apiRps5m": 3.4666666666666663,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.27092436974789913,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 549141288,
+          "gcSeconds": 109.104,
+          "apiRps5m": 3.635087719298245,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877434.7827723,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 465,
+      "generatorCpuTicks": [
+        9845677,
+        67514,
+        3612375,
+        1020949448,
+        1324775,
+        0,
+        186746,
+        1793548
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24402558061258836,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 557931448,
+          "gcSeconds": 257.523,
+          "apiRps5m": 3.4666666666666663,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.27092436974789913,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 549141288,
+          "gcSeconds": 109.104,
+          "apiRps5m": 3.635087719298245,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877439.7976933,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 465,
+      "generatorCpuTicks": [
+        9845725,
+        67514,
+        3612380,
+        1020950386,
+        1324775,
+        0,
+        186747,
+        1793548
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.1659919028340081,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 1054432184,
+          "gcSeconds": 257.814,
+          "apiRps5m": 3.726315789473684,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.27092436974789913,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 549141288,
+          "gcSeconds": 109.104,
+          "apiRps5m": 3.635087719298245,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877444.8114533,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 465,
+      "generatorCpuTicks": [
+        9845788,
+        67514,
+        3612388,
+        1020951300,
+        1324782,
+        0,
+        186747,
+        1793548
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.1659919028340081,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 1054432184,
+          "gcSeconds": 257.814,
+          "apiRps5m": 3.726315789473684,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.18249408583981075,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 791624456,
+          "gcSeconds": 109.75800000000001,
+          "apiRps5m": 3.8982456140350874,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877449.8249047,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 466,
+      "generatorCpuTicks": [
+        9845847,
+        67514,
+        3612395,
+        1020952219,
+        1324788,
+        0,
+        186748,
+        1793548
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.1659919028340081,
+          "poolActive": 2,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 1054432184,
+          "gcSeconds": 257.814,
+          "apiRps5m": 3.726315789473684,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.18249408583981075,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 791624456,
+          "gcSeconds": 109.75800000000001,
+          "apiRps5m": 3.8982456140350874,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877454.8390217,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 475,
+      "generatorCpuTicks": [
+        9846005,
+        67514,
+        3612410,
+        1020953055,
+        1324797,
+        0,
+        186749,
+        1793548
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.2342857142857143,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 842488744,
+          "gcSeconds": 258.674,
+          "apiRps5m": 3.989473684210526,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.18249408583981075,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 791624456,
+          "gcSeconds": 109.75800000000001,
+          "apiRps5m": 3.8982456140350874,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877459.9783282,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 462,
+      "generatorCpuTicks": [
+        9846264,
+        67514,
+        3612418,
+        1020953777,
+        1324799,
+        0,
+        186750,
+        1793548
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.2342857142857143,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 842488744,
+          "gcSeconds": 258.674,
+          "apiRps5m": 3.989473684210526,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.27736486486486484,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 416234248,
+          "gcSeconds": 110.744,
+          "apiRps5m": 4.161403508771929,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877464.992567,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 460,
+      "generatorCpuTicks": [
+        9846322,
+        67514,
+        3612426,
+        1020954701,
+        1324799,
+        0,
+        186750,
+        1793561
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.2342857142857143,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 842488744,
+          "gcSeconds": 258.674,
+          "apiRps5m": 3.989473684210526,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.27736486486486484,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 416234248,
+          "gcSeconds": 110.744,
+          "apiRps5m": 4.161403508771929,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877470.006773,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 459,
+      "generatorCpuTicks": [
+        9846372,
+        67514,
+        3612434,
+        1020955637,
+        1324799,
+        0,
+        186752,
+        1793561
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.22883907661425223,
+          "poolActive": 3,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 503274408,
+          "gcSeconds": 259.446,
+          "apiRps5m": 4.252631578947368,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.27736486486486484,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 416234248,
+          "gcSeconds": 110.744,
+          "apiRps5m": 4.161403508771929,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877475.0209105,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 454,
+      "generatorCpuTicks": [
+        9846424,
+        67514,
+        3612441,
+        1020956570,
+        1324800,
+        0,
+        186752,
+        1793561
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.22883907661425223,
+          "poolActive": 3,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 503274408,
+          "gcSeconds": 259.446,
+          "apiRps5m": 4.252631578947368,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.2062841530054645,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 912210696,
+          "gcSeconds": 111.61399999999999,
+          "apiRps5m": 4.424561403508772,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877480.034417,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 454,
+      "generatorCpuTicks": [
+        9846477,
+        67514,
+        3612446,
+        1020957504,
+        1324800,
+        0,
+        186753,
+        1793561
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.22883907661425223,
+          "poolActive": 3,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 503274408,
+          "gcSeconds": 259.446,
+          "apiRps5m": 4.488888888888889,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.2062841530054645,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 912210696,
+          "gcSeconds": 111.61399999999999,
+          "apiRps5m": 4.424561403508772,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877485.0482914,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 448,
+      "generatorCpuTicks": [
+        9846569,
+        67514,
+        3612456,
+        1020958392,
+        1324803,
+        0,
+        186754,
+        1793561
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24446714334354783,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 792157096,
+          "gcSeconds": 260.28700000000003,
+          "apiRps5m": 4.519298245614035,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.2062841530054645,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 912210696,
+          "gcSeconds": 111.61399999999999,
+          "apiRps5m": 4.424561403508772,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877490.0617323,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 446,
+      "generatorCpuTicks": [
+        9846629,
+        67514,
+        3612465,
+        1020959317,
+        1324803,
+        0,
+        186754,
+        1793561
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24446714334354783,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 792157096,
+          "gcSeconds": 260.28700000000003,
+          "apiRps5m": 4.519298245614035,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.247972972972973,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 606550792,
+          "gcSeconds": 112.405,
+          "apiRps5m": 4.6877192982456135,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877495.0761302,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 445,
+      "generatorCpuTicks": [
+        9846679,
+        67514,
+        3612470,
+        1020960255,
+        1324803,
+        0,
+        186755,
+        1793561
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.24446714334354783,
+          "poolActive": 0,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 792157096,
+          "gcSeconds": 261.133,
+          "apiRps5m": 4.7824561403508765,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.247972972972973,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 606550792,
+          "gcSeconds": 112.405,
+          "apiRps5m": 4.6877192982456135,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877500.0921042,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 445,
+      "generatorCpuTicks": [
+        9846737,
+        67514,
+        3612475,
+        1020961183,
+        1324803,
+        0,
+        186756,
+        1793561
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.32303559435862994,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 616520616,
+          "gcSeconds": 261.133,
+          "apiRps5m": 4.7824561403508765,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.247972972972973,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 606550792,
+          "gcSeconds": 112.405,
+          "apiRps5m": 4.6877192982456135,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877505.1065257,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 439,
+      "generatorCpuTicks": [
+        9846798,
+        67514,
+        3612483,
+        1020962100,
+        1324810,
+        0,
+        186757,
+        1793562
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.32303559435862994,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 616520616,
+          "gcSeconds": 261.133,
+          "apiRps5m": 4.7824561403508765,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.2630691399662732,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 918502152,
+          "gcSeconds": 113.281,
+          "apiRps5m": 4.940350877192982,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877510.120558,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 434,
+      "generatorCpuTicks": [
+        9846859,
+        67514,
+        3612490,
+        1020963019,
+        1324815,
+        0,
+        186759,
+        1793562
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.16711590296495957,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 771709864,
+          "gcSeconds": 261.538,
+          "apiRps5m": 5.003508771929824,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.2630691399662732,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 918502152,
+          "gcSeconds": 113.281,
+          "apiRps5m": 4.940350877192983,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877515.1337357,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 418,
+      "generatorCpuTicks": [
+        9846927,
+        67514,
+        3612501,
+        1020963934,
+        1324815,
+        0,
+        186760,
+        1793562
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.16711590296495957,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 771709864,
+          "gcSeconds": 261.538,
+          "apiRps5m": 5.003508771929824,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.2630691399662732,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 918502152,
+          "gcSeconds": 113.281,
+          "apiRps5m": 4.940350877192982,
+          "errors1m": 0
+        }
+      }
+    },
+    {
+      "unix": 1795877520.1589544,
+      "monitorUnavailable": false,
+      "generatorAvailableMiB": 414,
+      "generatorCpuTicks": [
+        9847021,
+        67514,
+        3612510,
+        1020964817,
+        1324818,
+        0,
+        186761,
+        1793569
+      ],
+      "nodes": {
+        "S1": {
+          "up": 1,
+          "started": 1795869786.79,
+          "cpu": 0.16711590296495957,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 771709864,
+          "gcSeconds": 261.538,
+          "apiRps5m": 5.003508771929824,
+          "errors1m": 0
+        },
+        "S2": {
+          "up": 1,
+          "started": 1795871142.137,
+          "cpu": 0.1491731353358083,
+          "poolActive": 1,
+          "poolPending": 0,
+          "poolMax": 10,
+          "poolTimeouts": 0,
+          "heapUsedBytes": 993835976,
+          "gcSeconds": 113.472,
+          "apiRps5m": 5.010526315789473,
+          "errors1m": 0
+        }
+      }
+    }
+  ],
+  "cloudWatch": {
+    "measureStartUtc": "2026-11-28T14:47:04.267000+00:00",
+    "measureEndUtc": "2026-11-28T14:52:04.267000+00:00",
+    "samples": {
+      "RDS": {
+        "CPUUtilization": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Average",
+            "value": 17.03132562292428,
+            "unit": "Percent",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Average",
+            "value": 17.633333333333333,
+            "unit": "Percent",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Average",
+            "value": 16.8,
+            "unit": "Percent",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 24.72372012515811,
+            "unit": "Percent",
+            "insideMeasure": true
+          }
+        ],
+        "DatabaseConnections": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Average",
+            "value": 22,
+            "unit": "Count",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Average",
+            "value": 25,
+            "unit": "Count",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Average",
+            "value": 25,
+            "unit": "Count",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 27,
+            "unit": "Count",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:51:00+00:00",
+            "statistic": "Average",
+            "value": 25,
+            "unit": "Count",
+            "insideMeasure": true
+          }
+        ],
+        "FreeableMemory": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Average",
+            "value": 466440192,
+            "unit": "Bytes",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Average",
+            "value": 392708096,
+            "unit": "Bytes",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Average",
+            "value": 373014528,
+            "unit": "Bytes",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 346423296,
+            "unit": "Bytes",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:51:00+00:00",
+            "statistic": "Average",
+            "value": 359452672,
+            "unit": "Bytes",
+            "insideMeasure": true
+          }
+        ],
+        "FreeStorageSpace": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Average",
+            "value": 26150637568,
+            "unit": "Bytes",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Average",
+            "value": 26146480128,
+            "unit": "Bytes",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Average",
+            "value": 26145935360,
+            "unit": "Bytes",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 26150637568,
+            "unit": "Bytes",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:51:00+00:00",
+            "statistic": "Average",
+            "value": 26144014336,
+            "unit": "Bytes",
+            "insideMeasure": true
+          }
+        ],
+        "ReadIOPS": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Average",
+            "value": 8.14959252037398,
+            "unit": "Count/Second",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Average",
+            "value": 1.2166869447824131,
+            "unit": "Count/Second",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Average",
+            "value": 0.016663611671193613,
+            "unit": "Count/Second",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 124.7770944786094,
+            "unit": "Count/Second",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:51:00+00:00",
+            "statistic": "Average",
+            "value": 59.173669467787114,
+            "unit": "Count/Second",
+            "insideMeasure": true
+          }
+        ],
+        "WriteIOPS": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Average",
+            "value": 2.199890005499725,
+            "unit": "Count/Second",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Average",
+            "value": 2.400040000666678,
+            "unit": "Count/Second",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Average",
+            "value": 12.664344870107147,
+            "unit": "Count/Second",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 2.9165208406246355,
+            "unit": "Count/Second",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:51:00+00:00",
+            "statistic": "Average",
+            "value": 2.701080432172869,
+            "unit": "Count/Second",
+            "insideMeasure": true
+          }
+        ],
+        "ReadLatency": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Average",
+            "value": 0.0006311637080867851,
+            "unit": "Seconds",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Average",
+            "value": 0.000547945205479452,
+            "unit": "Seconds",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Average",
+            "value": 0,
+            "unit": "Seconds",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 0.0005485914543739049,
+            "unit": "Seconds",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:51:00+00:00",
+            "statistic": "Average",
+            "value": 0.0005635390250774866,
+            "unit": "Seconds",
+            "insideMeasure": true
+          }
+        ],
+        "WriteLatency": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Average",
+            "value": 0.00015625,
+            "unit": "Seconds",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Average",
+            "value": 0.00028846153846153843,
+            "unit": "Seconds",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Average",
+            "value": 0.0025118483412322275,
+            "unit": "Seconds",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 0.00013651877133105802,
+            "unit": "Seconds",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:51:00+00:00",
+            "statistic": "Average",
+            "value": 0.00008032128514056225,
+            "unit": "Seconds",
+            "insideMeasure": true
+          }
+        ]
+      },
+      "S1": {
+        "CPUUtilization": [
+          {
+            "utc": "2026-11-28T14:45:00+00:00",
+            "statistic": "Average",
+            "value": 15.577860527816616,
+            "unit": "Percent",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 24.44374368768227,
+            "unit": "Percent",
+            "insideMeasure": false
+          }
+        ],
+        "CPUCreditBalance": [
+          {
+            "utc": "2026-11-28T14:45:00+00:00",
+            "statistic": "Average",
+            "value": 563.6339897333334,
+            "unit": "Count",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 563.8900317,
+            "unit": "Count",
+            "insideMeasure": false
+          }
+        ]
+      },
+      "S2": {
+        "CPUUtilization": [
+          {
+            "utc": "2026-11-28T14:45:00+00:00",
+            "statistic": "Average",
+            "value": 13.067006715609143,
+            "unit": "Percent",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 26.30136172321712,
+            "unit": "Percent",
+            "insideMeasure": false
+          }
+        ],
+        "CPUCreditBalance": [
+          {
+            "utc": "2026-11-28T14:45:00+00:00",
+            "statistic": "Average",
+            "value": 53.80382496666667,
+            "unit": "Count",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 54.290375966666666,
+            "unit": "Count",
+            "insideMeasure": false
+          }
+        ]
+      },
+      "generator": {
+        "CPUUtilization": [
+          {
+            "utc": "2026-11-28T14:45:00+00:00",
+            "statistic": "Average",
+            "value": 6.089673838399064,
+            "unit": "Percent",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 9.721115840171612,
+            "unit": "Percent",
+            "insideMeasure": false
+          }
+        ],
+        "CPUCreditBalance": [
+          {
+            "utc": "2026-11-28T14:45:00+00:00",
+            "statistic": "Average",
+            "value": 576,
+            "unit": "Count",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 576,
+            "unit": "Count",
+            "insideMeasure": false
+          }
+        ]
+      },
+      "ALB": {
+        "RequestCount": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Sum",
+            "value": 568,
+            "unit": "Count",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Sum",
+            "value": 599,
+            "unit": "Count",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Sum",
+            "value": 602,
+            "unit": "Count",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Sum",
+            "value": 600,
+            "unit": "Count",
+            "insideMeasure": true
+          }
+        ],
+        "TargetResponseTime": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Average",
+            "value": 0.11010626232394366,
+            "unit": "Seconds",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Average",
+            "value": 0.10688072954924875,
+            "unit": "Seconds",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Average",
+            "value": 0.11337183056478406,
+            "unit": "Seconds",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Average",
+            "value": 0.10546434,
+            "unit": "Seconds",
+            "insideMeasure": true
+          }
+        ],
+        "HealthyHostCount": [
+          {
+            "utc": "2026-11-28T14:47:00+00:00",
+            "statistic": "Minimum",
+            "value": 2,
+            "unit": "Count",
+            "insideMeasure": false
+          },
+          {
+            "utc": "2026-11-28T14:48:00+00:00",
+            "statistic": "Minimum",
+            "value": 2,
+            "unit": "Count",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:49:00+00:00",
+            "statistic": "Minimum",
+            "value": 2,
+            "unit": "Count",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T14:50:00+00:00",
+            "statistic": "Minimum",
+            "value": 2,
+            "unit": "Count",
+            "insideMeasure": true
+          }
+        ],
+        "HTTPCode_Target_5XX_Count": []
+      }
+    }
+  }
+}

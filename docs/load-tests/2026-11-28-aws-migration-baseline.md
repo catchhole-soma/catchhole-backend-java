@@ -44,6 +44,7 @@
 | --- | ---: | ---: | ---: | --- |
 | 5 RPS 1차 | 1,500 / 1,501 / 0 | 1,501 / 0 / 0 | 5.002749679204093 / 387ms | 300.001초에 추가로 한 건이 시작돼 정확한 300초 기준에서 제외. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed5-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed5-1/grafana-17.jpg) |
 | 5 RPS 2차 | 1,500 / 1,500 / 0 | 1,500 / 0 / 0 | 5 / 379.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed5-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed5-2/grafana-17.jpg) |
+| 10 RPS 1차 | 3,000 / 3,000 / 0 | 3,000 / 0 / 0 | 10 / 428.3ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/grafana-17.jpg) |
 
 ## 이미 종료한 회차의 모니터링 보존
 
