@@ -7526,6 +7526,20 @@
             "value": 32.36954747589147,
             "unit": "Percent",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:32:00+00:00",
+            "statistic": "Average",
+            "value": 25.32542209036817,
+            "unit": "Percent",
+            "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Average",
+            "value": 8.51969292389853,
+            "unit": "Percent",
+            "insideMeasure": false
           }
         ],
         "DatabaseConnections": [
@@ -7598,6 +7612,13 @@
             "value": 31,
             "unit": "Count",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Average",
+            "value": 31,
+            "unit": "Count",
+            "insideMeasure": false
           }
         ],
         "FreeableMemory": [
@@ -7670,6 +7691,13 @@
             "value": 244383744,
             "unit": "Bytes",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Average",
+            "value": 272015360,
+            "unit": "Bytes",
+            "insideMeasure": false
           }
         ],
         "FreeStorageSpace": [
@@ -7742,6 +7770,13 @@
             "value": 26150592512,
             "unit": "Bytes",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Average",
+            "value": 26150592512,
+            "unit": "Bytes",
+            "insideMeasure": false
           }
         ],
         "ReadIOPS": [
@@ -7814,6 +7849,13 @@
             "value": 0.21686184232475894,
             "unit": "Count/Second",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Average",
+            "value": 0.7333822254816987,
+            "unit": "Count/Second",
+            "insideMeasure": false
           }
         ],
         "WriteIOPS": [
@@ -7886,6 +7928,13 @@
             "value": 3.7200146798785574,
             "unit": "Count/Second",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Average",
+            "value": 1.900126675111674,
+            "unit": "Count/Second",
+            "insideMeasure": false
           }
         ],
         "ReadLatency": [
@@ -7958,6 +8007,13 @@
             "value": 0,
             "unit": "Seconds",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Average",
+            "value": 0.0003333333333333333,
+            "unit": "Seconds",
+            "insideMeasure": false
           }
         ],
         "WriteLatency": [
@@ -8030,6 +8086,13 @@
             "value": 0.002437810945273632,
             "unit": "Seconds",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Average",
+            "value": 0.000054347826086956524,
+            "unit": "Seconds",
+            "insideMeasure": false
           }
         ]
       },
@@ -8052,7 +8115,7 @@
           {
             "utc": "2026-11-28T15:30:00+00:00",
             "statistic": "Average",
-            "value": 47.7661190539554,
+            "value": 35.73068280811467,
             "unit": "Percent",
             "insideMeasure": false
           }
@@ -8100,7 +8163,7 @@
           {
             "utc": "2026-11-28T15:30:00+00:00",
             "statistic": "Average",
-            "value": 41.46522450989127,
+            "value": 27.272262653520578,
             "unit": "Percent",
             "insideMeasure": false
           }
@@ -8148,7 +8211,7 @@
           {
             "utc": "2026-11-28T15:30:00+00:00",
             "statistic": "Average",
-            "value": 12.104493484928526,
+            "value": 9.791698065542647,
             "unit": "Percent",
             "insideMeasure": false
           }
@@ -8245,9 +8308,16 @@
           {
             "utc": "2026-11-28T15:32:00+00:00",
             "statistic": "Sum",
-            "value": 311,
+            "value": 1051,
             "unit": "Count",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Sum",
+            "value": 65,
+            "unit": "Count",
+            "insideMeasure": false
           }
         ],
         "TargetResponseTime": [
@@ -8317,9 +8387,16 @@
           {
             "utc": "2026-11-28T15:32:00+00:00",
             "statistic": "Average",
-            "value": 0.15196967524115756,
+            "value": 0.13611679448144626,
             "unit": "Seconds",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Average",
+            "value": 0.25707866153846154,
+            "unit": "Seconds",
+            "insideMeasure": false
           }
         ],
         "HealthyHostCount": [
@@ -8392,6 +8469,13 @@
             "value": 2,
             "unit": "Count",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T15:33:00+00:00",
+            "statistic": "Minimum",
+            "value": 2,
+            "unit": "Count",
+            "insideMeasure": false
           }
         ],
         "HTTPCode_Target_5XX_Count": []
