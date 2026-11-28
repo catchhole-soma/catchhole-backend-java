@@ -2240,21 +2240,85 @@
     "measureEndUtc": "2026-11-28T16:49:17.767000+00:00",
     "samples": {
       "RDS": {
-        "CPUUtilization": [],
-        "DatabaseConnections": [],
-        "FreeableMemory": [],
-        "FreeStorageSpace": [],
-        "ReadIOPS": [],
-        "WriteIOPS": [],
-        "ReadLatency": [],
-        "WriteLatency": []
+        "CPUUtilization": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Average",
+            "value": 17.399130043497827,
+            "unit": "Percent",
+            "insideMeasure": false
+          }
+        ],
+        "DatabaseConnections": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Average",
+            "value": 32,
+            "unit": "Count",
+            "insideMeasure": false
+          }
+        ],
+        "FreeableMemory": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Average",
+            "value": 339668992,
+            "unit": "Bytes",
+            "insideMeasure": false
+          }
+        ],
+        "FreeStorageSpace": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Average",
+            "value": 26217631744,
+            "unit": "Bytes",
+            "insideMeasure": false
+          }
+        ],
+        "ReadIOPS": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Average",
+            "value": 0.0333433363342336,
+            "unit": "Count/Second",
+            "insideMeasure": false
+          }
+        ],
+        "WriteIOPS": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Average",
+            "value": 2.350705211563469,
+            "unit": "Count/Second",
+            "insideMeasure": false
+          }
+        ],
+        "ReadLatency": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Average",
+            "value": 0,
+            "unit": "Seconds",
+            "insideMeasure": false
+          }
+        ],
+        "WriteLatency": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Average",
+            "value": 0.0003205128205128205,
+            "unit": "Seconds",
+            "insideMeasure": false
+          }
+        ]
       },
       "S1": {
         "CPUUtilization": [
           {
             "utc": "2026-11-28T16:45:00+00:00",
             "statistic": "Average",
-            "value": 15.285379303983948,
+            "value": 21.97663677652049,
             "unit": "Percent",
             "insideMeasure": false
           }
@@ -2274,7 +2338,7 @@
           {
             "utc": "2026-11-28T16:45:00+00:00",
             "statistic": "Average",
-            "value": 19.175293977831835,
+            "value": 25.527621910563028,
             "unit": "Percent",
             "insideMeasure": false
           }
@@ -2294,7 +2358,7 @@
           {
             "utc": "2026-11-28T16:45:00+00:00",
             "statistic": "Average",
-            "value": 6.952641542546013,
+            "value": 9.174943284242806,
             "unit": "Percent",
             "insideMeasure": false
           }
@@ -2310,9 +2374,33 @@
         ]
       },
       "ALB": {
-        "RequestCount": [],
-        "TargetResponseTime": [],
-        "HealthyHostCount": [],
+        "RequestCount": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Sum",
+            "value": 584,
+            "unit": "Count",
+            "insideMeasure": false
+          }
+        ],
+        "TargetResponseTime": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Average",
+            "value": 0.39139743008849553,
+            "unit": "Seconds",
+            "insideMeasure": false
+          }
+        ],
+        "HealthyHostCount": [
+          {
+            "utc": "2026-11-28T16:49:00+00:00",
+            "statistic": "Minimum",
+            "value": 2,
+            "unit": "Count",
+            "insideMeasure": false
+          }
+        ],
         "HTTPCode_Target_5XX_Count": []
       }
     }

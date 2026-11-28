@@ -78,6 +78,8 @@
 
 16종 20 VU는 유효한 세 회차에서 총 32,510건 모두 성공했다. 성공 처리량은 18.007~18.090 RPS, 회차별 성공 p95의 중앙값은 431.35ms였다. 세 번째 시도는 10,849건 모두 성공했지만 증가가 끝나는 정확히 120,000ms에 시작한 요청 1건이 19 VU로 기록됐다. 이 결과는 경계 구간 표본으로 별도 보존했고, 정식 세 번째 기준에는 600초 유지 조건을 통과한 보충 회차를 사용했다. [경계 구간 수치](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-3/window-audit.json)
 
+16종 50 VU의 세 회차에서 각각 42·44·43 VU로 시작한 인물 상세 요청이 처음 5초를 초과했다. 후속 2차는 50 VU 유지 구간 3.480초에서 S2의 Hikari 대기 7개, 3차는 증가 구간 최대 47 VU에서 S2 대기 9개를 관측해 자동 중단했다. 종료 신호의 CPU 표본은 각각 S2 96.7%·96.0%였다. 두 회차 모두 k6 종료 코드 105를 확인했다. 표의 성공 RPS는 실제 부분 구간 기준이다.
+
 ## VU와 단건 재현 기준
 
 | 회차 | 실제 최대 VU / 성공 RPS | 정식 구간 | 성공 / 실패 / 종료 미관측 | 성공 p95 | CPU 최대 / Hikari 대기 최대 | 첫 5초 시간 초과·5xx와 중단 |
@@ -89,5 +91,6 @@
 | 20 VU · 16종 [ga198-vu20-16-3](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-3/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-3/grafana-17.jpg) | 20 / 18.077 | 600.156초 | 10,849 / 0 / 0 | 438ms | 62.4% / 0 | `incomplete_20vu_window` |
 | 20 VU · 16종 [ga198-vu20-16-4](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-4/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-4/grafana-17.jpg) | 20 / 18.09 | 600초 | 10,854 / 0 / 0 | 431.4ms | 56.7% / 0 | 완료 |
 | 50 VU · 16종 [ga198-vu50-16-2](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-2/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-2/grafana-17.jpg) | 50 / 27.586 | 3.48초 | 96 / 0 / 12 | 1,584ms | 96.7% / 7 | `character` 5초 제한 · 44 VU · `S2: Hikari pending connections` |
+| 50 VU · 16종 [ga198-vu50-16-3](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-3/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-3/grafana-17.jpg) | 47 / 20.174 | 0초 | 0 / 0 / 0 | — | 96% / 9 | `character` 5초 제한 · 43 VU · `S2: Hikari pending connections` |
 
 정식 유지 구간에 진입하지 못한 회차의 RPS는 증가 구간의 성공 RPS다. 성공·실패·미관측 건수와 p95는 정식 구간 기준이며, 증가 구간 값은 각 JSON에 있다. CPU와 Hikari 대기는 해당 회차의 양쪽 Spring에서 수집한 표본의 최대다.
