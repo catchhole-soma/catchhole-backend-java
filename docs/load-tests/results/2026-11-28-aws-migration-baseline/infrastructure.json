@@ -1,0 +1,63 @@
+{
+  "Spring-1": {
+    "instanceType": "t3.medium",
+    "az": "ap-northeast-2a",
+    "image": "ghcr.io/catchhole-soma/catchhole-backend-java:sha-682233b",
+    "runningRepoDigests": [
+      "ghcr.io/catchhole-soma/catchhole-backend-java@sha256:2d95a8c23f160cb05ef99ff9a26cd5fd2b1cdafeba824af322f17e1d9a321178"
+    ],
+    "imageCommit": "682233b43c9c0a0a601e850ec1ff86d9716391ea",
+    "heap": {
+      "JAVA_OPTS": [
+        "-Xms256m",
+        "-Xmx1536m"
+      ]
+    },
+    "hikariPoolMaximum": 10,
+    "hikariPoolMinimumIdle": 2
+  },
+  "Spring-2": {
+    "instanceType": "t3.medium",
+    "az": "ap-northeast-2d",
+    "image": "ghcr.io/catchhole-soma/catchhole-backend-java:sha-682233b",
+    "runningRepoDigests": [
+      "ghcr.io/catchhole-soma/catchhole-backend-java@sha256:2d95a8c23f160cb05ef99ff9a26cd5fd2b1cdafeba824af322f17e1d9a321178"
+    ],
+    "imageCommit": "682233b43c9c0a0a601e850ec1ff86d9716391ea",
+    "heap": {
+      "JAVA_OPTS": [
+        "-Xms256m",
+        "-Xmx1536m"
+      ]
+    },
+    "hikariPoolMaximum": 10,
+    "hikariPoolMinimumIdle": 2
+  },
+  "Redis": {
+    "instanceType": "t3.micro",
+    "az": "ap-northeast-2a",
+    "image": "redis:7.4.10-alpine3.21"
+  },
+  "generator": {
+    "instanceType": "t3.small",
+    "az": "ap-northeast-2a"
+  },
+  "RDS": {
+    "DBInstanceClass": "db.t4g.small",
+    "Engine": "postgres",
+    "EngineVersion": "16.14",
+    "AllocatedStorage": 30,
+    "StorageType": "gp3",
+    "MultiAZ": false
+  },
+  "ALB": {
+    "scheme": "internet-facing",
+    "type": "application",
+    "availabilityZones": [
+      "ap-northeast-2d",
+      "ap-northeast-2a"
+    ],
+    "healthCheckPath": "/actuator/health",
+    "targetCount": 2
+  }
+}
