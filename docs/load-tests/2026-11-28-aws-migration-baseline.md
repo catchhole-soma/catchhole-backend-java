@@ -61,6 +61,8 @@
 
 기존 15회차의 시작·종료 시각을 실행 기록과 대조해 Prometheus·CloudWatch의 수치를 각 회차 폴더의 `observability.json`으로 저장했다. 같은 폴더의 Grafana 화면은 해당 구간의 API 패널을 담는다. 이전 구간에 존재하지 않았던 두 번째 대상의 시계열이나 관측되지 않은 지표는 빈 배열·객체로 남겼다. 통계 주기는 Prometheus 15초, RDS·ALB 1분, EC2 5분이다. CloudWatch의 경계 분은 회차 바깥 일부를 함께 포함할 수 있다. 실행 직후 발행되지 않은 CloudWatch 표본은 같은 시간 범위로 재조회해 추가했다. [기존 회차별 자료](results/2026-11-28-spring-rolling)
 
+기존 15회차와 이전 전 추가 20회차에는 각각 `grafana-17-values.json`도 보존했다. 캡처와 같은 시작·종료 시각에 API 패널 17의 Prometheus 쿼리를 조회했다. 전체 Spring의 경로별 요청 수, 평균·p95, 4xx·5xx 비율이 들어 있으며 운영 요청과 사전 확인도 시간 범위에 들어오면 포함된다. 두 짧은 보호 시험은 이 조회에서 경로 표본이 없어 빈 객체로 보존했다. 보호 시험의 실제 발사와 종료 신호는 각 `aggregate.json`에 있다. [추가 20회차의 파일](results/2026-11-28-aws-migration-baseline)
+
 ## 고정률 비교에 사용할 값
 
 198화·18종에서 **5분간 무오류로 반복 확인한 최고 단계는 10 RPS**다. 세 회차 모두 각각 3,000건을 성공했다. 회차별 p95는 428.3ms, 461.1ms, 505.1ms이고, 세 회차 p95의 중앙값은 461.1ms다. Spring CPU 표본의 최대는 S1 39.0%, S2 41.0%였으며, 두 대상 모두 Hikari 대기 최대 0이었다. 20 RPS는 세 회차 모두 5초 시간 초과로 중단했다. 계획의 상승 중지 조건에 따라 30 RPS는 실행 대상에서 빠졌다.
@@ -93,6 +95,7 @@
 | 50 VU · 16종 [ga198-vu50-16-2](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-2/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-2/grafana-17.jpg) | 50 / 27.586 | 3.48초 | 96 / 0 / 12 | 1,584ms | 96.7% / 7 | `character` 5초 제한 · 44 VU · `S2: Hikari pending connections` |
 | 50 VU · 16종 [ga198-vu50-16-3](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-3/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-3/grafana-17.jpg) | 47 / 20.174 | 0초 | 0 / 0 / 0 | — | 96% / 9 | `character` 5초 제한 · 43 VU · `S2: Hikari pending connections` |
 | 1 VU · 9화 [ga9-idle-1](results/2026-11-28-aws-migration-baseline/ga9-idle-1/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga9-idle-1/grafana-17.jpg) | 1 / 0.957 | 564.403초 | 540 / 0 / 0 | 137ms | 8.8% / 0 | 완료 |
+| 1 VU · 198화 [ga198-idle-1](results/2026-11-28-aws-migration-baseline/ga198-idle-1/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-idle-1/grafana-17.jpg) | 1 / 0.81 | 666.93초 | 540 / 0 / 0 | 1,267.7ms | 12.7% / 0 | 완료 |
 
 정식 유지 구간에 진입하지 못한 회차의 RPS는 증가 구간의 성공 RPS다. 성공·실패·미관측 건수와 p95는 정식 구간 기준이며, 증가 구간 값은 각 JSON에 있다. CPU와 Hikari 대기는 해당 회차의 양쪽 Spring에서 수집한 표본의 최대다.
 
@@ -100,21 +103,21 @@
 
 | 경로 | 9화 성공 / 시도 · p50 / 최대(ms) | 198화 성공 / 시도 · p50 / 최대(ms) |
 | --- | ---: | ---: |
-| `batches` | 30 / 30 · 24.5 / 57 | — |
-| `character` | 30 / 30 · 75 / 261 | — |
-| `characters` | 30 / 30 · 11 / 26 | — |
-| `episodes` | 30 / 30 · 19 / 60 | — |
-| `family_tree` | 30 / 30 · 55 / 95 | — |
-| `job` | 30 / 30 · 37 / 154 | — |
-| `job_progress` | 30 / 30 · 12 / 27 | — |
-| `member` | 30 / 30 · 7 / 65 | — |
-| `payment_access` | 30 / 30 · 5 / 13 | — |
-| `relationship_candidates` | 30 / 30 · 58 / 133 | — |
-| `setting_book` | 30 / 30 · 71 / 99 | — |
-| `setting_candidates` | 30 / 30 · 142 / 245 | — |
-| `token_usage` | 30 / 30 · 10 / 13 | — |
-| `work` | 30 / 30 · 9 / 24 | — |
-| `works` | 30 / 30 · 10 / 12 | — |
-| `world_candidates` | 30 / 30 · 78.5 / 106 | — |
-| `world_progress` | 30 / 30 · 9 / 15 | — |
-| `world_setting` | 30 / 30 · 59 / 140 | — |
+| `batches` | 30 / 30 · 24.5 / 57 | 30 / 30 · 61 / 226 |
+| `character` | 30 / 30 · 75 / 261 | 30 / 30 · 716.5 / 1,265 |
+| `characters` | 30 / 30 · 11 / 26 | 30 / 30 · 10 / 24 |
+| `episodes` | 30 / 30 · 19 / 60 | 30 / 30 · 41 / 124 |
+| `family_tree` | 30 / 30 · 55 / 95 | 30 / 30 · 1,407 / 1,983 |
+| `job` | 30 / 30 · 37 / 154 | 30 / 30 · 19 / 58 |
+| `job_progress` | 30 / 30 · 12 / 27 | 30 / 30 · 13 / 33 |
+| `member` | 30 / 30 · 7 / 65 | 30 / 30 · 7 / 8 |
+| `payment_access` | 30 / 30 · 5 / 13 | 30 / 30 · 6 / 22 |
+| `relationship_candidates` | 30 / 30 · 58 / 133 | 30 / 30 · 1,111 / 1,507 |
+| `setting_book` | 30 / 30 · 71 / 99 | 30 / 30 · 250 / 442 |
+| `setting_candidates` | 30 / 30 · 142 / 245 | 30 / 30 · 160 / 327 |
+| `token_usage` | 30 / 30 · 10 / 13 | 30 / 30 · 10 / 12 |
+| `work` | 30 / 30 · 9 / 24 | 30 / 30 · 9 / 63 |
+| `works` | 30 / 30 · 10 / 12 | 30 / 30 · 10 / 46 |
+| `world_candidates` | 30 / 30 · 78.5 / 106 | 30 / 30 · 118.5 / 195 |
+| `world_progress` | 30 / 30 · 9 / 15 | 30 / 30 · 10 / 49 |
+| `world_setting` | 30 / 30 · 59 / 140 | 30 / 30 · 57 / 102 |

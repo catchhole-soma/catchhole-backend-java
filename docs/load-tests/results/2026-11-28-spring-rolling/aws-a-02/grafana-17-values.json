@@ -1,0 +1,261 @@
+{
+  "startMs": 1795834824775,
+  "endMs": 1795835547563,
+  "source": "Grafana CatchHole API panel 17",
+  "environment": "prod",
+  "scope": "all API instances",
+  "rows": {
+    "GET /api/v1/works/{workId}/characters/{characterId}": {
+      "requests": 333.20014184397166,
+      "averageMs": 110.56326948923075,
+      "p95Ms": 194.33608343749995,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/world-setting-candidates": {
+      "requests": 768.9234042553192,
+      "averageMs": 85.66915091466667,
+      "p95Ms": 121.38809142647057,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/world-settings/{worldSettingId}": {
+      "requests": 167.1126865248227,
+      "averageMs": 50.65571877914112,
+      "p95Ms": 74.00616380833327,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/ai-token-usages/me": {
+      "requests": 1155.4355687943264,
+      "averageMs": 6.8799239157054135,
+      "p95Ms": 10.601101832500003,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/auth/me": {
+      "requests": 654.0975092198582,
+      "averageMs": 3.8395729874608144,
+      "p95Ms": 6.8750107,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/feedbacks/prompt": {
+      "requests": 2.050462411347518,
+      "averageMs": 14.760599000000042,
+      "p95Ms": 21.810380499999997,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/payment-reviews/access": {
+      "requests": 1078.5432283687944,
+      "averageMs": 4.179659921102662,
+      "p95Ms": 7.011218607407414,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works": {
+      "requests": 835.5634326241135,
+      "averageMs": 7.098226588957057,
+      "p95Ms": 11.918812024999989,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}": {
+      "requests": 281.9385815602837,
+      "averageMs": 7.5093886727272725,
+      "p95Ms": 9.90321641666668,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/analysis-jobs/batches": {
+      "requests": 565.9276255319149,
+      "averageMs": 28.9537398731884,
+      "p95Ms": 48.716062333333326,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/analysis-jobs/progress": {
+      "requests": 1628.067154609929,
+      "averageMs": 9.886392598866497,
+      "p95Ms": 17.196646374999993,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/episodes": {
+      "requests": 552.5996198581561,
+      "averageMs": 14.542944708719855,
+      "p95Ms": 24.386881374999994,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/setting-books/{settingBookId}": {
+      "requests": 1050.8619858156028,
+      "averageMs": 68.02686777756097,
+      "p95Ms": 114.46954596093741,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/setting-candidates": {
+      "requests": 1012.9284312056739,
+      "averageMs": 149.78440338461533,
+      "p95Ms": 215.81358264761903,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/world-image-theme": {
+      "requests": 1.025231205673759,
+      "averageMs": 12.720687000000066,
+      "p95Ms": 13.91110595,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/world-setting-candidates/progress": {
+      "requests": 1629.092385815603,
+      "averageMs": 9.672023271869097,
+      "p95Ms": 15.4340375142857,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/auth/signup-policy": {
+      "requests": 1.025231205673759,
+      "averageMs": 5.848111000000003,
+      "p95Ms": 6.92060095,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/first-analysis-completion-reports": {
+      "requests": 1.025231205673759,
+      "averageMs": 14.49451199999996,
+      "p95Ms": 15.309206950000002,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/legal-documents/current": {
+      "requests": 1.025231205673759,
+      "averageMs": 25.623810999999996,
+      "p95Ms": 27.68240575,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/analysis-jobs/{analysisJobId}": {
+      "requests": 462.3792737588653,
+      "averageMs": 44.392648472283824,
+      "p95Ms": 77.61015830277779,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/characters": {
+      "requests": 527.9940709219859,
+      "averageMs": 11.195403029126215,
+      "p95Ms": 15.828502571428572,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/family-tree/explore": {
+      "requests": 64.58956595744681,
+      "averageMs": 66.70148422222223,
+      "p95Ms": 98.98557392499998,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/relationship-candidates": {
+      "requests": 64.58956595744681,
+      "averageMs": 62.52923285714285,
+      "p95Ms": 85.80347583571428,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/ai-token-usages/me": {
+      "requests": 1.025231205673759,
+      "averageMs": 1.9696079999999978,
+      "p95Ms": 2.0796747499999997,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/auth/email-verifications": {
+      "requests": 1.025231205673759,
+      "averageMs": 1.2195359999999995,
+      "p95Ms": 1.3806247499999997,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/auth/login": {
+      "requests": 1.025231205673759,
+      "averageMs": 1.6827529999999988,
+      "p95Ms": 1.7301497499999998,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/auth/me": {
+      "requests": 1.025231205673759,
+      "averageMs": 1.8567009999999884,
+      "p95Ms": 2.0796747499999997,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/feedbacks/prompt": {
+      "requests": 1.025231205673759,
+      "averageMs": 1.9643729999999981,
+      "p95Ms": 2.0796747499999997,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/first-analysis-completion-reports": {
+      "requests": 1.025231205673759,
+      "averageMs": 0.7408780000000004,
+      "p95Ms": 0.95,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/payment-reviews/access": {
+      "requests": 1.025231205673759,
+      "averageMs": 3.1077389999999983,
+      "p95Ms": 3.12824975,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/works": {
+      "requests": 1.025231205673759,
+      "averageMs": 2.419863999999994,
+      "p95Ms": 2.42919975,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/works/{workId}/analysis-jobs/batches": {
+      "requests": 1.025231205673759,
+      "averageMs": 6.577253999999976,
+      "p95Ms": 6.92060095,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/works/{workId}/characters": {
+      "requests": 1.025231205673759,
+      "averageMs": 1.5392070000000009,
+      "p95Ms": 1.7301497499999998,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/works/{workId}/episodes": {
+      "requests": 1.025231205673759,
+      "averageMs": 3.541214000000015,
+      "p95Ms": 3.82729975,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "OPTIONS /api/v1/works/{workId}/world-image-theme": {
+      "requests": 1.025231205673759,
+      "averageMs": 3.5837090000000047,
+      "p95Ms": 3.82729975,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "POST /api/v1/auth/login": {
+      "requests": 1.025231205673759,
+      "averageMs": 281.16866199999976,
+      "p95Ms": 353.44001675000004,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    }
+  }
+}
