@@ -526,3 +526,7 @@ docker compose --env-file api.env -f compose.api.prod.yml \
 DNS 전환 중 기존 HTTPS 진입점도 함께 운영하는 S1은 `--profile legacy-edge`를 추가한다. S2는 ALB용 프록시와 Spring을 실행한다. Redis 승격 전에 두 노드가 공유 저장소의 인증 상태·한도·TTL을 읽는지 확인한다. 기존 Redis는 마지막 쓰기와 복제 오프셋을 확인한 뒤 승격하며, 새 저장소에서 쓰기를 받았다면 최신 데이터를 보존하는 방향으로 복구한다. 전환 기간에 `down`이나 `--remove-orphans`로 기존 Redis를 지우지 않는다.
 
 ALB 리스너는 `/api/internal`과 하위 경로에 Worker의 실제 고정 출구 IP 조건을 함께 적용하고, 다른 출발지에서 해당 경로로 온 요청에는 403을 반환한다. 공개 일반 경로는 그 아래 우선순위에서 전달한다. 내부 키·작업 권한 검사는 Spring이 수행한다. 기존 도메인·사설 직접 경로의 접근 범위는 전환 시 따로 점검한다. [ALB 조건](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-condition-types.html) · [프록시 주소 처리](https://caddyserver.com/docs/caddyfile/options#trusted-proxies)
+
+`rolling-api-alb.yml`은 리스너·대상 그룹·전용 보안 그룹을 생성하는 CloudFormation 템플릿이다. 운영 스택에 적용하기 전에 두 가용 영역의 서브넷, API 전용 보안 그룹, 두 도메인을 포함한 서울 ACM 인증서, Worker의 실제 고정 출구 /32, 요청에 맞는 ALB idle timeout을 파라미터로 준비한다. 스택 생성만으로 API 대상을 등록하거나 운영 DNS를 바꾸지는 않는다. 8082는 ALB에서 API 보안 그룹으로 접근할 수 있고 Redis 6379는 API 보안 그룹에서만 접근할 수 있다. Worker 허용 규칙은 같은 경로의 기본 차단보다 먼저, 일반 공개 API는 그 뒤에 평가한다.
+
+2026-11-28 서울 계정의 변경 전 조회에서 ALB와 ACM 인증서는 각각 0개였다. 기존 VPC에는 4개 가용 영역의 서브넷이 있었고 NAT 게이트웨이와 VPC 엔드포인트는 없었다. Worker에는 공인 IPv4가 있지만 연결된 Elastic IP는 0개였다. DNS의 권한 네임서버는 가비아다. 운영 반영 전 Worker 고정 출구를 확보하고 기존 연결 영향을 확인하며, 인증서 DNS 검증과 검증용 HTTPS 호스트를 준비한다. 공인 IP가 없는 Redis 노드의 설치·관리에 필요한 경로와 비용도 먼저 확정한다.
