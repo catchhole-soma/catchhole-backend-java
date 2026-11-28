@@ -545,6 +545,6 @@ ALB 리스너는 `/api/internal`과 하위 경로에 Worker의 실제 고정 출
 
 ### 기존 이미지로 두 Spring을 비교할 때
 
-`rolling-api-nodes.yml`은 두 번째 Spring과 선택 가능한 사설 Redis를 만든다. Spring에는 기존 노드와 같은 Ubuntu AMI·인스턴스 프로파일을 지정한다. 두 번째 Spring 인바운드는 ALB의 8082와 Prometheus의 8081로 제한한다. Redis는 공인 IP 없이 생성하고 EC2 Instance Connect Endpoint를 통해 관리한다. Redis 복제에 필요한 임시 인바운드는 복제 구간에만 적용한다. AWS 자원 생성과 Spring·Redis 설정 적용은 각각 검증한다.
+`rolling-api-nodes.yml`은 두 번째 Spring과 선택 가능한 사설 Redis를 만든다. Spring에는 기존 노드와 같은 Ubuntu AMI·인스턴스 프로파일을 지정한다. 두 번째 Spring 인바운드는 ALB의 8082와 Prometheus의 8081로 제한한다. Redis는 전용 인스턴스 역할과 공인 IPv4 한 개로 AWS Systems Manager에 아웃바운드 HTTPS 연결을 연다. 인바운드 SSH 규칙은 두지 않으며 6379는 두 Spring 보안 그룹에서만 허용한다. 앱은 Redis의 사설 IP를 사용한다. Redis 복제에 필요한 임시 인바운드는 복제 구간에만 적용한다. AWS 자원 생성과 Spring·Redis 설정 적용은 각각 검증한다.
 
 기존 운영 digest에서는 앱 포트의 `/readyz`가 401, `/actuator/health`가 200이었다. 같은 앱의 성능을 비교하는 B·C 동안은 ingress 스택의 `TargetHealthPath`에 `/actuator/health`를 사용한다. DB 또는 Redis 상태가 나쁘면 이 경로도 비정상이 될 수 있으므로 의존성 장애 중에는 배포·측정을 중단한다. 두 노드에 readiness를 제공하는 버전을 배포하고 각각 200을 확인한 후 헬스체크를 `/readyz`로 전환한다.

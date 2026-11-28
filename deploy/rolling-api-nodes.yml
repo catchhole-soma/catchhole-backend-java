@@ -47,26 +47,31 @@ Resources:
   RedisIngress:
     Type: AWS::EC2::SecurityGroupIngress
     Properties: {GroupId: !Ref RedisGroup, IpProtocol: tcp, FromPort: 6379, ToPort: 6379, SourceSecurityGroupId: !Ref SpringGroup}
-  ManagementGroup:
+  RedisManagementRole:
     Condition: WithRedis
-    Type: AWS::EC2::SecurityGroup
+    Type: AWS::IAM::Role
     Properties:
-      GroupDescription: EC2 Instance Connect Endpoint to private Redis SSH only
-      VpcId: !Ref Vpc
-      SecurityGroupEgress:
-        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, DestinationSecurityGroupId: !Ref RedisGroup}
-  RedisManagementIngress:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: ExcludeApplicationParameters
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Deny
+                Action: ['ssm:GetParameter', 'ssm:GetParameters', 'ssm:GetParametersByPath', 'ssm:GetParameterHistory']
+                Resource: '*'
+  RedisManagementProfile:
     Condition: WithRedis
-    Type: AWS::EC2::SecurityGroupIngress
-    Properties: {GroupId: !Ref RedisGroup, IpProtocol: tcp, FromPort: 22, ToPort: 22, SourceSecurityGroupId: !Ref ManagementGroup}
-  ManagementEndpoint:
-    Condition: WithRedis
-    Type: AWS::EC2::InstanceConnectEndpoint
+    Type: AWS::IAM::InstanceProfile
     Properties:
-      SubnetId: !Ref RedisSubnet
-      PreserveClientIp: false
-      SecurityGroupIds: [!Ref ManagementGroup]
-      Tags: [{Key: Name, Value: catchhole-redis-management}]
+      Roles: [!Ref RedisManagementRole]
   Spring:
     Type: AWS::EC2::Instance
     Properties:
@@ -92,6 +97,7 @@ Resources:
     Properties:
       ImageId: !Ref UbuntuImage
       InstanceType: t3.micro
+      IamInstanceProfile: !Ref RedisManagementProfile
       NetworkInterfaces:
         - DeviceIndex: '0'
           AssociatePublicIpAddress: false
@@ -103,12 +109,16 @@ Resources:
           Ebs: {VolumeType: gp3, VolumeSize: 10, Encrypted: true, DeleteOnTermination: true}
       MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
       Tags: [{Key: Name, Value: catchhole-redis-prod}]
+  RedisEgressAddress:
+    Condition: WithRedis
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      InstanceId: !Ref Redis
+      Tags: [{Key: Name, Value: catchhole-redis-ssm-egress}]
 Outputs:
   SpringId:
     Value: !Ref Spring
   RedisId:
     Condition: WithRedis
     Value: !Ref Redis
-  ManagementEndpointId:
-    Condition: WithRedis
-    Value: !Ref ManagementEndpoint
