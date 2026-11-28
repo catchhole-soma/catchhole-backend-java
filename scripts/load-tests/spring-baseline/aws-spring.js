@@ -18,13 +18,14 @@ const origin = __ENV.TARGET_ORIGIN || (ingress === 'rolling' ? 'https://api-roll
 if (!/^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(origin)) throw Error('Expected an explicit HTTPS origin');
 const warmupMs = 120000;
 const measureMs = 600000;
+const fixedDurationMs = 300000;
 const utf8Bytes = text => encodeURIComponent(text).replace(/%[0-9A-F]{2}/g, 'x').length;
 const routesFor = account => selectRoutes(
   makeRoutes(account.fixture, text => crypto.sha256(text, 'hex'), utf8Bytes), __ENV.ROUTE_MIX || 'all');
 let schedule; // Each VU has its own JS runtime and a fixed account.
 
 const scenario = mode === 'fixed' ? {
-  executor: 'constant-arrival-rate', rate, timeUnit: '1s', duration: '5m',
+  executor: 'constant-arrival-rate', rate, timeUnit: '1s', duration: fixedDurationMs + 'ms',
   preAllocatedVUs: rate * 5 + 2, maxVUs: rate * 5 + 2, gracefulStop: '7s',
 } : mode === 'idle' ? {
   executor: 'shared-iterations', vus: 1, iterations: 18 * 30, maxDuration: '60m', gracefulStop: '7s',
@@ -101,6 +102,8 @@ export default function () {
   if (mode === 'vu' && elapsed >= warmupMs + measureMs) return;
   const phase = mode === 'vu' && elapsed < warmupMs ? 'warmup' : 'measure';
   const iteration = execution.scenario.iterationInTest;
+  // k6 can dispatch an iteration at the inclusive end of the scheduler window.
+  if (mode === 'fixed' && (elapsed >= fixedDurationMs || iteration >= rate * fixedDurationMs / 1000)) return;
   const account = accounts.length === 1 ? accounts[0] : accounts[execution.vu.idInTest - 1];
   if (!schedule) {
     const routes = routesFor(account);
