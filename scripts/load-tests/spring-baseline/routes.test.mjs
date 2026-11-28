@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { makeRoutes, makeSchedule, validResponse } from './routes.mjs';
+
+const f = JSON.parse(readFileSync(new URL('./fixture.example.json', import.meta.url)));
+const routes = makeRoutes(f, text => createHash('sha256').update(text).digest('hex'));
+
+test('6,000회 계획과 운영 선정표가 같은 경로·순서·배정을 가진다', () => {
+  const spec = readFileSync(new URL('../../../docs/load-tests/2026-11-28-grafana-api-mix.md', import.meta.url), 'utf8');
+  const expected = [...spec.matchAll(/^\| `([W/][^`|]*)` \| [\d.]+ \| [\d.]+ \| [\d.]+ \| (\d+) \|/gm)];
+  const schedule = makeSchedule(routes);
+  assert.equal(expected.length, 18);
+  assert.equal(schedule.length, 1000);
+  assert.equal(new Set(routes.map(r => r.name)).size, 18);
+  for (const [i, [, path, slots]] of expected.entries()) {
+    assert.equal(routes[i].template, path);
+    assert.equal(schedule.filter(r => r === routes[i]).length * 6, Number(slots) * 6);
+  }
+});
+test('HTTP 200만으로 빈 응답, 순서가 뒤집힌 작업, 다른 작품, 다른 본문을 통과시키지 않는다', () => {
+  for (const r of routes) for (const payload of [null, {}, [], {success:true,data:{}}, {success:true,data:[]}]) {
+    assert.equal(validResponse(r, 200, payload), false, r.name);
+  }
+  const jobs = f.jobIds.map(id => ({id, status:'SUCCEEDED'}));
+  const response = data => ({success:true, data});
+  assert.equal(validResponse(routes[0],200,response(jobs)),true);
+  assert.equal(validResponse(routes[0],200,response([...jobs].reverse())),false);
+  assert.equal(validResponse(routes[14],200,response({id:f.bookId})),false);
+  assert.equal(validResponse(routes[14],200,response({id:f.workId})),true);
+  assert.equal(validResponse(routes[14],503,response({id:f.workId})),false);
+  assert.equal(validResponse(routes[14],0,null),false);
+  assert.equal(validResponse(routes[4],200,response({id:f.bookId,workId:f.workId,content:''})),false);
+  assert.equal(validResponse(routes[3],200,response({allowed:false})),true);
+  assert.equal(validResponse(routes[3],200,response({allowed:true})),false);
+});
+test('경로 삽입, 누락 필드, 재사용 Job, 빈 관계 데이터는 호출 전에 발견한다', () => {
+  for (const changes of [{workId:'../../other'}, {jobIds:[f.jobIds[0], f.jobIds[0]]}, {edgeCount:0}, {bookHash:''}, {tokenAmounts:{}}]) {
+    assert.throws(() => makeRoutes({...f,...changes}, () => f.bookHash));
+  }
+});
+
+test('18개 계약의 양성 예제와 경로 간 업무 데이터 혼동을 검출한다', () => {
+  const group = id => ({batchId:f.batchId, groups:{page:0, size:20, content:[{candidates:[{id}]}]}});
+  const page = (size, item) => ({page:0, size, content:[item]});
+  const valid = [
+    f.jobIds.map(id => ({id,status:'SUCCEEDED'})), f.worldProgress, f.tokenAmounts, {allowed:false},
+    {workId:f.workId,id:f.bookId,content:'abc'}, group(f.settingCandidateId),
+    [{id:f.workId},{id:f.bookId}],group(f.worldCandidateId),{id:f.memberId},
+    page(10,{batchId:f.batchId}), [{id:f.episodeId},{id:f.episodeId}], page(24,{id:f.characterId}),
+    {workId:f.workId,id:f.jobIds[0],status:'SUCCEEDED'}, {id:f.characterId,skills:[{characterFactId:f.characterFactId}]},
+    {id:f.workId}, {id:f.worldSettingId,workId:f.workId,properties:[{settingName:f.worldPropertyName,value:f.worldPropertyValue}]},
+    page(20,{id:f.relationshipCandidateId}),{selectionRequired:false,totalNodeCount:f.nodeCount,totalEdgeCount:f.edgeCount,
+      graph:{nodes:Array(f.nodeCount).fill({}),edges:Array(f.edgeCount).fill({})}},
+  ];
+  for (const [i, route] of routes.entries()) {
+    assert.equal(validResponse(route,200,{success:true,data:valid[i]}),true,route.name);
+    assert.equal(validResponse(route,200,{success:false,data:valid[i]}),false,route.name);
+  }
+  assert.equal(validResponse(routes[17],200,{success:true,data:{...valid[17],graph:{nodes:[{}],edges:[{}]}}}),false);
+  assert.equal(validResponse(routes[5],200,{success:true,data:valid[7]}),false);
+  assert.equal(validResponse(routes[4],200,{success:true,data:{...valid[4],content:'xyz'}}),false);
+});
