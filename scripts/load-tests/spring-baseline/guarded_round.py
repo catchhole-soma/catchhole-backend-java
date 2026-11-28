@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from baseline import generator_identity
+from baseline import MIX_SIZES, generator_identity
 
 
 def query(expression):
@@ -54,7 +54,7 @@ def main():
     parser.add_argument("--topology", type=Path, required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--vus", type=int, choices=(20, 50, 100), required=True)
-    parser.add_argument("--mix", choices=("all", "without-relationships"), required=True)
+    parser.add_argument("--mix", choices=tuple(MIX_SIZES), required=True)
     args = parser.parse_args()
     os.umask(0o077)
     base = args.base.resolve()
@@ -65,9 +65,12 @@ def main():
     assert set(nodes) in ({"S1"}, {"S1", "S2"}) and len(set(nodes.values())) == len(nodes)
     assert generator_identity()["instanceId"] == m["generatorId"]
     first = snapshot(nodes)
+    supplemental = args.mix == "remaining-11"
     for n in first["nodes"].values():
         assert n["up"] == 1 and n["poolPending"] == n["errors1m"] == 0 and n["poolMax"] == 10
         assert all(n[k] is not None and math.isfinite(n[k]) for k in ("started", "cpu", "poolTimeouts", "apiRps5m"))
+        if supplemental:
+            assert n["cpu"] < 0.70 and n["up"] == 1
     metadata = inputs / (args.name + ".manifest.json")
     m.update(aiTokenAccountInitialized=True, creditBalance=config["creditBalance"],
              topology=config["topology"], targetNodes=list(nodes), redisVersion="7.4.10",
@@ -97,6 +100,11 @@ def main():
                 try:
                     point = snapshot(nodes)
                     for label, n in point["nodes"].items():
+                        if supplemental:
+                            if n["poolPending"] is None or n["cpu"] is None or n["up"] != 1:
+                                reason = f"{label}: missing supplemental guard metric"
+                            elif n["poolPending"] > 0 or n["cpu"] >= 0.85:
+                                reason = f"{label}: DB connection waiting or Spring CPU at least 85%"
                         if n["started"] is not None and n["started"] != first["nodes"][label]["started"]:
                             reason = "Spring restart"
                         if n["poolTimeouts"] is not None and n["poolTimeouts"] > first["nodes"][label]["poolTimeouts"]:
@@ -107,7 +115,7 @@ def main():
                 except (OSError, ValueError, KeyError):
                     misses += 1
                     point = {"unix": time.time(), "monitorUnavailable": True}
-                if misses >= 2:
+                if misses >= (1 if supplemental else 2):
                     reason = "monitor unavailable"
                 if reason:
                     out.write(json.dumps(point) + "\n")

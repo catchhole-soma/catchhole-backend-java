@@ -17,6 +17,10 @@ from urllib.request import ProxyHandler, Request, build_opener
 ROOT = Path(__file__).resolve().parent
 REGION = "ap-northeast-2"
 MEASURE_SECONDS = 600
+REMAINING_ROUTES = frozenset(("job_progress", "world_progress", "token_usage", "payment_access",
+                              "world_candidates", "batches", "episodes", "characters", "job",
+                              "work", "world_setting"))
+MIX_SIZES = {"all": 18, "without-relationships": 16, "remaining-11": len(REMAINING_ROUTES)}
 REQUIRED_MANIFEST = ("apiDigest", "workerDigest", "apiType", "jvmHeap", "hikariMax",
                      "rdsClass", "redisVersion", "trafficBefore", "metricsWindow", "creditBalance")
 
@@ -56,7 +60,9 @@ def percentile(values, q):
 
 
 def coverage_problem(records, routes, finish, account_count=1, target_vus=20, route_mix="all"):
-    expected_routes = 16 if route_mix == "without-relationships" else 18
+    expected_routes = MIX_SIZES[route_mix]
+    if route_mix == "remaining-11" and set(routes) != REMAINING_ROUTES:
+        return "unexpected_supplemental_route"
     if route_mix == "without-relationships" and {"relationship_candidates", "family_tree"}.intersection(routes):
         return "unexpected_relationship_route"
     if len(routes) != expected_routes or len(set(routes)) != expected_routes or not finish:
@@ -202,6 +208,9 @@ def run_one(args):
                 events.append(event)
                 if event["event"] == "end":
                     streak = failure_streak(streak, event)
+                    if args.route_mix == "remaining-11" and not event["ok"] and reason is None:
+                        reason = "first_failed_supplemental_request"
+                        process.send_signal(signal.SIGINT)
                     if streak >= 2 and reason is None:
                         reason = "consecutive_transport_or_server_failures"
                         process.send_signal(signal.SIGINT)
@@ -226,7 +235,8 @@ def run_one(args):
             summary = summarize(events, routes, complete)
             evidence_ok = complete and all(r["attempts"] and not r["missingResponses"] for r in summary["routes"].values())
             valid = evidence_ok and all(not r["errors"] for r in summary["routes"].values())
-            latency_pass = valid and all(summary["routes"][k]["p95Ms"] < 1000 for k in ("works", "work"))
+            latency_routes = ("work",) if args.route_mix == "remaining-11" else ("works", "work")
+            latency_pass = valid and all(summary["routes"][k]["p95Ms"] < 1000 for k in latency_routes)
             summary.update({"routeMix":args.route_mix, "runId":args.run_id, "k6ExitCode":code, "stopReason":reason,
                             "measureSeconds": MEASURE_SECONDS if complete else None,
                             "firstMeasuredStartMs": min((e["started"] for e in measured), default=None),
@@ -252,7 +262,7 @@ if __name__ == "__main__":
         parser.add_argument("--"+key, type=Path, required=True)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--ingress", choices=("production", "rolling"), default="production")
-    parser.add_argument("--route-mix", choices=("all", "without-relationships"), default="all")
+    parser.add_argument("--route-mix", choices=tuple(MIX_SIZES), default="all")
     parser.add_argument("--vus", type=int, choices=(20, 50, 100), default=20)
     parser.add_argument("--accounts", type=int, choices=(1, 20, 50, 100), default=1)
     try:

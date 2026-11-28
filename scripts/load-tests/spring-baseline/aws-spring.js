@@ -68,7 +68,9 @@ export function setup() {
   for (const account of accounts) {
     const routes = routesFor(account);
     if (account.slot === 1) log({event:'catalog', routes:routes.map(r => r.name)});
-    const ordered = ['member','work', ...routes.map(r => r.name).filter(n => n !== 'member' && n !== 'work')];
+    const names = routes.map(route => route.name);
+    const priority = ['member', 'work'].filter(name => names.includes(name));
+    const ordered = [...priority, ...names.filter(name => !priority.includes(name))];
     for (const name of ordered) {
       if (!sample(account, routes.find(r => r.name === name), 'preflight', iteration++, Date.now())) {
         execution.test.abort('Preflight failed: ' + name);

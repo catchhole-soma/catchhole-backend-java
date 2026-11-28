@@ -94,3 +94,14 @@ test('관계 조회를 제외한 사전 검증과 반복 부하는 16개 경로�
   assert.equal(selectRoutes(routes), routes);
   assert.throws(() => selectRoutes(routes, 'unknown'));
 });
+
+test('보조 11종은 실패가 관측된 7개 경로를 제외하고 기존 가중치를 유지한다', () => {
+  const selected = selectRoutes(routes, 'remaining-11');
+  const excluded = ['relationship_candidates', 'family_tree', 'character', 'setting_book',
+    'member', 'works', 'setting_candidates'];
+  assert.deepEqual(selected.map(r => r.name), routes.filter(r => !excluded.includes(r.name)).map(r => r.name));
+  const slots = makeSchedule(selected);
+  assert.equal(selected.length, 11);
+  assert.equal(slots.length, 687);
+  for (const route of selected) assert.equal(slots.filter(r => r === route).length, route.weight);
+});

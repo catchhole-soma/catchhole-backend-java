@@ -95,6 +95,11 @@ export function makeRoutes(f, hash, byteLength = text => new TextEncoder().encod
 
 export function selectRoutes(routes, mix = 'all') {
   if (mix === 'all') return routes;
+  if (mix === 'remaining-11') {
+    const included = new Set(['job_progress', 'world_progress', 'token_usage', 'payment_access',
+      'world_candidates', 'batches', 'episodes', 'characters', 'job', 'work', 'world_setting']);
+    return routes.filter(route => included.has(route.name));
+  }
   if (mix !== 'without-relationships') throw Error('Unknown route mix');
   return routes.filter(route => route.name !== 'relationship_candidates' && route.name !== 'family_tree');
 }
