@@ -1,0 +1,357 @@
+{
+  "byRoute": {
+    "batches": {
+      "attemptedRps": 0.322,
+      "maxMs": 482,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 97.0,
+      "p95Ms": 228.8,
+      "p99Ms": 419.6,
+      "started": 33,
+      "successful": 33,
+      "successfulRps": 0.322,
+      "timeouts": 0
+    },
+    "character": {
+      "attemptedRps": 0.186,
+      "maxMs": 3200,
+      "noEnd": 1,
+      "otherFailures": 0,
+      "p50Ms": 1030.0,
+      "p95Ms": 2519.15,
+      "p99Ms": 3063.83,
+      "started": 19,
+      "successful": 18,
+      "successfulRps": 0.176,
+      "timeouts": 0
+    },
+    "characters": {
+      "attemptedRps": 0.303,
+      "maxMs": 209,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 15.0,
+      "p95Ms": 164.0,
+      "p99Ms": 195.5,
+      "started": 31,
+      "successful": 31,
+      "successfulRps": 0.303,
+      "timeouts": 0
+    },
+    "episodes": {
+      "attemptedRps": 0.312,
+      "maxMs": 725,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 78.0,
+      "p95Ms": 302.25,
+      "p99Ms": 598.21,
+      "started": 32,
+      "successful": 32,
+      "successfulRps": 0.312,
+      "timeouts": 0
+    },
+    "family_tree": {
+      "attemptedRps": 0.039,
+      "maxMs": 3834,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 3032.0,
+      "p95Ms": 3753.8,
+      "p99Ms": 3817.96,
+      "started": 4,
+      "successful": 3,
+      "successfulRps": 0.029,
+      "timeouts": 1
+    },
+    "job": {
+      "attemptedRps": 0.264,
+      "maxMs": 339,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 22.0,
+      "p95Ms": 123.6,
+      "p99Ms": 287.52,
+      "started": 27,
+      "successful": 27,
+      "successfulRps": 0.264,
+      "timeouts": 0
+    },
+    "job_progress": {
+      "attemptedRps": 0.928,
+      "maxMs": 834,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 15.0,
+      "p95Ms": 153.8,
+      "p99Ms": 275.64,
+      "started": 95,
+      "successful": 95,
+      "successfulRps": 0.928,
+      "timeouts": 0
+    },
+    "member": {
+      "attemptedRps": 0.371,
+      "maxMs": 387,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 6.5,
+      "p95Ms": 44.7,
+      "p99Ms": 272.3,
+      "started": 38,
+      "successful": 38,
+      "successfulRps": 0.371,
+      "timeouts": 0
+    },
+    "payment_access": {
+      "attemptedRps": 0.615,
+      "maxMs": 463,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 7.0,
+      "p95Ms": 46.8,
+      "p99Ms": 219.34,
+      "started": 63,
+      "successful": 63,
+      "successfulRps": 0.615,
+      "timeouts": 0
+    },
+    "relationship_candidates": {
+      "attemptedRps": 0.039,
+      "maxMs": 3756,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 2725.0,
+      "p95Ms": 3652.9,
+      "p99Ms": 3735.38,
+      "started": 4,
+      "successful": 3,
+      "successfulRps": 0.029,
+      "timeouts": 1
+    },
+    "setting_book": {
+      "attemptedRps": 0.605,
+      "maxMs": 2343,
+      "noEnd": 2,
+      "otherFailures": 0,
+      "p50Ms": 358.5,
+      "p95Ms": 1166.45,
+      "p99Ms": 2330.02,
+      "started": 62,
+      "successful": 60,
+      "successfulRps": 0.586,
+      "timeouts": 0
+    },
+    "setting_candidates": {
+      "attemptedRps": 0.576,
+      "maxMs": 1237,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 173.0,
+      "p95Ms": 480.1,
+      "p99Ms": 830.42,
+      "started": 59,
+      "successful": 59,
+      "successfulRps": 0.576,
+      "timeouts": 0
+    },
+    "token_usage": {
+      "attemptedRps": 0.664,
+      "maxMs": 1098,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 11.0,
+      "p95Ms": 101.45,
+      "p99Ms": 505.72,
+      "started": 68,
+      "successful": 68,
+      "successfulRps": 0.664,
+      "timeouts": 0
+    },
+    "work": {
+      "attemptedRps": 0.156,
+      "maxMs": 41,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 10.5,
+      "p95Ms": 22.25,
+      "p99Ms": 37.25,
+      "started": 16,
+      "successful": 16,
+      "successfulRps": 0.156,
+      "timeouts": 0
+    },
+    "works": {
+      "attemptedRps": 0.478,
+      "maxMs": 516,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 10.0,
+      "p95Ms": 125.4,
+      "p99Ms": 341.28,
+      "started": 49,
+      "successful": 49,
+      "successfulRps": 0.478,
+      "timeouts": 0
+    },
+    "world_candidates": {
+      "attemptedRps": 0.439,
+      "maxMs": 1404,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 154.0,
+      "p95Ms": 394.6,
+      "p99Ms": 1009.32,
+      "started": 45,
+      "successful": 45,
+      "successfulRps": 0.439,
+      "timeouts": 0
+    },
+    "world_progress": {
+      "attemptedRps": 0.928,
+      "maxMs": 717,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 14.0,
+      "p95Ms": 163.6,
+      "p99Ms": 372.96,
+      "started": 95,
+      "successful": 95,
+      "successfulRps": 0.928,
+      "timeouts": 0
+    },
+    "world_setting": {
+      "attemptedRps": 0.098,
+      "maxMs": 748,
+      "noEnd": 0,
+      "otherFailures": 0,
+      "p50Ms": 60.0,
+      "p95Ms": 489.25,
+      "p99Ms": 696.25,
+      "started": 10,
+      "successful": 10,
+      "successfulRps": 0.098,
+      "timeouts": 0
+    }
+  },
+  "failures": [
+    {
+      "activeVUs": 16,
+      "elapsed": 5001,
+      "errorCode": 1050,
+      "finished": 1795860886701,
+      "route": "relationship_candidates",
+      "started": 1795860881700,
+      "status": 0
+    },
+    {
+      "activeVUs": 16,
+      "elapsed": 5001,
+      "errorCode": 1050,
+      "finished": 1795860886725,
+      "route": "family_tree",
+      "started": 1795860881724,
+      "status": 0
+    }
+  ],
+  "firstStartMs": 1795860784319,
+  "fixture": "sanguo-198",
+  "formalSeconds": 0,
+  "lastObservedEndMs": 1795860886725,
+  "maxObservedActiveVUs": 17,
+  "observedSeconds": 102.406,
+  "overall": {
+    "attemptedRps": 7.324,
+    "maxMs": 3834,
+    "noEnd": 3,
+    "otherFailures": 0,
+    "p50Ms": 25.0,
+    "p95Ms": 729.8,
+    "p99Ms": 2374.36,
+    "started": 750,
+    "successful": 745,
+    "successfulRps": 7.275,
+    "timeouts": 2
+  },
+  "preflightPassed": 18,
+  "preflightTimingMs": {
+    "batches": 112,
+    "character": 1013,
+    "characters": 32,
+    "episodes": 98,
+    "family_tree": 2260,
+    "job": 19,
+    "job_progress": 12,
+    "member": 91,
+    "payment_access": 5,
+    "relationship_candidates": 2232,
+    "setting_book": 292,
+    "setting_candidates": 255,
+    "token_usage": 11,
+    "work": 8,
+    "works": 8,
+    "world_candidates": 167,
+    "world_progress": 11,
+    "world_setting": 81
+  },
+  "recovery": {
+    "atUnix": 1795861067,
+    "cpu1m": 0.03312,
+    "pending": 0.0,
+    "rps1m": 0.0,
+    "secondsAfterEnd": 180.9,
+    "server5xx1m": 0.0,
+    "timeouts": 0.0,
+    "timeoutsDelta": 0.0,
+    "up": 1.0
+  },
+  "run": "s198-20-1",
+  "runStatus": "stopped_in_warmup",
+  "sampleCount": 10,
+  "samplesRange": {
+    "active": [
+      0.0,
+      7.0
+    ],
+    "availableMiB": [
+      548,
+      560
+    ],
+    "cpu": [
+      0.07594086021505375,
+      0.7375863202893785
+    ],
+    "load1": [
+      0.0,
+      0.16015625
+    ],
+    "pending": [
+      0.0,
+      0.0
+    ],
+    "server5xx1m": [
+      0.0,
+      0.0
+    ],
+    "timeouts": [
+      0.0,
+      0.0
+    ],
+    "up": [
+      1.0,
+      1.0
+    ]
+  },
+  "springHistogram2mEnding25sAfterLastClientEnd": {
+    "durationSeconds": {
+      "explore": 10.9959,
+      "relationship-candidates": 10.3491
+    },
+    "requests": {
+      "explore": 3.4286,
+      "relationship-candidates": 3.4286
+    }
+  },
+  "targetVUs": 20
+}
