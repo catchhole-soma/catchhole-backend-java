@@ -93,6 +93,12 @@ export function makeRoutes(f, hash, byteLength = text => new TextEncoder().encod
   ];
 }
 
+export function selectRoutes(routes, mix = 'all') {
+  if (mix === 'all') return routes;
+  if (mix !== 'without-relationships') throw Error('Unknown route mix');
+  return routes.filter(route => route.name !== 'relationship_candidates' && route.name !== 'family_tree');
+}
+
 export function makeSchedule(routes) {
   const slots = [];
   routes.forEach((route, index) => {

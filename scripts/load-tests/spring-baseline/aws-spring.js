@@ -3,7 +3,7 @@ import { sleep } from 'k6';
 import crypto from 'k6/crypto';
 import encoding from 'k6/encoding';
 import execution from 'k6/execution';
-import { accountInputs, makeRoutes, makeSchedule, validResponse } from './routes.mjs';
+import { accountInputs, makeRoutes, makeSchedule, selectRoutes, validResponse } from './routes.mjs';
 
 const targetVUs = Number(__ENV.TARGET_VUS || 20);
 if (![20, 50, 100].includes(targetVUs)) throw Error('Unsupported baseline VU count');
@@ -12,7 +12,8 @@ const origin = 'https://api.catchhole.com';
 const warmupMs = 120000;
 const measureMs = 600000;
 const utf8Bytes = text => encodeURIComponent(text).replace(/%[0-9A-F]{2}/g, 'x').length;
-const routesFor = account => makeRoutes(account.fixture, text => crypto.sha256(text, 'hex'), utf8Bytes);
+const routesFor = account => selectRoutes(
+  makeRoutes(account.fixture, text => crypto.sha256(text, 'hex'), utf8Bytes), __ENV.ROUTE_MIX || 'all');
 let schedule; // Each VU has its own JS runtime and a fixed account.
 
 export const options = {

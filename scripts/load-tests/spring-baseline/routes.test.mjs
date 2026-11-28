@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { accountInputs, makeRoutes, makeSchedule, validResponse } from './routes.mjs';
+import { accountInputs, makeRoutes, makeSchedule, selectRoutes, validResponse } from './routes.mjs';
 
 const f = JSON.parse(readFileSync(new URL('./fixture.example.json', import.meta.url)));
 const routes = makeRoutes(f, text => createHash('sha256').update(text).digest('hex'));
@@ -81,4 +81,16 @@ test('18개 계약의 양성 예제와 경로 간 업무 데이터 혼동을 검
   assert.equal(validResponse(routes[17],200,{success:true,data:{...valid[17],graph:{nodes:[{}],edges:[{}]}}}),false);
   assert.equal(validResponse(routes[5],200,{success:true,data:valid[7]}),false);
   assert.equal(validResponse(routes[4],200,{success:true,data:{...valid[4],content:'xyz'}}),false);
+});
+
+test('관계 조회를 제외한 사전 검증과 반복 부하는 16개 경로의 원래 가중치를 쓴다', () => {
+  const selected = selectRoutes(routes, 'without-relationships');
+  const slots = makeSchedule(selected);
+  assert.deepEqual(selected.map(r => r.name), routes.map(r => r.name).filter(
+    name => !['relationship_candidates','family_tree'].includes(name)));
+  assert.equal(selected.length, 16);
+  assert.equal(slots.length, 990);
+  for (const route of selected) assert.equal(slots.filter(r => r === route).length, route.weight);
+  assert.equal(selectRoutes(routes), routes);
+  assert.throws(() => selectRoutes(routes, 'unknown'));
 });

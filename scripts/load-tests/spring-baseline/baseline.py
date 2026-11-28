@@ -55,8 +55,11 @@ def percentile(values, q):
     return round(values[lo] + (values[hi] - values[lo]) * (offset - lo), 3)
 
 
-def coverage_problem(records, routes, finish, account_count=1, target_vus=20):
-    if len(set(routes)) != 18 or not finish:
+def coverage_problem(records, routes, finish, account_count=1, target_vus=20, route_mix="all"):
+    expected_routes = 16 if route_mix == "without-relationships" else 18
+    if route_mix == "without-relationships" and {"relationship_candidates", "family_tree"}.intersection(routes):
+        return "unexpected_relationship_route"
+    if len(routes) != expected_routes or len(set(routes)) != expected_routes or not finish:
         return "missing_k6_completion"
     starts = [e for e in records if e["event"] == "start"]
     ends = [e for e in records if e["event"] == "end"]
@@ -158,13 +161,13 @@ def run_one(args):
     version = subprocess.check_output([k6, "version"], text=True).strip()
     out = new_directory(args.output, args.run_id)
     (out / "manifest.json").write_text(json.dumps({
-        **metadata, "region": REGION, "generatorType": identity["instanceType"], "k6": version,
+        **metadata, "routeMix": args.route_mix, "region": REGION, "generatorType": identity["instanceType"], "k6": version,
         "startedAtMs": int(time.time()*1000), "runId": args.run_id, "accountCount": args.accounts, "targetVUs": args.vus,
         "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in [paths[1], ROOT/"aws-spring.js", ROOT/"routes.mjs", Path(__file__)]},
     }, indent=2))
     env = {"PATH":os.environ["PATH"], "HOME":str(Path.home()), "FIXTURE_FILE":str(paths[1]),
-           "TOKEN_FILE":str(paths[0]), "TARGET_VUS":str(args.vus), "GENERATOR_REGION":REGION, "RUN_ID":args.run_id}
+           "TOKEN_FILE":str(paths[0]), "ROUTE_MIX":args.route_mix, "TARGET_VUS":str(args.vus), "GENERATOR_REGION":REGION, "RUN_ID":args.run_id}
     command = [k6, "run", "--quiet", "--summary-mode=compact", "--log-format=raw",
                "--log-output=stdout", str(ROOT/"aws-spring.js")]
     events, routes = [], []
@@ -218,13 +221,13 @@ def run_one(args):
             if not routes:
                 reason = reason or "k6_failed_before_preflight"
             measured = [e for e in events if e["phase"] == "measure"]
-            problem = coverage_problem(events, routes, finish, args.accounts, args.vus)
+            problem = coverage_problem(events, routes, finish, args.accounts, args.vus, args.route_mix)
             complete = code == 0 and reason is None and problem is None
             summary = summarize(events, routes, complete)
             evidence_ok = complete and all(r["attempts"] and not r["missingResponses"] for r in summary["routes"].values())
             valid = evidence_ok and all(not r["errors"] for r in summary["routes"].values())
             latency_pass = valid and all(summary["routes"][k]["p95Ms"] < 1000 for k in ("works", "work"))
-            summary.update({"runId":args.run_id, "k6ExitCode":code, "stopReason":reason,
+            summary.update({"routeMix":args.route_mix, "runId":args.run_id, "k6ExitCode":code, "stopReason":reason,
                             "measureSeconds": MEASURE_SECONDS if complete else None,
                             "firstMeasuredStartMs": min((e["started"] for e in measured), default=None),
                             "lastMeasuredEndMs": max((e["finished"] for e in measured if e["event"]=="end"), default=None),
@@ -248,6 +251,7 @@ if __name__ == "__main__":
     for key in ["fixture","token","manifest","output"]:
         parser.add_argument("--"+key, type=Path, required=True)
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--route-mix", choices=("all", "without-relationships"), default="all")
     parser.add_argument("--vus", type=int, choices=(20, 50, 100), default=20)
     parser.add_argument("--accounts", type=int, choices=(1, 20, 50, 100), default=1)
     try:
