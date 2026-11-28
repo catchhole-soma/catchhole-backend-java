@@ -40,20 +40,22 @@
 
 ## 198화·18종 고정률 회차
 
-| 회차 | 예정 / 시작 / k6 누락 | 성공 / 실패 / 종료 미관측 | 성공 RPS / p95 | 판정과 증거 |
+| 회차 | 예정 / 시작 / 미발사 / k6 누락 | 성공 / 실패 / 종료 미관측 | 성공 RPS / p95 | 판정과 증거 |
 | --- | ---: | ---: | ---: | --- |
-| 5 RPS 1차 | 1,500 / 1,501 / 0 | 1,501 / 0 / 0 | 5.002749679204093 / 387ms | 300.001초에 추가로 한 건이 시작돼 정확한 300초 기준에서 제외. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed5-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed5-1/grafana-17.jpg) |
-| 5 RPS 2차 | 1,500 / 1,500 / 0 | 1,500 / 0 / 0 | 5 / 379.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed5-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed5-2/grafana-17.jpg) |
-| 10 RPS 1차 | 3,000 / 3,000 / 0 | 3,000 / 0 / 0 | 10 / 428.3ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/grafana-17.jpg) |
-| 10 RPS 2차 | 3,000 / 3,000 / 0 | 3,000 / 0 / 0 | 10 / 461.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-2/grafana-17.jpg) |
-| 10 RPS 3차 | 3,000 / 3,000 / 0 | 3,000 / 0 / 0 | 10 / 505.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-3/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-3/grafana-17.jpg) |
-| 20 RPS 1차 | 6,000 / 605 / 0 | 595 / 6 / 4 | 19.699377565885314 / 738.4ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-1/grafana-17.jpg) |
-| 20 RPS 2차 | 6,000 / 3,801 / 0 | 3,789 / 7 / 5 | 19.941370581083856 / 633ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-2/grafana-17.jpg) |
-| 20 RPS 3차 | 6,000 / 2,605 / 0 | 2,595 / 4 / 6 | 19.927967500902326 / 576.5ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-3/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-3/grafana-17.jpg) |
+| 5 RPS 1차 | 1,500 / 1,501 / 0 / 0 | 1,501 / 0 / 0 | 5.003 / 387ms | 300.001초에 추가로 한 건이 시작돼 정확한 300초 기준에서 제외. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed5-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed5-1/grafana-17.jpg) |
+| 5 RPS 2차 | 1,500 / 1,500 / 0 / 0 | 1,500 / 0 / 0 | 5 / 379.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed5-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed5-2/grafana-17.jpg) |
+| 10 RPS 1차 | 3,000 / 3,000 / 0 / 0 | 3,000 / 0 / 0 | 10 / 428.3ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/grafana-17.jpg) |
+| 10 RPS 2차 | 3,000 / 3,000 / 0 / 0 | 3,000 / 0 / 0 | 10 / 461.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-2/grafana-17.jpg) |
+| 10 RPS 3차 | 3,000 / 3,000 / 0 / 0 | 3,000 / 0 / 0 | 10 / 505.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-3/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-3/grafana-17.jpg) |
+| 20 RPS 1차 | 6,000 / 605 / 5,395 / 0 | 595 / 6 / 4 | 19.699 / 738.4ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-1/grafana-17.jpg) |
+| 20 RPS 2차 | 6,000 / 3,801 / 2,199 / 0 | 3,789 / 7 / 5 | 19.941 / 633ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-2/grafana-17.jpg) |
+| 20 RPS 3차 | 6,000 / 2,605 / 3,395 / 0 | 2,595 / 4 / 6 | 19.928 / 576.5ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-3/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-3/grafana-17.jpg) |
 
 - 20 RPS 1차는 가계도에서 요청 시작 25.201초, 5초 제한 관측 30.202초였다. 중지 이후 도착한 전송 실패와 응답 미관측은 숫자 파일에 구분했다.
 - 20 RPS 2차는 관계 후보에서 요청 시작 184.951초, 5초 제한 관측 189.964초였다. 중지 이후 도착한 전송 실패와 응답 미관측은 숫자 파일에 구분했다.
 - 20 RPS 3차는 관계 후보에서 요청 시작 125.151초, 5초 제한 관측 130.166초였다. 중지 이후 도착한 전송 실패와 응답 미관측은 숫자 파일에 구분했다.
+
+미발사는 예정량 중 시작되지 않은 수다. k6 누락은 k6가 발사 시각에 유휴 VU를 확보하지 못한 횟수다. 중단 전에 시작한 요청 중 응답을 받지 못한 수는 종료 미관측으로 분리했다.
 
 ## 이미 종료한 회차의 모니터링 보존
 
