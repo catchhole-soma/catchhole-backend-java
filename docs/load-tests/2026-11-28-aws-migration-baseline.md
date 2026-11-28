@@ -45,6 +45,9 @@
 | 5 RPS 1차 | 1,500 / 1,501 / 0 | 1,501 / 0 / 0 | 5.002749679204093 / 387ms | 300.001초에 추가로 한 건이 시작돼 정확한 300초 기준에서 제외. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed5-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed5-1/grafana-17.jpg) |
 | 5 RPS 2차 | 1,500 / 1,500 / 0 | 1,500 / 0 / 0 | 5 / 379.1ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed5-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed5-2/grafana-17.jpg) |
 | 10 RPS 1차 | 3,000 / 3,000 / 0 | 3,000 / 0 / 0 | 10 / 428.3ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/grafana-17.jpg) |
+| 20 RPS 1차 | 6,000 / 605 / 0 | 595 / 6 / 4 | 19.699377565885314 / 738.4ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-1/grafana-17.jpg) |
+
+20 RPS 1차에서 가계도 요청이 증가가 없는 정식 구간 25.201초에 시작해 30.202초에 5초 제한에 걸렸다. 최초 중지 이후 도착한 전송 실패와 응답 미관측은 5초 시간 초과와 분리해 숫자 파일에 보존했다.
 
 ## 이미 종료한 회차의 모니터링 보존
 
