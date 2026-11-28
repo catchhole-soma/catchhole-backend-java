@@ -6,7 +6,7 @@
 | 작성일 | 2026-11-28 |
 | 추적 | [#446 실험·구현](https://github.com/catchhole-soma/catchhole-backend-java/issues/446) · [#280 배포 중 요청 유지](https://github.com/catchhole-soma/catchhole-backend-java/issues/280) · [#336 다중화 검토](https://github.com/catchhole-soma/catchhole-backend-java/issues/336) |
 | 실행 계획 | [AWS 부하 인원 산정·50·100 VU와 Spring 순차 배포 계획](../superpowers/plans/2026-11-28-spring-rolling-aws.md) |
-| 실측 | AWS A 9화·단일 계정 20 VU 보조 측정 3/3회 완료. 현재 구성의 작가 50명·100명은 각각 0/3회다. 9화·20 VU 읽기 34,423건 성공, 회차별 p95 중앙값 141ms. 198화·18종은 증가 중 관계 조회 2건이 타임아웃됐다. 198화·16종 20 VU 3회 중 2회 완주, 50 VU는 증가 중 타임아웃 24건으로 중단했다. B의 단일 노드 감당 여부와 C의 배포 중 연속성은 후속 판정한다. [회차별 근거](../load-tests/2026-11-28-rolling-api.md) |
+| 실측 | AWS A 9화·단일 계정 20 VU 보조 측정 3/3회 완료. 현재 구성의 작가 50명·100명은 각각 0/3회다. 9화·20 VU 읽기 34,423건 성공, 회차별 p95 중앙값 141ms. 198화·18종은 증가 중 관계 조회 2건이 타임아웃됐다. 198화·16종 20 VU 3회 중 2회 완주, 50 VU는 증가 중 5초 타임아웃 19건과 기타 전송 오류 5건으로 중단했다. B의 단일 노드 감당 여부와 C의 배포 중 연속성은 후속 판정한다. [회차별 근거](../load-tests/2026-11-28-rolling-api.md) |
 
 검증할 때 생성한 서울 ALB를 운영 전환에도 그대로 사용한다. 이렇게 해야 인증서, 리스너 규칙, 보안 그룹, 대상 그룹이 검증 당시와 동일하다. 검증 호스트와 운영 호스트는 같은 인증서에 포함하고, 기존 사용자 요청은 두 Spring 노드 검증 후 전환한다. 11월 28일 HTTPS까지 확인했고 당시 등록된 Spring 대상은 0대였다. [ALB 확인 결과](../load-tests/2026-11-28-rolling-api.md#운영-alb-생성과-검증)
 
