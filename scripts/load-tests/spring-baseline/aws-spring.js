@@ -5,12 +5,17 @@ import encoding from 'k6/encoding';
 import execution from 'k6/execution';
 import { accountInputs, makeRoutes, makeSchedule, selectRoutes, validResponse } from './routes.mjs';
 
+const mode = __ENV.BASELINE_MODE || 'vu';
 const targetVUs = Number(__ENV.TARGET_VUS || 20);
-if (![20, 50, 100].includes(targetVUs)) throw Error('Unsupported baseline VU count');
+const rate = Number(__ENV.REQUEST_RATE || 0);
+if (!['vu', 'fixed', 'idle'].includes(mode)) throw Error('Unsupported baseline mode');
+if (mode === 'vu' && ![20, 50, 100].includes(targetVUs)) throw Error('Unsupported baseline VU count');
+if (mode === 'fixed' && ![5, 10, 20, 30].includes(rate)) throw Error('Unsupported fixed request rate');
 const accounts = accountInputs(JSON.parse(open(__ENV.FIXTURE_FILE)), open(__ENV.TOKEN_FILE), targetVUs);
 const ingress = __ENV.INGRESS || 'production';
 if (!['production', 'rolling'].includes(ingress)) throw Error('Unsupported Spring ingress');
-const origin = ingress === 'rolling' ? 'https://api-rolling.catchhole.com' : 'https://api.catchhole.com';
+const origin = __ENV.TARGET_ORIGIN || (ingress === 'rolling' ? 'https://api-rolling.catchhole.com' : 'https://api.catchhole.com');
+if (!/^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(origin)) throw Error('Expected an explicit HTTPS origin');
 const warmupMs = 120000;
 const measureMs = 600000;
 const utf8Bytes = text => encodeURIComponent(text).replace(/%[0-9A-F]{2}/g, 'x').length;
@@ -18,10 +23,18 @@ const routesFor = account => selectRoutes(
   makeRoutes(account.fixture, text => crypto.sha256(text, 'hex'), utf8Bytes), __ENV.ROUTE_MIX || 'all');
 let schedule; // Each VU has its own JS runtime and a fixed account.
 
+const scenario = mode === 'fixed' ? {
+  executor: 'constant-arrival-rate', rate, timeUnit: '1s', duration: '5m',
+  preAllocatedVUs: rate * 5 + 2, maxVUs: rate * 5 + 2, gracefulStop: '7s',
+} : mode === 'idle' ? {
+  executor: 'shared-iterations', vus: 1, iterations: 18 * 30, maxDuration: '60m', gracefulStop: '7s',
+} : {
+  executor: 'ramping-vus', startVUs: 1,
+  stages: [{duration:'2m',target:targetVUs},{duration:'10m',target:targetVUs}], gracefulStop:'7s',
+};
 export const options = {
-  scenarios: { baseline: { executor: 'ramping-vus', startVUs: 1,
-    stages: [{duration:'2m',target:targetVUs},{duration:'10m',target:targetVUs}], gracefulStop:'7s' } },
-  maxRedirects: 0, userAgent: 'CatchHole-AWS-Baseline/1', setupTimeout: accounts.length === 1 ? '115s' : '12m',
+  scenarios: {baseline: scenario}, maxRedirects: 0, userAgent: 'CatchHole-AWS-Baseline/1',
+  setupTimeout: accounts.length === 1 ? '115s' : '12m',
   systemTags: ['name','method','status','scenario'],
 };
 
@@ -54,14 +67,15 @@ function sample(account, route, phase, iteration, started) {
 }
 
 export function setup() {
-  if (__ENV.GENERATOR_REGION !== 'ap-northeast-2' || !/^[a-z0-9][a-z0-9-]{0,47}$/.test(__ENV.RUN_ID || '')) {
-    throw Error('Run through the AWS baseline launcher');
+  if (!__ENV.GENERATOR_REGION || !/^[a-z0-9][a-z0-9-]{0,47}$/.test(__ENV.RUN_ID || '')) {
+    throw Error('Run through the baseline launcher');
   }
+  const minimumRemainingMs = mode === 'idle' ? 20 * 60000 : 15 * 60000;
   let expiresFirst = Infinity;
   for (const account of accounts) {
     const claims = JSON.parse(encoding.b64decode(account.token.split('.')[1], 'rawurl', 's'));
     if (String(claims.sub) !== String(account.fixture.memberId) || !Number.isFinite(claims.exp) ||
-        claims.exp * 1000 < Date.now() + 15 * 60000) throw Error('Check test member and token expiry');
+        claims.exp * 1000 < Date.now() + minimumRemainingMs) throw Error('Check test member and token expiry');
     expiresFirst = Math.min(expiresFirst, claims.exp * 1000);
   }
   let iteration = 0;
@@ -78,24 +92,28 @@ export function setup() {
       }
     }
   }
-  if (expiresFirst < Date.now() + 15 * 60000) throw Error('Check test member and token expiry');
+  if (expiresFirst < Date.now() + minimumRemainingMs) throw Error('Check test member and token expiry');
 }
 
 export default function () {
   const started = Date.now();
   const elapsed = started - execution.scenario.startTime;
-  if (elapsed >= warmupMs + measureMs) return;
-  const phase = elapsed < warmupMs ? 'warmup' : 'measure';
+  if (mode === 'vu' && elapsed >= warmupMs + measureMs) return;
+  const phase = mode === 'vu' && elapsed < warmupMs ? 'warmup' : 'measure';
   const iteration = execution.scenario.iterationInTest;
   const account = accounts.length === 1 ? accounts[0] : accounts[execution.vu.idInTest - 1];
-  if (!schedule) schedule = makeSchedule(routesFor(account));
+  if (!schedule) {
+    const routes = routesFor(account);
+    schedule = mode === 'idle' ? routes : makeSchedule(routes);
+  }
   sample(account, schedule[iteration % schedule.length], phase, iteration, started);
-  sleep(1);
+  if (mode !== 'fixed') sleep(1);
 }
 
 
 // k6's HTTP counter is independent of the per-request event journal.
 export function handleSummary(data) {
-  const finish = {event:'finish', finished:Date.now(), httpRequests:data.metrics.http_reqs?.values.count || 0};
+  const finish = {event:'finish', finished:Date.now(), httpRequests:data.metrics.http_reqs?.values.count || 0,
+    droppedIterations:data.metrics.dropped_iterations?.values.count || 0};
   return {stdout:'BASELINE ' + JSON.stringify(finish) + '\n'};
 }

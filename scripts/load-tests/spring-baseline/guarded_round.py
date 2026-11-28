@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from baseline import MIX_SIZES, generator_identity
+from baseline import FIXED_RATES, MIX_SIZES, generator_identity
 
 
 def query(expression):
@@ -48,17 +48,70 @@ def snapshot(nodes):
     return point
 
 
+def health_failure(first, point):
+    for label, node in point["nodes"].items():
+        if node["up"] != 1 or any(node[key] is None for key in ("started", "cpu", "poolPending", "poolTimeouts")):
+            return f"{label}: guard metric unavailable"
+        if node["started"] != first["nodes"][label]["started"]:
+            return f"{label}: Spring restart"
+        if node["poolTimeouts"] > first["nodes"][label]["poolTimeouts"]:
+            return f"{label}: DB connection acquisition timeout"
+        if node["errors1m"] > 0:
+            return f"{label}: public API server error"
+        if node["poolPending"] > 0:
+            return f"{label}: Hikari pending connections"
+        if node["cpu"] >= 0.85:
+            return f"{label}: Spring CPU at least 85%"
+    return None
+
+
+def measure_events(path):
+    if not path.is_file():
+        return []
+    with path.open() as events:
+        return [json.loads(line) for line in events if line.endswith("\n") and '"phase":"measure"' in line]
+
+
+def stop_process(proc):
+    proc.send_signal(signal.SIGTERM)
+    try:
+        proc.wait(timeout=25)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait(timeout=5)
+
+
+def verify_simulated_stop(path, signal_name, reason, stopped, observed_before):
+    events = measure_events(path)
+    starts = [e["started"] for e in events if e["event"] == "start"]
+    last = max(starts, default=None)
+    expected = "CPU at least 85%" if signal_name == "cpu" else "Hikari pending connections"
+    return {
+        "syntheticSignal": signal_name, "firstMeasurementObservedBeforeStop": observed_before,
+        "stopSentAtMs": stopped, "lastStartedAtMs": last,
+        "verified": bool(reason and expected in reason and stopped and observed_before and last is not None
+                         and last <= stopped + 1000),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--topology", type=Path, required=True)
     parser.add_argument("--name", required=True)
-    parser.add_argument("--vus", type=int, choices=(20, 50, 100), required=True)
+    parser.add_argument("--vus", type=int, choices=(20, 50, 100), default=20)
+    parser.add_argument("--mode", choices=("vu", "fixed", "idle"), default="vu")
+    parser.add_argument("--rate", type=int, choices=FIXED_RATES)
+    parser.add_argument("--guard-check", choices=("cpu", "pool"))
     parser.add_argument("--mix", choices=tuple(MIX_SIZES), required=True)
     parser.add_argument("--accounts", type=int, choices=(1, 20, 50), default=1)
     parser.add_argument("--account-inputs", type=Path)
 
     args = parser.parse_args()
+    if args.guard_check and (args.mode, args.rate) != ("fixed", 5):
+        parser.error("Guard verification is restricted to 5 RPS")
+    if (args.mode == "fixed") != (args.rate in FIXED_RATES):
+        parser.error("Specify one approved rate with the fixed mode")
     if args.accounts != 1 and (args.accounts != args.vus or args.account_inputs is None):
         parser.error("Provide one independent account and work for each VU")
     if args.accounts == 1 and args.account_inputs is not None:
@@ -73,12 +126,10 @@ def main():
     assert set(nodes) in ({"S1"}, {"S1", "S2"}) and len(set(nodes.values())) == len(nodes)
     assert generator_identity()["instanceId"] == m["generatorId"]
     first = snapshot(nodes)
-    strict_guard = args.mix == "remaining-11" or args.accounts > 1
     for n in first["nodes"].values():
         assert n["up"] == 1 and n["poolPending"] == n["errors1m"] == 0 and n["poolMax"] == 10
         assert all(n[k] is not None and math.isfinite(n[k]) for k in ("started", "cpu", "poolTimeouts", "apiRps5m"))
-        if strict_guard:
-            assert n["cpu"] < 0.70 and n["up"] == 1
+        assert n["cpu"] < 0.70
     metadata = inputs / (args.name + ".manifest.json")
     m.update(aiTokenAccountInitialized=True, creditBalance=config["creditBalance"],
              topology=config["topology"], targetNodes=list(nodes), redisVersion="7.4.10",
@@ -92,48 +143,48 @@ def main():
     cmd = [sys.executable, str(Path(__file__).with_name("baseline.py")), "--run-id", args.name,
            "--output", str(result), "--fixture", str(account_inputs/"fixture.json"), "--token", str(account_inputs/"access"),
            "--manifest", str(metadata), "--vus", str(args.vus), "--accounts", str(args.accounts),
-           "--ingress", "rolling", "--route-mix", args.mix]
+           "--ingress", "rolling", "--route-mix", args.mix, "--mode", args.mode]
+    if args.rate:
+        cmd.extend(["--rate", str(args.rate)])
     env = {**os.environ, "PATH": str(base) + ":" + os.environ["PATH"]}
     reason = None
-    misses = 0
-    with journal.open("x", buffering=1) as out, subprocess.Popen(cmd, env=env) as proc:
+    stop_sent = None
+    injected = False
+    events = result / args.name / "events.ndjson"
+    with journal.open("x", buffering=1) as out, subprocess.Popen(cmd, env=env, start_new_session=True) as proc:
         try:
-            point = first
+            out.write(json.dumps(first) + "\n")
             while proc.poll() is None:
-                out.write(json.dumps(point) + "\n")
                 try:
-                    proc.wait(timeout=10)
+                    proc.wait(timeout=5)
                     break
                 except subprocess.TimeoutExpired:
                     pass
                 try:
                     point = snapshot(nodes)
-                    for label, n in point["nodes"].items():
-                        if strict_guard:
-                            if n["poolPending"] is None or n["cpu"] is None or n["up"] != 1:
-                                reason = f"{label}: missing guard metric"
-                            elif n["poolPending"] > 0 or n["cpu"] >= 0.85:
-                                reason = f"{label}: DB connection waiting or Spring CPU at least 85%"
-                        if n["started"] is not None and n["started"] != first["nodes"][label]["started"]:
-                            reason = "Spring restart"
-                        if n["poolTimeouts"] is not None and n["poolTimeouts"] > first["nodes"][label]["poolTimeouts"]:
-                            reason = "DB connection acquisition timeout"
-                        if n["errors1m"] and n["errors1m"] > 0:
-                            reason = "public API server error"
-                    misses = 0 if all(n["up"] == 1 for n in point["nodes"].values()) else misses + 1
+                    reason = health_failure(first, point)
                 except (OSError, ValueError, KeyError):
-                    misses += 1
                     point = {"unix": time.time(), "monitorUnavailable": True}
-                if misses >= (1 if strict_guard else 2):
                     reason = "monitor unavailable"
+                out.write(json.dumps(point) + "\n")
+                if not reason and args.guard_check and measure_events(events):
+                    measured = {**point, "nodes": {k: dict(v) for k, v in point["nodes"].items()}}
+                    probe = measured["nodes"]["S1"]
+                    probe["cpu" if args.guard_check == "cpu" else "poolPending"] = 0.85 if args.guard_check == "cpu" else 1
+                    reason = health_failure(first, measured)
+                    injected = True
                 if reason:
-                    out.write(json.dumps(point) + "\n")
                     break
         finally:
             if proc.poll() is None:
-                proc.send_signal(signal.SIGTERM)
-                proc.wait(timeout=30)
-            guard.write_text(json.dumps({"reason":reason,"baselineExit":proc.returncode}))
+                stop_sent = int(time.time() * 1000)
+                stop_process(proc)
+            output = {"reason":reason, "baselineExit":proc.returncode, "stopSentAtMs":stop_sent}
+            if args.guard_check:
+                output["verification"] = verify_simulated_stop(events, args.guard_check, reason, stop_sent, injected)
+            guard.write_text(json.dumps(output))
+    if args.guard_check:
+        return 0 if output["verification"]["verified"] else 1
     return proc.returncode or int(bool(reason))
 
 

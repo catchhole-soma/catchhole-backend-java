@@ -12,11 +12,15 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent
 REGION = "ap-northeast-2"
 MEASURE_SECONDS = 600
+FIXED_SECONDS = 300
+FIXED_RATES = (5, 10, 20, 30)
+IDLE_REPEATS = 30
 REMAINING_ROUTES = frozenset(("job_progress", "world_progress", "token_usage", "payment_access",
                               "world_candidates", "batches", "episodes", "characters", "job",
                               "work", "world_setting"))
@@ -100,14 +104,62 @@ def coverage_problem(records, routes, finish, account_count=1, target_vus=20, ro
     return None
 
 
-def summarize(records, routes, complete):
+def request_budget(mode, rate, routes, records, finish):
+    """Keep traffic that never started distinct from missing responses to started attempts."""
+    measured = [e for e in records if e["phase"] == "measure" and e["event"] == "start"]
+    planned = rate * FIXED_SECONDS if mode == "fixed" else len(routes) * IDLE_REPEATS
+    return {"planned": planned, "started": len(measured),
+            "notStarted": max(0, planned - len(measured)),
+            "droppedIterations": finish.get("droppedIterations", 0) if finish else None}
+
+
+def alternate_coverage(mode, rate, records, routes, finish):
+    if not finish or len(routes) != 18 or len(set(routes)) != 18:
+        return "missing_k6_completion"
+    start = [e for e in records if e["event"] == "start"]
+    end = [e for e in records if e["event"] == "end"]
+    keys = lambda entries: {(e["phase"], e["iteration"], e["vu"], e["route"]) for e in entries}
+    if len(start) != len(keys(start)) or len(end) != len(keys(end)) or keys(start) != keys(end) or finish["httpRequests"] != len(start):
+        return "unmatched_k6_request_counts"
+    if Counter(e["route"] for e in end if e["phase"] == "preflight" and e["ok"]) != Counter(routes):
+        return "incomplete_preflight"
+    budget = request_budget(mode, rate, routes, records, finish)
+    samples = [e for e in start if e["phase"] == "measure"]
+    if budget["droppedIterations"]:
+        return "generator_dropped_iterations"
+    if budget["started"] != budget["planned"]:
+        return "incomplete_schedule"
+    if set(e["route"] for e in samples) != set(routes):
+        return "incomplete_route_coverage"
+    if mode == "idle" and (Counter(e["route"] for e in samples) != {route: IDLE_REPEATS for route in routes}
+                           or set(e["activeVUs"] for e in samples) != {1}):
+        return "incomplete_serial_samples"
+    if mode == "fixed":
+        origins = {e["scenarioStartMs"] for e in samples}
+        if len(origins) != 1:
+            return "inconsistent_fixed_window"
+        origin = origins.pop()
+        if finish["finished"] < origin + FIXED_SECONDS * 1000 or any(
+                not 0 <= e["started"] - origin < FIXED_SECONDS * 1000 for e in samples):
+            return "incomplete_fixed_window"
+    return None
+
+
+def exact_https_origin(target):
+    value = urlsplit(target)
+    if value.scheme != "https" or not value.hostname or value.username or value.password or value.path or value.query or value.fragment:
+        raise ValueError("Supply only the approved HTTPS origin")
+    return target
+
+
+def summarize(records, routes, complete, seconds=MEASURE_SECONDS):
     measured = [e for e in records if e["phase"] == "measure"]
-    by_route = {route: statistics([e for e in measured if e["route"] == route], complete)
+    by_route = {route: statistics([e for e in measured if e["route"] == route], complete, seconds)
                 for route in routes}
-    return {"complete": complete, "routes": by_route, "overall": statistics(measured, complete)}
+    return {"complete": complete, "routes": by_route, "overall": statistics(measured, complete, seconds)}
 
 
-def statistics(samples, complete):
+def statistics(samples, complete, seconds=MEASURE_SECONDS):
     started = [e for e in samples if e["event"] == "start"]
     ended = [e for e in samples if e["event"] == "end"]
     good = [e for e in ended if e["ok"]]
@@ -130,7 +182,7 @@ def statistics(samples, complete):
         "responseBytesMedian": percentile(sizes, .5), "responseBytesMax": max(sizes, default=None),
         "missingServerIdsOnSuccess": sum(not e.get("serverRequestId") for e in good),
         "successFraction": len(good) / len(started) if started else None,
-        "missingResponses": missing, "successfulRps": len(good)/MEASURE_SECONDS if complete else None,
+        "missingResponses": missing, "successfulRps": len(good)/seconds if complete and seconds else None,
         "p50Ms": percentile(latency, .50), "p95Ms": percentile(latency, .95),
         "p99Ms": percentile(latency, .99), "maxMs": max(latency, default=None),
         "p95ReferenceOnly": len(good) < 100, "p99ReferenceOnly": len(good) < 1000,
@@ -146,6 +198,17 @@ def run_one(args):
             raise ValueError("Use owner-only input files (chmod 600)")
     metadata = json.loads(paths[2].read_text())
     fixtures = json.loads(paths[1].read_text())
+    if args.mode != "vu" and (args.accounts != 1 or args.route_mix != "all"):
+        raise ValueError("Fixed and idle baselines require a single account and all 18 routes")
+    if (args.mode == "fixed") != (args.rate in FIXED_RATES):
+        raise ValueError("Specify one approved rate with --mode fixed")
+    if args.mode == "fixed" and (not isinstance(fixtures, dict) or fixtures.get("episodeCount") != 198):
+        raise ValueError("Fixed throughput requires the 198-chapter fixture")
+    if args.mode == "idle" and (not isinstance(fixtures, dict) or fixtures.get("episodeCount") not in (9, 198)):
+        raise ValueError("Idle read requires the 9- or 198-chapter fixture")
+    target = exact_https_origin(args.target) if args.target else None
+    if target and metadata.get("approvedTarget") != target:
+        raise ValueError("Match --target with approvedTarget in the private round manifest")
     if args.accounts not in (1, args.vus):
         raise ValueError("Use one control account or one independent account per target VU")
     if (args.accounts == 1 and not isinstance(fixtures, dict)) or (
@@ -153,27 +216,34 @@ def run_one(args):
         raise ValueError("Fixture does not match the requested account count")
     if any(metadata.get(key) is None for key in REQUIRED_MANIFEST):
         raise ValueError("Missing baseline manifest fields")
-    roles = [metadata.get(k) for k in ("generatorId", "apiId", "workerId")]
-    if not all(re.fullmatch(r"i-[0-9a-f]{8,17}", s or "") for s in roles) or len(set(roles)) != 3:
-        raise ValueError("Provide the three distinct EC2 instance roles in the private manifest")
     if metadata.get("aiTokenAccountInitialized") is not True:
         raise ValueError("Confirm the fixture account has an initialized token ledger before measuring")
-    identity = generator_identity()
-    if (identity["region"], identity["instanceId"]) != (REGION, roles[0]):
-        raise ValueError("Run on the designated independent EC2 in Seoul")
+    if target:
+        if not metadata.get("generatorType"):
+            raise ValueError("Record the independent generator type in the private manifest")
+        identity = {"region": metadata.get("generatorRegion") or "recorded", "instanceType": metadata["generatorType"]}
+    else:
+        roles = [metadata.get(k) for k in ("generatorId", "apiId", "workerId")]
+        if not all(re.fullmatch(r"i-[0-9a-f]{8,17}", x or "") for x in roles) or len(set(roles)) != 3:
+            raise ValueError("Provide the three distinct EC2 instance roles in the private manifest")
+        identity = generator_identity()
+        if (identity["region"], identity["instanceId"]) != (REGION, roles[0]):
+            raise ValueError("Run on the designated independent EC2 in Seoul")
     k6 = shutil.which("k6")
     if not k6:
         raise ValueError("Install k6 on the generator")
     version = subprocess.check_output([k6, "version"], text=True).strip()
     out = new_directory(args.output, args.run_id)
     (out / "manifest.json").write_text(json.dumps({
-        **metadata, "ingress": args.ingress, "routeMix": args.route_mix, "region": REGION, "generatorType": identity["instanceType"], "k6": version,
-        "startedAtMs": int(time.time()*1000), "runId": args.run_id, "accountCount": args.accounts, "targetVUs": args.vus,
+        **metadata, "ingress": args.ingress, "routeMix": args.route_mix, "region": identity["region"], "generatorType": identity["instanceType"], "k6": version,
+        "startedAtMs": int(time.time()*1000), "runId": args.run_id, "accountCount": args.accounts,
+        "mode": args.mode, "targetRps": args.rate or None, "targetVUs": args.vus if args.mode == "vu" else 1 if args.mode == "idle" else None,
         "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in [paths[1], ROOT/"aws-spring.js", ROOT/"routes.mjs", Path(__file__)]},
     }, indent=2))
     env = {"PATH":os.environ["PATH"], "HOME":str(Path.home()), "FIXTURE_FILE":str(paths[1]),
-           "TOKEN_FILE":str(paths[0]), "INGRESS": args.ingress, "ROUTE_MIX":args.route_mix, "TARGET_VUS":str(args.vus), "GENERATOR_REGION":REGION, "RUN_ID":args.run_id}
+           "TOKEN_FILE":str(paths[0]), "INGRESS": args.ingress, "ROUTE_MIX":args.route_mix, "TARGET_VUS":str(args.vus), "GENERATOR_REGION":identity["region"], "RUN_ID":args.run_id,
+           "BASELINE_MODE":args.mode, "REQUEST_RATE":str(args.rate or 0), "TARGET_ORIGIN":target or ""}
     command = [k6, "run", "--quiet", "--summary-mode=compact", "--log-format=raw",
                "--log-output=stdout", str(ROOT/"aws-spring.js")]
     events, routes = [], []
@@ -208,6 +278,9 @@ def run_one(args):
                 events.append(event)
                 if event["event"] == "end":
                     streak = failure_streak(streak, event)
+                    if args.mode in ("fixed", "idle") and not event["ok"] and reason is None:
+                        reason = "first_transport_or_5xx" if streak else "first_invalid_response"
+                        process.send_signal(signal.SIGINT)
                     if args.route_mix == "remaining-11" and not event["ok"] and reason is None:
                         reason = "first_failed_supplemental_request"
                         process.send_signal(signal.SIGINT)
@@ -230,22 +303,27 @@ def run_one(args):
             if not routes:
                 reason = reason or "k6_failed_before_preflight"
             measured = [e for e in events if e["phase"] == "measure"]
-            problem = coverage_problem(events, routes, finish, args.accounts, args.vus, args.route_mix)
+            problem = (coverage_problem(events, routes, finish, args.accounts, args.vus, args.route_mix)
+                       if args.mode == "vu" else alternate_coverage(args.mode, args.rate, events, routes, finish))
+            seconds = FIXED_SECONDS if args.mode == "fixed" else MEASURE_SECONDS if args.mode == "vu" else None
             complete = code == 0 and reason is None and problem is None
-            summary = summarize(events, routes, complete)
+            summary = summarize(events, routes, complete, seconds)
             evidence_ok = complete and all(r["attempts"] and not r["missingResponses"] for r in summary["routes"].values())
             valid = evidence_ok and all(not r["errors"] for r in summary["routes"].values())
             latency_routes = ("work",) if args.route_mix == "remaining-11" else ("works", "work")
             latency_pass = valid and all(summary["routes"][k]["p95Ms"] < 1000 for k in latency_routes)
             summary.update({"routeMix":args.route_mix, "runId":args.run_id, "k6ExitCode":code, "stopReason":reason,
-                            "measureSeconds": MEASURE_SECONDS if complete else None,
+                            "measureSeconds": seconds if complete else None,
                             "firstMeasuredStartMs": min((e["started"] for e in measured), default=None),
                             "lastMeasuredEndMs": max((e["finished"] for e in measured if e["event"]=="end"), default=None),
                             "endedAtMs":int(time.time()*1000), "coverageProblem":problem,
-                            "accountCount":args.accounts, "targetVUs":args.vus, "k6HttpRequests":finish["httpRequests"] if finish else None,
+                            "accountCount":args.accounts, "mode":args.mode, "targetRps":args.rate or None,
+                            "targetVUs":args.vus if args.mode == "vu" else 1 if args.mode == "idle" else None, "k6HttpRequests":finish["httpRequests"] if finish else None,
                             "evidenceComplete":evidence_ok,
                             "checksPassed":bool(latency_pass), "preflightPasses":sum(
                                 e["event"]=="end" and e["phase"]=="preflight" and e["ok"] for e in events)})
+            if args.mode != "vu":
+                summary["budget"] = request_budget(args.mode, args.rate, routes, events, finish)
             if args.accounts > 1:
                 summary["accounts"] = {
                     str(slot): statistics([e for e in measured if e.get("accountSlot") == slot], complete)
@@ -261,6 +339,9 @@ if __name__ == "__main__":
     for key in ["fixture","token","manifest","output"]:
         parser.add_argument("--"+key, type=Path, required=True)
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--mode", choices=("vu", "fixed", "idle"), default="vu")
+    parser.add_argument("--rate", type=int, choices=FIXED_RATES)
+    parser.add_argument("--target")
     parser.add_argument("--ingress", choices=("production", "rolling"), default="production")
     parser.add_argument("--route-mix", choices=tuple(MIX_SIZES), default="all")
     parser.add_argument("--vus", type=int, choices=(20, 50, 100), default=20)

@@ -81,3 +81,32 @@ class CompleteEvidenceTest(unittest.TestCase):
                 self.assertIsNotNone(baseline.coverage_problem(records, routes, end, target_vus=target))
         reduced=[{**e,"activeVUs":19} if e["phase"]=="measure" else e for e in records]
         self.assertIsNotNone(baseline.coverage_problem(reduced,routes,end))
+
+
+class PortableBaselineCoverageTest(unittest.TestCase):
+    def test_fixed_requested_started_and_dropped_are_distinct(self):
+        routes = [f"route-{i}" for i in range(18)]
+        origin = 800_000
+        events = []
+        def add(phase, route, i, start):
+            event = dict(phase=phase, route=route, iteration=i, vu=1, started=start,
+                         activeVUs=1, scenarioStartMs=origin, ok=True)
+            events.extend([dict(event, event="start"), dict(event, event="end")])
+        for i, route in enumerate(routes):
+            add("preflight", route, i, origin)
+        for i in range(1500):
+            add("measure", routes[i % len(routes)], i, origin + i * 200)
+        finish = {"finished":origin+300_010,"httpRequests":1518,"droppedIterations":0}
+        self.assertIsNone(baseline.alternate_coverage("fixed", 5, events, routes, finish))
+        stopped = events[:-2]
+        self.assertEqual(baseline.request_budget("fixed", 5, routes, stopped, None),
+                         dict(planned=1500, started=1499, notStarted=1, droppedIterations=None))
+        continue_after_drop = {**finish, "httpRequests":1517, "droppedIterations":1}
+        self.assertEqual(baseline.alternate_coverage("fixed", 5, stopped, routes, continue_after_drop),
+                         "generator_dropped_iterations")
+
+    def test_explicit_origin_does_not_accept_paths_or_credentials(self):
+        self.assertEqual(baseline.exact_https_origin("https://example.test"), "https://example.test")
+        for value in ("http://example.test", "https://user:pass@example.test", "https://example.test/path"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                baseline.exact_https_origin(value)
