@@ -8,7 +8,9 @@ import { accountInputs, makeRoutes, makeSchedule, selectRoutes, validResponse } 
 const targetVUs = Number(__ENV.TARGET_VUS || 20);
 if (![20, 50, 100].includes(targetVUs)) throw Error('Unsupported baseline VU count');
 const accounts = accountInputs(JSON.parse(open(__ENV.FIXTURE_FILE)), open(__ENV.TOKEN_FILE), targetVUs);
-const origin = 'https://api.catchhole.com';
+const ingress = __ENV.INGRESS || 'production';
+if (!['production', 'rolling'].includes(ingress)) throw Error('Unsupported Spring ingress');
+const origin = ingress === 'rolling' ? 'https://api-rolling.catchhole.com' : 'https://api.catchhole.com';
 const warmupMs = 120000;
 const measureMs = 600000;
 const utf8Bytes = text => encodeURIComponent(text).replace(/%[0-9A-F]{2}/g, 'x').length;

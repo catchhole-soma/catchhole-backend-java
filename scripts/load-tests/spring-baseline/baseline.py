@@ -161,13 +161,13 @@ def run_one(args):
     version = subprocess.check_output([k6, "version"], text=True).strip()
     out = new_directory(args.output, args.run_id)
     (out / "manifest.json").write_text(json.dumps({
-        **metadata, "routeMix": args.route_mix, "region": REGION, "generatorType": identity["instanceType"], "k6": version,
+        **metadata, "ingress": args.ingress, "routeMix": args.route_mix, "region": REGION, "generatorType": identity["instanceType"], "k6": version,
         "startedAtMs": int(time.time()*1000), "runId": args.run_id, "accountCount": args.accounts, "targetVUs": args.vus,
         "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in [paths[1], ROOT/"aws-spring.js", ROOT/"routes.mjs", Path(__file__)]},
     }, indent=2))
     env = {"PATH":os.environ["PATH"], "HOME":str(Path.home()), "FIXTURE_FILE":str(paths[1]),
-           "TOKEN_FILE":str(paths[0]), "ROUTE_MIX":args.route_mix, "TARGET_VUS":str(args.vus), "GENERATOR_REGION":REGION, "RUN_ID":args.run_id}
+           "TOKEN_FILE":str(paths[0]), "INGRESS": args.ingress, "ROUTE_MIX":args.route_mix, "TARGET_VUS":str(args.vus), "GENERATOR_REGION":REGION, "RUN_ID":args.run_id}
     command = [k6, "run", "--quiet", "--summary-mode=compact", "--log-format=raw",
                "--log-output=stdout", str(ROOT/"aws-spring.js")]
     events, routes = [], []
@@ -251,6 +251,7 @@ if __name__ == "__main__":
     for key in ["fixture","token","manifest","output"]:
         parser.add_argument("--"+key, type=Path, required=True)
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--ingress", choices=("production", "rolling"), default="production")
     parser.add_argument("--route-mix", choices=("all", "without-relationships"), default="all")
     parser.add_argument("--vus", type=int, choices=(20, 50, 100), default=20)
     parser.add_argument("--accounts", type=int, choices=(1, 20, 50, 100), default=1)
