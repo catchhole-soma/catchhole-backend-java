@@ -55,21 +55,29 @@ def main():
     parser.add_argument("--name", required=True)
     parser.add_argument("--vus", type=int, choices=(20, 50, 100), required=True)
     parser.add_argument("--mix", choices=tuple(MIX_SIZES), required=True)
+    parser.add_argument("--accounts", type=int, choices=(1, 20, 50), default=1)
+    parser.add_argument("--account-inputs", type=Path)
+
     args = parser.parse_args()
+    if args.accounts != 1 and (args.accounts != args.vus or args.account_inputs is None):
+        parser.error("Provide one independent account and work for each VU")
+    if args.accounts == 1 and args.account_inputs is not None:
+        parser.error("Independent-account inputs require --accounts")
     os.umask(0o077)
     base = args.base.resolve()
     inputs = base / "inputs"
+    account_inputs = args.account_inputs.resolve() if args.account_inputs is not None else inputs
     m = json.loads((base / "manifest.preparation.json").read_text())
     config = json.loads(args.topology.read_text())
     nodes = config["prometheusInstances"]
     assert set(nodes) in ({"S1"}, {"S1", "S2"}) and len(set(nodes.values())) == len(nodes)
     assert generator_identity()["instanceId"] == m["generatorId"]
     first = snapshot(nodes)
-    supplemental = args.mix == "remaining-11"
+    strict_guard = args.mix == "remaining-11" or args.accounts > 1
     for n in first["nodes"].values():
         assert n["up"] == 1 and n["poolPending"] == n["errors1m"] == 0 and n["poolMax"] == 10
         assert all(n[k] is not None and math.isfinite(n[k]) for k in ("started", "cpu", "poolTimeouts", "apiRps5m"))
-        if supplemental:
+        if strict_guard:
             assert n["cpu"] < 0.70 and n["up"] == 1
     metadata = inputs / (args.name + ".manifest.json")
     m.update(aiTokenAccountInitialized=True, creditBalance=config["creditBalance"],
@@ -82,8 +90,9 @@ def main():
     journal = result / (args.name + ".observations.ndjson")
     guard = result / (args.name + ".guard.json")
     cmd = [sys.executable, str(Path(__file__).with_name("baseline.py")), "--run-id", args.name,
-           "--output", str(result), "--fixture", str(inputs/"fixture.json"), "--token", str(inputs/"access"),
-           "--manifest", str(metadata), "--vus", str(args.vus), "--ingress", "rolling", "--route-mix", args.mix]
+           "--output", str(result), "--fixture", str(account_inputs/"fixture.json"), "--token", str(account_inputs/"access"),
+           "--manifest", str(metadata), "--vus", str(args.vus), "--accounts", str(args.accounts),
+           "--ingress", "rolling", "--route-mix", args.mix]
     env = {**os.environ, "PATH": str(base) + ":" + os.environ["PATH"]}
     reason = None
     misses = 0
@@ -100,9 +109,9 @@ def main():
                 try:
                     point = snapshot(nodes)
                     for label, n in point["nodes"].items():
-                        if supplemental:
+                        if strict_guard:
                             if n["poolPending"] is None or n["cpu"] is None or n["up"] != 1:
-                                reason = f"{label}: missing supplemental guard metric"
+                                reason = f"{label}: missing guard metric"
                             elif n["poolPending"] > 0 or n["cpu"] >= 0.85:
                                 reason = f"{label}: DB connection waiting or Spring CPU at least 85%"
                         if n["started"] is not None and n["started"] != first["nodes"][label]["started"]:
@@ -115,7 +124,7 @@ def main():
                 except (OSError, ValueError, KeyError):
                     misses += 1
                     point = {"unix": time.time(), "monitorUnavailable": True}
-                if misses >= (1 if supplemental else 2):
+                if misses >= (1 if strict_guard else 2):
                     reason = "monitor unavailable"
                 if reason:
                     out.write(json.dumps(point) + "\n")

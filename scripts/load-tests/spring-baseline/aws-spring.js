@@ -21,7 +21,7 @@ let schedule; // Each VU has its own JS runtime and a fixed account.
 export const options = {
   scenarios: { baseline: { executor: 'ramping-vus', startVUs: 1,
     stages: [{duration:'2m',target:targetVUs},{duration:'10m',target:targetVUs}], gracefulStop:'7s' } },
-  maxRedirects: 0, userAgent: 'CatchHole-AWS-Baseline/1', setupTimeout: accounts.length === 1 ? '115s' : '5m',
+  maxRedirects: 0, userAgent: 'CatchHole-AWS-Baseline/1', setupTimeout: accounts.length === 1 ? '115s' : '12m',
   systemTags: ['name','method','status','scenario'],
 };
 
