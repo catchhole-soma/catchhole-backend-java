@@ -28,16 +28,21 @@ digest_for() {
     return 1
 }
 
+# N predates /readyz. Its first rollout and rollback use full health plus an authenticated work read.
+baseline_digest='ghcr.io/catchhole-soma/catchhole-backend-java@sha256:2d95a8c23f160cb05ef99ff9a26cd5fd2b1cdafeba824af322f17e1d9a321178'
 probe() {
-    curl --noproxy '*' -fsS --max-time 4 http://127.0.0.1:8080/readyz -o /dev/null &&
-        curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:8080/actuator/health -o /dev/null &&
+    if [[ $1 != "$baseline_digest" ]]; then
+        curl --noproxy '*' -fsS --max-time 4 http://127.0.0.1:8080/readyz -o /dev/null || return 1
+    fi
+    curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:8080/actuator/health -o /dev/null &&
         "$PWD/bin/probe-rolling-work"
 }
 
 case "$mode" in
     inspect)
-        probe
-        digest_for "$(docker inspect --format '{{.Image}}' "$container")"
+        running=$(digest_for "$(docker inspect --format '{{.Image}}' "$container")")
+        probe "$running"
+        printf '%s\n' "$running"
         ;;
     previous)
         test -f .rolling-previous && test ! -L .rolling-previous
@@ -63,7 +68,7 @@ case "$mode" in
         ready=false
         deadline=$((SECONDS + 180))
         while (( SECONDS < deadline )); do
-            if probe >/dev/null 2>&1; then ready=true; break; fi
+            if probe "$image" >/dev/null 2>&1; then ready=true; break; fi
             sleep 3
         done
         [[ $ready == true ]] || { echo 'Node work probe failed during readiness window' >&2; exit 1; }
