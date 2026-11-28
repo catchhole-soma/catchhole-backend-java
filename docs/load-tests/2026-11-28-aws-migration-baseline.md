@@ -47,9 +47,11 @@
 | 10 RPS 1차 | 3,000 / 3,000 / 0 | 3,000 / 0 / 0 | 10 / 428.3ms | 300초·예정량 완주, 무오류. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed10-1/grafana-17.jpg) |
 | 20 RPS 1차 | 6,000 / 605 / 0 | 595 / 6 / 4 | 19.699377565885314 / 738.4ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-1/grafana-17.jpg) |
 | 20 RPS 2차 | 6,000 / 3,801 / 0 | 3,789 / 7 / 5 | 19.941370581083856 / 633ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-2/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-2/grafana-17.jpg) |
+| 20 RPS 3차 | 6,000 / 2,605 / 0 | 2,595 / 4 / 6 | 19.927967500902326 / 576.5ms | 중단 또는 관측 불완전. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed20-3/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed20-3/grafana-17.jpg) |
 
 - 20 RPS 1차는 가계도에서 요청 시작 25.201초, 5초 제한 관측 30.202초였다. 중지 이후 도착한 전송 실패와 응답 미관측은 숫자 파일에 구분했다.
 - 20 RPS 2차는 관계 후보에서 요청 시작 184.951초, 5초 제한 관측 189.964초였다. 중지 이후 도착한 전송 실패와 응답 미관측은 숫자 파일에 구분했다.
+- 20 RPS 3차는 관계 후보에서 요청 시작 125.151초, 5초 제한 관측 130.166초였다. 중지 이후 도착한 전송 실패와 응답 미관측은 숫자 파일에 구분했다.
 
 ## 이미 종료한 회차의 모니터링 보존
 
