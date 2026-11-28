@@ -1,0 +1,166 @@
+{
+  "runId": "s198x16-20-3",
+  "region": "ap-northeast-2",
+  "apiType": "t3.medium",
+  "workerType": "t3.medium",
+  "generatorType": "t3.small",
+  "rdsClass": "db.t4g.small",
+  "hikariMax": 10,
+  "k6": "k6 v2.1.0 (commit/83a87a41e2, go1.26.4, linux/amd64)",
+  "startedAtMs": 1795863358676,
+  "measuredWindowStartMs": 1795863480660,
+  "measuredWindowEndMs": 1795863610010,
+  "runnerHashes": {
+    "aws-spring.js": "95c51f06ddc33f227aaedcaa67a06b0d5d96993f307c4c8e0ebd4d5bb1f9dc02",
+    "routes.mjs": "f6b08d117b17453d96cad10ffb22c176f7191fa6a39e5a69943032ff41cdedbc",
+    "baseline.py": "c91661b570c5fc97482e8448c8385bb96e1dcc39355beef7bd4aa9e3ca1b73ad"
+  },
+  "fixtureFingerprint": "70b1611ec06157ddfb233025a35835861f8bfd01543c1339050e041b8552fdcb",
+  "preRunTraffic5m": {
+    "rps5m": 9.645614035087718,
+    "windowEndUnix": 1795863358.059506
+  },
+  "preRunCredits": {
+    "api": {
+      "value": 548.97,
+      "at": "2026-11-28T10:50:00+00:00"
+    },
+    "worker": {
+      "value": 576.0,
+      "at": "2026-11-28T10:50:00+00:00"
+    },
+    "generator": {
+      "value": 576.0,
+      "at": "2026-11-28T10:50:00+00:00"
+    }
+  },
+  "observation": {
+    "up": {
+      "n": 13,
+      "min": 1.0,
+      "median": 1.0,
+      "max": 1.0
+    },
+    "cpu": {
+      "n": 13,
+      "min": 0.7311,
+      "median": 0.7846,
+      "max": 0.8989
+    },
+    "active": {
+      "n": 13,
+      "min": 0.0,
+      "median": 3.0,
+      "max": 5.0
+    },
+    "pending": {
+      "n": 13,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    "timeouts": {
+      "n": 13,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    "availableMiB": {
+      "n": 13,
+      "min": 518,
+      "median": 545,
+      "max": 559
+    },
+    "load1": {
+      "n": 13,
+      "min": 0.0684,
+      "median": 0.3101,
+      "max": 0.375
+    },
+    "server5xx1m": {
+      "n": 13,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    "generatorCpuBusyPercent": {
+      "n": 13,
+      "min": 9.1966,
+      "median": 10.0051,
+      "max": 27.775
+    },
+    "observedRestarts": 0,
+    "observedGcSecondsChange": 21.646,
+    "sampleCount": 13,
+    "largestMonitoringGapSec": 10.024,
+    "monitorErrors": 0
+  },
+  "cloudWatch": {
+    "api": {},
+    "generator": {},
+    "database": {
+      "CPUUtilization": {
+        "points": 2,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 20.315291995791654,
+        "max": 20.625,
+        "mean": 20.470145997895827
+      },
+      "DatabaseConnections": {
+        "points": 2,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 21.0,
+        "max": 21.0,
+        "mean": 21.0
+      },
+      "FreeableMemory": {
+        "points": 2,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 386248704.0,
+        "max": 405409792.0,
+        "mean": 395829248.0
+      },
+      "ReadLatency": {
+        "points": 2,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 0.0,
+        "max": 0.0033333333333333335,
+        "mean": 0.0016666666666666668
+      },
+      "WriteLatency": {
+        "points": 2,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 0.00036842105263157896,
+        "max": 0.00042857142857142855,
+        "mean": 0.00039849624060150376
+      },
+      "DiskQueueDepth": {
+        "points": 2,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 0.001133257782814479,
+        "max": 0.0011828798960398514,
+        "mean": 0.0011580688394271653
+      }
+    }
+  },
+  "serverP95Ms": null,
+  "recoveryChecks": [
+    {
+      "secondsAfterEnd": 182.7,
+      "atUnix": 1795863792,
+      "up": 1.0,
+      "cpu1m": 0.03095,
+      "pending": 0.0,
+      "timeouts": 0.0,
+      "rps1m": 0.0,
+      "server5xx1m": 0.0,
+      "timeoutsDelta": 0.0
+    }
+  ]
+}
