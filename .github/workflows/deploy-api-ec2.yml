@@ -34,6 +34,8 @@ jobs:
       DEPLOY_AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       DEPLOY_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       API_EC2_INSTANCE_ID: ${{ secrets.API_EC2_INSTANCE_ID }}
+      API_ROLLING_TARGET_GROUP_ARN: ${{ vars.API_ROLLING_TARGET_GROUP_ARN }}
+      API_EC2_SECOND_INSTANCE_ID: ${{ vars.API_EC2_SECOND_INSTANCE_ID }}
       API_EC2_DEPLOY_PATH: ${{ secrets.API_EC2_DEPLOY_PATH }}
       API_EC2_DEPLOY_USER: ${{ secrets.API_EC2_DEPLOY_USER }}
 
@@ -41,6 +43,10 @@ jobs:
       - name: Validate API deploy settings
         run: |
           set -euo pipefail
+          if [[ -n "$API_EC2_SECOND_INSTANCE_ID" && -z "$API_ROLLING_TARGET_GROUP_ARN" ]]; then
+            echo "::error::The second API node requires its rolling target group."
+            exit 1
+          fi
 
           if [ -z "$AWS_REGION" ]; then
             echo "::error::AWS_REGION secret is required."
@@ -73,7 +79,28 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 
+      - name: Checkout rolling deployment tools
+        if: ${{ env.API_ROLLING_TARGET_GROUP_ARN != '' }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Roll preconfigured Spring targets
+        if: ${{ env.API_ROLLING_TARGET_GROUP_ARN != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          [[ -n "$API_EC2_SECOND_INSTANCE_ID" ]]
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')" != "$DEPLOY_SHA" ]]; then
+            echo "::notice::Skipping superseded release."
+            exit 0
+          fi
+          python3 deploy/rolling-api.py
+
       - name: Deploy API server with AWS Systems Manager
+        if: ${{ env.API_ROLLING_TARGET_GROUP_ARN == '' && env.API_EC2_SECOND_INSTANCE_ID == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
