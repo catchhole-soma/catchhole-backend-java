@@ -8,14 +8,14 @@
 
 | 자원 | 실제 조회값 |
 | --- | --- |
-| 서울 검증 ALB | 공개 Application Load Balancer, 2a·2d의 대상 2대, health `/actuator/health` |
+| 서울 검증 ALB | `api-rolling.catchhole.com`, 공개 Application Load Balancer, 2a·2d의 대상 2대, health `/actuator/health` |
 | Spring | `t3.medium` 2대, 각각 ap-northeast-2a·2d. 운영 일반 주소에는 기존 Caddy도 연결됨 |
 | JVM | 두 노드 `-Xms256m -Xmx1536m` |
 | Hikari | 두 노드 각각 최대 10개, 최소 유휴 2개 |
 | 앱 커밋 | 두 노드 `682233b43c9c0a0a601e850ec1ff86d9716391ea`, `sha-682233b` 이미지 |
-| 공유 Redis | 사설 EC2 `t3.micro` 1대, `redis:7.4.10-alpine3.21` |
+| 공유 Redis | 별도 EC2 `t3.micro` 1대, `redis:7.4.10-alpine3.21`. 두 Spring은 Redis의 사설 주소 사용 |
 | RDS | `db.t4g.small`, PostgreSQL 16.14, gp3 30 GiB, 단일 AZ |
-| 부하 발생기 | 서울 `t3.small`에서 k6 실행. 앱 노드와 별개 |
+| 부하 발생기 | 서울 `t3.small`에서 k6 `v2.1.0` 실행. 앱 노드와 별개 |
 
 [사양 원본 JSON](results/2026-11-28-aws-migration-baseline/infrastructure.json)
 
@@ -57,7 +57,7 @@
 
 ## 이미 종료한 회차의 모니터링 보존
 
-기존 15회차의 시작·종료 시각을 실행 기록과 대조해 Prometheus·CloudWatch의 수치를 각 회차 폴더의 `observability.json`으로 저장했다. 같은 폴더의 Grafana 화면은 해당 구간의 API 패널을 담는다. 이전 구간에 존재하지 않았던 두 번째 대상의 시계열이나 관측되지 않은 지표는 빈 배열·객체로 남겼다. 통계 주기는 Prometheus 15초, RDS·ALB 1분, EC2 5분이다. CloudWatch의 경계 분은 회차 바깥 일부를 함께 포함할 수 있다. [기존 회차별 자료](results/2026-11-28-spring-rolling)
+기존 15회차의 시작·종료 시각을 실행 기록과 대조해 Prometheus·CloudWatch의 수치를 각 회차 폴더의 `observability.json`으로 저장했다. 같은 폴더의 Grafana 화면은 해당 구간의 API 패널을 담는다. 이전 구간에 존재하지 않았던 두 번째 대상의 시계열이나 관측되지 않은 지표는 빈 배열·객체로 남겼다. 통계 주기는 Prometheus 15초, RDS·ALB 1분, EC2 5분이다. CloudWatch의 경계 분은 회차 바깥 일부를 함께 포함할 수 있다. 실행 직후 발행되지 않은 CloudWatch 표본은 같은 시간 범위로 재조회해 추가했다. [기존 회차별 자료](results/2026-11-28-spring-rolling)
 
 ## 고정률 비교에 사용할 값
 
