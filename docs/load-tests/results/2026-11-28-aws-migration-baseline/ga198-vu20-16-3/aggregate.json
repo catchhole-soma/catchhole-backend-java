@@ -7361,6 +7361,13 @@
             "value": 21.387119367641663,
             "unit": "Percent",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T16:29:00+00:00",
+            "statistic": "Average",
+            "value": 20.567352245074837,
+            "unit": "Percent",
+            "insideMeasure": false
           }
         ],
         "DatabaseConnections": [
@@ -8132,6 +8139,13 @@
             "value": 1081,
             "unit": "Count",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T16:29:00+00:00",
+            "statistic": "Sum",
+            "value": 950,
+            "unit": "Count",
+            "insideMeasure": false
           }
         ],
         "TargetResponseTime": [
@@ -8204,6 +8218,13 @@
             "value": 0.10060609990749307,
             "unit": "Seconds",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T16:29:00+00:00",
+            "statistic": "Average",
+            "value": 0.09513510210526314,
+            "unit": "Seconds",
+            "insideMeasure": false
           }
         ],
         "HealthyHostCount": [
@@ -8276,6 +8297,13 @@
             "value": 2,
             "unit": "Count",
             "insideMeasure": true
+          },
+          {
+            "utc": "2026-11-28T16:29:00+00:00",
+            "statistic": "Minimum",
+            "value": 2,
+            "unit": "Count",
+            "insideMeasure": false
           }
         ],
         "HTTPCode_Target_5XX_Count": []

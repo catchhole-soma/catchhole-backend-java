@@ -76,7 +76,7 @@
 
 18종 20 VU는 기존 1차와 새 두 회차에서 각각 600초를 채웠다. 총 31,378건 중 31,376건이 성공했다. 성공 처리량은 회차별 17.407·17.392·17.495 RPS, 성공 응답 p95는 602.7·606.6·569.0ms였다. 첫 회차는 관계 후보, 두 번째는 가계도에서 5초 시간 초과 1건씩을 기록했다. 세 번째는 10,497건 모두 성공했다.
 
-16종 20 VU의 세 번째 시도는 10,849건 모두 성공했다. 증가가 끝나는 정확히 120,000ms의 시작 요청 1건이 19 VU로 기록됐고 나머지 10,848건은 20 VU였다. 실행기의 600초 유지 조건을 통과하지 못해 세 회차 중 하나로 집계할 수 없었고, 같은 설정에 새 실행 ID로 보충했다. [경계 구간 수치](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-3/window-audit.json)
+16종 20 VU는 유효한 세 회차에서 총 32,510건 모두 성공했다. 성공 처리량은 18.007~18.090 RPS, 회차별 성공 p95의 중앙값은 431.35ms였다. 세 번째 시도는 10,849건 모두 성공했지만 증가가 끝나는 정확히 120,000ms에 시작한 요청 1건이 19 VU로 기록됐다. 이 결과는 경계 구간 표본으로 별도 보존했고, 정식 세 번째 기준에는 600초 유지 조건을 통과한 보충 회차를 사용했다. [경계 구간 수치](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-3/window-audit.json)
 
 ## VU와 단건 재현 기준
 
@@ -87,5 +87,6 @@
 | 20 VU · 16종 [ga198-vu20-16-1](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-1/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-1/grafana-17.jpg) | 20 / 18.007 | 600초 | 10,804 / 0 / 0 | 445ms | 82.8% / 0 | 완료 |
 | 20 VU · 16종 [ga198-vu20-16-2](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-2/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-2/grafana-17.jpg) | 20 / 18.087 | 600초 | 10,852 / 0 / 0 | 426ms | 61.1% / 0 | 완료 |
 | 20 VU · 16종 [ga198-vu20-16-3](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-3/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-3/grafana-17.jpg) | 20 / 18.077 | 600.156초 | 10,849 / 0 / 0 | 438ms | 62.4% / 0 | `incomplete_20vu_window` |
+| 20 VU · 16종 [ga198-vu20-16-4](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-4/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-4/grafana-17.jpg) | 20 / 18.09 | 600초 | 10,854 / 0 / 0 | 431.4ms | 56.7% / 0 | 완료 |
 
 정식 유지 구간에 진입하지 못한 회차의 RPS는 증가 구간의 성공 RPS다. 성공·실패·미관측 건수와 p95는 정식 구간 기준이며, 증가 구간 값은 각 JSON에 있다. CPU와 Hikari 대기는 해당 회차의 양쪽 Spring에서 수집한 표본의 최대다.
