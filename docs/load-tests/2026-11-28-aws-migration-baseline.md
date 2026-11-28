@@ -43,3 +43,7 @@
 | 회차 | 예정 / 시작 / k6 누락 | 성공 / 실패 / 종료 미관측 | 성공 p95 | 판정 |
 | --- | ---: | ---: | ---: | --- |
 | 5 RPS 1차 | 1,500 / 1,501 / 0 | 1,501 / 0 / 0 | 387ms | 300.001초에 추가로 한 건이 시작돼 순수 300초 기준에서 제외. [숫자 기록](results/2026-11-28-aws-migration-baseline/ga198-fixed5-1/aggregate.json) · [Grafana 캡처](results/2026-11-28-aws-migration-baseline/ga198-fixed5-1/grafana-17.jpg) |
+
+## 이미 종료한 회차의 모니터링 보존
+
+기존 15회차의 시작·종료 시각을 실행 기록과 대조해 Prometheus·CloudWatch의 수치를 각 회차 폴더의 `observability.json`으로 저장했다. 같은 폴더의 Grafana 화면은 해당 구간의 API 패널을 담는다. 이전 구간에 존재하지 않았던 두 번째 대상의 시계열이나 관측되지 않은 지표는 빈 배열·객체로 남겼다. 통계 주기는 Prometheus 15초, RDS·ALB 1분, EC2 5분이다. CloudWatch의 경계 분은 회차 바깥 일부를 함께 포함할 수 있다. [기존 회차별 자료](results/2026-11-28-spring-rolling)
