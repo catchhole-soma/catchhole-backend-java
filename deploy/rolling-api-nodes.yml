@@ -100,6 +100,7 @@ Resources:
       IamInstanceProfile: !Ref RedisManagementProfile
       NetworkInterfaces:
         - DeviceIndex: '0'
+          # Associate a service-managed address on this ENI after checking its ingress rules.
           AssociatePublicIpAddress: false
           DeleteOnTermination: true
           SubnetId: !Ref RedisSubnet
@@ -109,13 +110,6 @@ Resources:
           Ebs: {VolumeType: gp3, VolumeSize: 10, Encrypted: true, DeleteOnTermination: true}
       MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
       Tags: [{Key: Name, Value: catchhole-redis-prod}]
-  RedisEgressAddress:
-    Condition: WithRedis
-    Type: AWS::EC2::EIP
-    Properties:
-      Domain: vpc
-      InstanceId: !Ref Redis
-      Tags: [{Key: Name, Value: catchhole-redis-ssm-egress}]
 Outputs:
   SpringId:
     Value: !Ref Spring
