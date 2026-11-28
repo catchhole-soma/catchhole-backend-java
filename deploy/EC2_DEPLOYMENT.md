@@ -504,3 +504,25 @@ curl -fsS https://api.catchhole.com/actuator/health
 PHONE으로 되돌릴 때에는 SOLAPI 설정과 전화 인증 hash secret을 활성화한다. V42 schema와 이메일로 가입한 회원은 그대로 유지하며 DB에 다시 전화번호 NOT NULL을 걸지 않는다. 코드 롤백과 가입 정책 변경을 동일하게 취급하지 않는다.
 
 가입 공백을 허용한다면 `api.env`에 EMAIL·SMTP 설정을 준비한 뒤 양쪽 PR을 연이어 머지할 수 있다. Backend 배포 Workflow가 저장된 비밀값을 보존하고 새 Compose와 이미지를 적용하므로 별도 수동 컨테이너 재생성은 필요 없다. 다만 새 Frontend가 먼저 배포되면 구 Backend에 `signup-policy`가 없어 가입이 잠기고, EMAIL Backend가 먼저 배포되면 구 Frontend의 전화 인증 요청이 거절된다. 양쪽 배포가 완료되면 EMAIL 계약이 일치한다. health check는 SMTP 접수나 메일 수신을 검증하지 않으므로 4번의 실제 가입 점검을 수행한다.
+
+## 공유 Redis와 ALB 대상 포트
+
+`compose.api.prod.yml`의 기본 구성은 단일 API 노드와 로컬 Redis다. 분리 단계에서는 같은 파일에 `compose.api.shared-redis.yml`를 겹쳐 Spring만 새 저장소를 사용하게 한다. 여기에 `compose.api.alb.yml`를 겹치면 사설 대상 포트 8082로 요청을 받는다. 대상 그룹은 HTTP 8082의 `/readyz`가 반환하는 200을 확인한다. 종합 `/actuator/health`는 DB와 Redis를 포함한다. 전환 전에는 Spring 이미지가 이 readiness 경로를 제공하는지 노드 자체에서 확인한다.
+
+| 환경 설정 | 값과 적용 이유 |
+| --- | --- |
+| `SHARED_REDIS_HOST`, `SHARED_REDIS_PORT` | 두 노드가 같은 사설 Redis 주소와 포트를 사용한다. 기존 `REDIS_PASSWORD`는 비공개 설정에서 주입한다. |
+| `ALB_TARGET_BIND_ADDRESS` | 해당 API 노드의 사설 IPv4다. 8082의 인바운드는 ALB 보안 그룹에서만 허용한다. |
+| `ALB_SUBNET_CIDRS` | ALB에 지정한 서브넷 CIDR을 공백으로 구분한다. ALB는 기본 append 방식으로 클라이언트 주소를 전달하고 Caddy가 신뢰하는 마지막 프록시부터 주소를 판독한다. |
+| `RETRIEVAL_INDEX_LAG_ALERT_SCHEDULING_ENABLED` | 변경 전의 알림 설정을 S1에 유지하고 S2는 false로 둔다. 두 노드가 동일한 알림을 보내는 상황을 피한다. |
+
+AWS 자원의 생성이나 DNS 변경 없이 파일 조합을 확인할 수 있다. 해당 노드의 보호된 `api.env`를 사용하고 출력에는 설정값이 포함되지 않도록 한다.
+
+```bash
+docker compose --env-file api.env -f compose.api.prod.yml \
+  -f compose.api.shared-redis.yml -f compose.api.alb.yml config --quiet
+```
+
+DNS 전환 중 기존 HTTPS 진입점도 함께 운영하는 S1은 `--profile legacy-edge`를 추가한다. S2는 ALB용 프록시와 Spring을 실행한다. Redis 승격 전에 두 노드가 공유 저장소의 인증 상태·한도·TTL을 읽는지 확인한다. 기존 Redis는 마지막 쓰기와 복제 오프셋을 확인한 뒤 승격하며, 새 저장소에서 쓰기를 받았다면 최신 데이터를 보존하는 방향으로 복구한다. 전환 기간에 `down`이나 `--remove-orphans`로 기존 Redis를 지우지 않는다.
+
+ALB 리스너는 `/api/internal`과 하위 경로에 Worker의 실제 고정 출구 IP 조건을 함께 적용하고, 다른 출발지에서 해당 경로로 온 요청에는 403을 반환한다. 공개 일반 경로는 그 아래 우선순위에서 전달한다. 내부 키·작업 권한 검사는 Spring이 수행한다. 기존 도메인·사설 직접 경로의 접근 범위는 전환 시 따로 점검한다. [ALB 조건](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-condition-types.html) · [프록시 주소 처리](https://caddyserver.com/docs/caddyfile/options#trusted-proxies)
