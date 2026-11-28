@@ -10,6 +10,9 @@ test ! -L .api-deploy.lock
 exec 9>>.api-deploy.lock
 flock -w 300 9
 compose=(docker compose --env-file api.env -f compose.api.prod.yml -f compose.api.shared-redis.yml -f compose.api.alb.yml)
+if [[ -f compose.api.secondary.yml ]]; then
+    compose+=(-f compose.api.secondary.yml)
+fi
 "${compose[@]}" config --quiet
 container=$("${compose[@]}" ps --all --quiet backend)
 test -n "$container"

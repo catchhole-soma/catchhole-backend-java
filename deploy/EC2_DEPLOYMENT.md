@@ -516,6 +516,8 @@ PHONE으로 되돌릴 때에는 SOLAPI 설정과 전화 인증 hash secret을 �
 | `ALB_SUBNET_CIDRS` | ALB에 지정한 서브넷 CIDR을 공백으로 구분한다. ALB는 기본 append 방식으로 클라이언트 주소를 전달하고 Caddy가 신뢰하는 마지막 프록시부터 주소를 판독한다. |
 | `RETRIEVAL_INDEX_LAG_ALERT_SCHEDULING_ENABLED` | 변경 전의 알림 설정을 S1에 유지하고 S2는 false로 둔다. 두 노드가 동일한 알림을 보내는 상황을 피한다. |
 
+두 번째 Spring에만 `compose.api.secondary.yml`을 설치한다. 최초 기동 시 마지막 `-f`로 추가하고, 이후 순차 배포는 같은 파일을 자동으로 읽는다. 주기적인 탈퇴·원고 정리, 관계·집계 작업은 첫 번째 노드가 수행한다. 두 노드의 HTTP 업무 요청 및 JVM/HTTP 지표는 각각 처리한다. 첫 번째 노드를 장기간 중단할 때는 주기 작업의 담당 노드도 전환한다.
+
 AWS 자원의 생성이나 DNS 변경 없이 파일 조합을 확인할 수 있다. 해당 노드의 보호된 `api.env`를 사용하고 출력에는 설정값이 포함되지 않도록 한다.
 
 ```bash
