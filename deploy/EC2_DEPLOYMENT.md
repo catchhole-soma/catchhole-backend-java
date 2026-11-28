@@ -531,6 +531,8 @@ ALB 리스너는 `/api/internal`과 하위 경로에 Worker의 실제 고정 출
 
 2026-11-28 서울 계정의 변경 전 조회에서 ALB와 ACM 인증서는 각각 0개였다. 기존 VPC에는 4개 가용 영역의 서브넷이 있었고 NAT 게이트웨이와 VPC 엔드포인트는 없었다. Worker에는 공인 IPv4가 있지만 연결된 Elastic IP는 0개였다. DNS의 권한 네임서버는 가비아다. 운영 반영 전 Worker 고정 출구를 확보하고 기존 연결 영향을 확인하며, 인증서 DNS 검증과 검증용 HTTPS 호스트를 준비한다. 공인 IP가 없는 Redis 노드의 설치·관리에 필요한 경로와 비용도 먼저 확정한다.
 
+인증서가 아직 검증 중이면 `CertificateArn`을 비워 **대상 미등록 상태의 대상 그룹만** 먼저 생성할 수 있다. 이 단계는 ALB·리스너·보안 그룹을 만들거나 운영 노드에 연결하지 않는다. 인증서가 발급된 후 같은 스택을 갱신한다. Worker 고정 출구가 준비되기 전에는 `WorkerEgressCidr`를 비워 ALB의 내부 경로를 모두 차단하고 기존 Worker의 사설 직접 경로를 유지한다. 공개 Spring 검증을 먼저 수행할 수 있다.
+
 ### 순차 배포 활성화
 
 두 대상이 실제로 서비스하고 각 노드가 저장소의 공유 Redis·ALB용 Compose 파일을 사용하도록 먼저 설치한다. 같은 배포 디렉터리 아래 `bin/probe-rolling-work`에 이 저장소의 `deploy/probe-rolling-work`를 설치한다. 이 스크립트는 해당 노드의 8080에서 인증된 작품 조회를 실제로 검증한다. 반복 운영에는 전용 합성 작품만 소유한 테스트 계정의 `email`, `password`, `workId` JSON을 루트 전용 `/etc/catchhole/rolling-canary.json`에 제공한다. 각 점검에서 로그인 후 작품을 읽고 해당 세션을 로그아웃한다. 단기 실험은 루트 전용 `/run/catchhole-rolling/access`와 `work-id`로 대신할 수 있다. 파일은 소유자 외 접근을 차단하고 코드·워크플로·SSM 명령·로그에 자격 증명을 넣지 않는다.

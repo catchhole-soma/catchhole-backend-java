@@ -11,7 +11,8 @@ Parameters:
     Description: Security group dedicated to the Spring API instances.
   CertificateArn:
     Type: String
-    Description: Issued regional ACM certificate covering both HTTPS names.
+    Default: ''
+    Description: Leave empty to prepare only the unregistered target group. Otherwise supply an issued regional certificate covering both names.
   PublicHostname:
     Type: String
     Default: api.catchhole.com
@@ -20,15 +21,20 @@ Parameters:
     Default: api-rolling.catchhole.com
   WorkerEgressCidr:
     Type: String
-    AllowedPattern: '([0-9]{1,3}\.){3}[0-9]{1,3}/32'
-    Description: Observed, stable public IPv4 egress of the production worker, with /32.
+    Default: ''
+    AllowedPattern: '^$|([0-9]{1,3}\.){3}[0-9]{1,3}/32'
+    Description: Optional observed stable worker IPv4 egress with /32. Empty keeps all ALB internal paths blocked.
   IdleTimeoutSeconds:
     Type: Number
     MinValue: 1
     MaxValue: 4000
     Description: Set from the current worker callback and longest required Spring request.
+Conditions:
+  HasCertificate: !Not [!Equals [!Ref CertificateArn, '']]
+  AllowWorker: !And [!Condition HasCertificate, !Not [!Equals [!Ref WorkerEgressCidr, '']]]
 Resources:
   LoadBalancerSecurityGroup:
+    Condition: HasCertificate
     Type: AWS::EC2::SecurityGroup
     Properties:
       GroupDescription: Public HTTPS and HTTP redirect to CatchHole ALB
@@ -42,6 +48,7 @@ Resources:
           ToPort: 8082
           DestinationSecurityGroupId: !Ref ApiSecurityGroup
   TargetIngress:
+    Condition: HasCertificate
     Type: AWS::EC2::SecurityGroupIngress
     Properties:
       GroupId: !Ref ApiSecurityGroup
@@ -50,6 +57,7 @@ Resources:
       ToPort: 8082
       SourceSecurityGroupId: !Ref LoadBalancerSecurityGroup
   RedisSecurityGroup:
+    Condition: HasCertificate
     Type: AWS::EC2::SecurityGroup
     Properties:
       GroupDescription: Private Redis connections from Spring API nodes
@@ -60,6 +68,7 @@ Resources:
           ToPort: 6379
           SourceSecurityGroupId: !Ref ApiSecurityGroup
   LoadBalancer:
+    Condition: HasCertificate
     Type: AWS::ElasticLoadBalancingV2::LoadBalancer
     Properties:
       Type: application
@@ -89,6 +98,7 @@ Resources:
         - {Key: stickiness.enabled, Value: 'false'}
         - {Key: deregistration_delay.timeout_seconds, Value: '300'}
   Https:
+    Condition: HasCertificate
     Type: AWS::ElasticLoadBalancingV2::Listener
     Properties:
       LoadBalancerArn: !Ref LoadBalancer
@@ -101,6 +111,7 @@ Resources:
         - Type: fixed-response
           FixedResponseConfig: {StatusCode: '404', ContentType: text/plain}
   WorkerInternal:
+    Condition: AllowWorker
     Type: AWS::ElasticLoadBalancingV2::ListenerRule
     Properties:
       ListenerArn: !Ref Https
@@ -112,6 +123,7 @@ Resources:
       Actions:
         - {Type: forward, TargetGroupArn: !Ref SpringTargets}
   DenyInternal:
+    Condition: HasCertificate
     Type: AWS::ElasticLoadBalancingV2::ListenerRule
     Properties:
       ListenerArn: !Ref Https
@@ -122,6 +134,7 @@ Resources:
         - Type: fixed-response
           FixedResponseConfig: {StatusCode: '403', ContentType: text/plain}
   PublicApi:
+    Condition: HasCertificate
     Type: AWS::ElasticLoadBalancingV2::ListenerRule
     Properties:
       ListenerArn: !Ref Https
@@ -131,6 +144,7 @@ Resources:
       Actions:
         - {Type: forward, TargetGroupArn: !Ref SpringTargets}
   Http:
+    Condition: HasCertificate
     Type: AWS::ElasticLoadBalancingV2::Listener
     Properties:
       LoadBalancerArn: !Ref LoadBalancer
@@ -140,6 +154,7 @@ Resources:
         - Type: fixed-response
           FixedResponseConfig: {StatusCode: '404', ContentType: text/plain}
   RedirectHttps:
+    Condition: HasCertificate
     Type: AWS::ElasticLoadBalancingV2::ListenerRule
     Properties:
       ListenerArn: !Ref Http
@@ -151,8 +166,10 @@ Resources:
           RedirectConfig: {Protocol: HTTPS, Port: '443', StatusCode: HTTP_301}
 Outputs:
   LoadBalancerDns:
+    Condition: HasCertificate
     Value: !GetAtt LoadBalancer.DNSName
   TargetGroupArn:
     Value: !Ref SpringTargets
   RedisSecurityGroupId:
+    Condition: HasCertificate
     Value: !Ref RedisSecurityGroup
