@@ -1,0 +1,692 @@
+{
+  "formal600sCompleted": false,
+  "phases": {
+    "preflight": {
+      "byRoute": {
+        "batches": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 49,
+          "missing": 0,
+          "p50Ms": 49,
+          "p95Ms": 49,
+          "p99Ms": 49,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "character": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 985,
+          "missing": 0,
+          "p50Ms": 985,
+          "p95Ms": 985,
+          "p99Ms": 985,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "characters": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 11,
+          "missing": 0,
+          "p50Ms": 11,
+          "p95Ms": 11,
+          "p99Ms": 11,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "episodes": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 36,
+          "missing": 0,
+          "p50Ms": 36,
+          "p95Ms": 36,
+          "p99Ms": 36,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "job": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 17,
+          "missing": 0,
+          "p50Ms": 17,
+          "p95Ms": 17,
+          "p99Ms": 17,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "job_progress": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 11,
+          "missing": 0,
+          "p50Ms": 11,
+          "p95Ms": 11,
+          "p99Ms": 11,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "member": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 56,
+          "missing": 0,
+          "p50Ms": 56,
+          "p95Ms": 56,
+          "p99Ms": 56,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "payment_access": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 5,
+          "missing": 0,
+          "p50Ms": 5,
+          "p95Ms": 5,
+          "p99Ms": 5,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "setting_book": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 244,
+          "missing": 0,
+          "p50Ms": 244,
+          "p95Ms": 244,
+          "p99Ms": 244,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "setting_candidates": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 143,
+          "missing": 0,
+          "p50Ms": 143,
+          "p95Ms": 143,
+          "p99Ms": 143,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "token_usage": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 8,
+          "missing": 0,
+          "p50Ms": 8,
+          "p95Ms": 8,
+          "p99Ms": 8,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "work": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 7,
+          "missing": 0,
+          "p50Ms": 7,
+          "p95Ms": 7,
+          "p99Ms": 7,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "works": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 8,
+          "missing": 0,
+          "p50Ms": 8,
+          "p95Ms": 8,
+          "p99Ms": 8,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "world_candidates": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 100,
+          "missing": 0,
+          "p50Ms": 100,
+          "p95Ms": 100,
+          "p99Ms": 100,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "world_progress": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 10,
+          "missing": 0,
+          "p50Ms": 10,
+          "p95Ms": 10,
+          "p99Ms": 10,
+          "successful": 1,
+          "successfulRps": 0.546
+        },
+        "world_setting": {
+          "attemptedRps": 0.546,
+          "attempts": 1,
+          "failed": 0,
+          "maxMs": 49,
+          "missing": 0,
+          "p50Ms": 49,
+          "p95Ms": 49,
+          "p99Ms": 49,
+          "successful": 1,
+          "successfulRps": 0.546
+        }
+      },
+      "errors": [],
+      "firstStartMs": 1795862264127,
+      "lastEndMs": 1795862265959,
+      "seconds": 1.832,
+      "total": {
+        "attemptedRps": 8.734,
+        "attempts": 16,
+        "failed": 0,
+        "maxMs": 985,
+        "missing": 0,
+        "p50Ms": 26.5,
+        "p95Ms": 429.25,
+        "p99Ms": 873.85,
+        "successful": 16,
+        "successfulRps": 8.734
+      }
+    },
+    "warmup": {
+      "byRoute": {
+        "batches": {
+          "attemptedRps": 0.608,
+          "attempts": 64,
+          "failed": 1,
+          "maxMs": 3970,
+          "missing": 0,
+          "p50Ms": 142,
+          "p95Ms": 1758.2,
+          "p99Ms": 3155.32,
+          "successful": 63,
+          "successfulRps": 0.599
+        },
+        "character": {
+          "attemptedRps": 0.361,
+          "attempts": 38,
+          "failed": 17,
+          "maxMs": 3110,
+          "missing": 2,
+          "p50Ms": 1563,
+          "p95Ms": 2741,
+          "p99Ms": 3036.2,
+          "successful": 19,
+          "successfulRps": 0.181
+        },
+        "characters": {
+          "attemptedRps": 0.561,
+          "attempts": 59,
+          "failed": 0,
+          "maxMs": 3313,
+          "missing": 0,
+          "p50Ms": 61,
+          "p95Ms": 2379.7,
+          "p99Ms": 2820.58,
+          "successful": 59,
+          "successfulRps": 0.561
+        },
+        "episodes": {
+          "attemptedRps": 0.589,
+          "attempts": 62,
+          "failed": 0,
+          "maxMs": 2600,
+          "missing": 1,
+          "p50Ms": 226,
+          "p95Ms": 2037,
+          "p99Ms": 2418.2,
+          "successful": 61,
+          "successfulRps": 0.58
+        },
+        "job": {
+          "attemptedRps": 0.494,
+          "attempts": 52,
+          "failed": 0,
+          "maxMs": 2959,
+          "missing": 2,
+          "p50Ms": 102.5,
+          "p95Ms": 1867.6,
+          "p99Ms": 2905.1,
+          "successful": 50,
+          "successfulRps": 0.475
+        },
+        "job_progress": {
+          "attemptedRps": 1.749,
+          "attempts": 184,
+          "failed": 1,
+          "maxMs": 4231,
+          "missing": 2,
+          "p50Ms": 86,
+          "p95Ms": 2286,
+          "p99Ms": 2742.8,
+          "successful": 181,
+          "successfulRps": 1.721
+        },
+        "member": {
+          "attemptedRps": 0.704,
+          "attempts": 74,
+          "failed": 0,
+          "maxMs": 3346,
+          "missing": 1,
+          "p50Ms": 39,
+          "p95Ms": 1955.2,
+          "p99Ms": 2857.84,
+          "successful": 73,
+          "successfulRps": 0.694
+        },
+        "payment_access": {
+          "attemptedRps": 1.15,
+          "attempts": 121,
+          "failed": 0,
+          "maxMs": 2426,
+          "missing": 1,
+          "p50Ms": 34,
+          "p95Ms": 1804.65,
+          "p99Ms": 2086.3,
+          "successful": 120,
+          "successfulRps": 1.141
+        },
+        "setting_book": {
+          "attemptedRps": 1.122,
+          "attempts": 118,
+          "failed": 4,
+          "maxMs": 4774,
+          "missing": 2,
+          "p50Ms": 976,
+          "p95Ms": 4086.25,
+          "p99Ms": 4638.06,
+          "successful": 112,
+          "successfulRps": 1.065
+        },
+        "setting_candidates": {
+          "attemptedRps": 1.084,
+          "attempts": 114,
+          "failed": 0,
+          "maxMs": 3564,
+          "missing": 3,
+          "p50Ms": 497,
+          "p95Ms": 2660,
+          "p99Ms": 3501.5,
+          "successful": 111,
+          "successfulRps": 1.055
+        },
+        "token_usage": {
+          "attemptedRps": 1.236,
+          "attempts": 130,
+          "failed": 0,
+          "maxMs": 4628,
+          "missing": 1,
+          "p50Ms": 38,
+          "p95Ms": 1905.2,
+          "p99Ms": 3177.12,
+          "successful": 129,
+          "successfulRps": 1.226
+        },
+        "work": {
+          "attemptedRps": 0.304,
+          "attempts": 32,
+          "failed": 0,
+          "maxMs": 2464,
+          "missing": 1,
+          "p50Ms": 56,
+          "p95Ms": 1946,
+          "p99Ms": 2432.2,
+          "successful": 31,
+          "successfulRps": 0.295
+        },
+        "works": {
+          "attemptedRps": 0.894,
+          "attempts": 94,
+          "failed": 0,
+          "maxMs": 2412,
+          "missing": 1,
+          "p50Ms": 51,
+          "p95Ms": 1917,
+          "p99Ms": 2287.8,
+          "successful": 93,
+          "successfulRps": 0.884
+        },
+        "world_candidates": {
+          "attemptedRps": 0.827,
+          "attempts": 87,
+          "failed": 1,
+          "maxMs": 4829,
+          "missing": 1,
+          "p50Ms": 333,
+          "p95Ms": 2295,
+          "p99Ms": 3868.04,
+          "successful": 85,
+          "successfulRps": 0.808
+        },
+        "world_progress": {
+          "attemptedRps": 1.74,
+          "attempts": 183,
+          "failed": 0,
+          "maxMs": 3284,
+          "missing": 2,
+          "p50Ms": 63,
+          "p95Ms": 2008,
+          "p99Ms": 2782.2,
+          "successful": 181,
+          "successfulRps": 1.721
+        },
+        "world_setting": {
+          "attemptedRps": 0.181,
+          "attempts": 19,
+          "failed": 0,
+          "maxMs": 2842,
+          "missing": 1,
+          "p50Ms": 108,
+          "p95Ms": 2547.05,
+          "p99Ms": 2783.01,
+          "successful": 18,
+          "successfulRps": 0.171
+        }
+      },
+      "errors": [
+        {
+          "activeVUs": 26,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862334182,
+          "route": "character",
+          "started": 1795862329181,
+          "status": 0
+        },
+        {
+          "activeVUs": 27,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862335875,
+          "route": "character",
+          "started": 1795862330874,
+          "status": 0
+        },
+        {
+          "activeVUs": 28,
+          "elapsed": 5000,
+          "errorCode": 1050,
+          "finished": 1795862338227,
+          "route": "character",
+          "started": 1795862333227,
+          "status": 0
+        },
+        {
+          "activeVUs": 29,
+          "elapsed": 5013,
+          "errorCode": 1050,
+          "finished": 1795862340106,
+          "route": "character",
+          "started": 1795862335093,
+          "status": 0
+        },
+        {
+          "activeVUs": 30,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862342236,
+          "route": "character",
+          "started": 1795862337235,
+          "status": 0
+        },
+        {
+          "activeVUs": 31,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862344824,
+          "route": "character",
+          "started": 1795862339823,
+          "status": 0
+        },
+        {
+          "activeVUs": 31,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862346623,
+          "route": "character",
+          "started": 1795862341622,
+          "status": 0
+        },
+        {
+          "activeVUs": 32,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862348784,
+          "route": "character",
+          "started": 1795862343783,
+          "status": 0
+        },
+        {
+          "activeVUs": 34,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862352156,
+          "route": "character",
+          "started": 1795862347155,
+          "status": 0
+        },
+        {
+          "activeVUs": 34,
+          "elapsed": 5000,
+          "errorCode": 1050,
+          "finished": 1795862353842,
+          "route": "character",
+          "started": 1795862348842,
+          "status": 0
+        },
+        {
+          "activeVUs": 36,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862357070,
+          "route": "character",
+          "started": 1795862352069,
+          "status": 0
+        },
+        {
+          "activeVUs": 37,
+          "elapsed": 5000,
+          "errorCode": 1050,
+          "finished": 1795862359137,
+          "route": "character",
+          "started": 1795862354137,
+          "status": 0
+        },
+        {
+          "activeVUs": 38,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862362737,
+          "route": "character",
+          "started": 1795862357736,
+          "status": 0
+        },
+        {
+          "activeVUs": 39,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862364066,
+          "route": "character",
+          "started": 1795862359065,
+          "status": 0
+        },
+        {
+          "activeVUs": 39,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862365928,
+          "route": "character",
+          "started": 1795862360927,
+          "status": 0
+        },
+        {
+          "activeVUs": 40,
+          "elapsed": 5001,
+          "errorCode": 1050,
+          "finished": 1795862367471,
+          "route": "setting_book",
+          "started": 1795862362470,
+          "status": 0
+        },
+        {
+          "activeVUs": 40,
+          "elapsed": 5003,
+          "errorCode": 1050,
+          "finished": 1795862368809,
+          "route": "character",
+          "started": 1795862363806,
+          "status": 0
+        },
+        {
+          "activeVUs": 41,
+          "elapsed": 5000,
+          "errorCode": 1050,
+          "finished": 1795862371131,
+          "route": "character",
+          "started": 1795862366131,
+          "status": 0
+        },
+        {
+          "activeVUs": 41,
+          "elapsed": 5000,
+          "errorCode": 1050,
+          "finished": 1795862371139,
+          "route": "setting_book",
+          "started": 1795862366139,
+          "status": 0
+        },
+        {
+          "activeVUs": 43,
+          "elapsed": 1283,
+          "errorCode": 1000,
+          "finished": 1795862371140,
+          "route": "setting_book",
+          "started": 1795862369857,
+          "status": 0
+        },
+        {
+          "activeVUs": 43,
+          "elapsed": 478,
+          "errorCode": 1000,
+          "finished": 1795862371140,
+          "route": "job_progress",
+          "started": 1795862370662,
+          "status": 0
+        },
+        {
+          "activeVUs": 43,
+          "elapsed": 1559,
+          "errorCode": 1000,
+          "finished": 1795862371141,
+          "route": "world_candidates",
+          "started": 1795862369582,
+          "status": 0
+        },
+        {
+          "activeVUs": 43,
+          "elapsed": 584,
+          "errorCode": 1000,
+          "finished": 1795862371141,
+          "route": "setting_book",
+          "started": 1795862370557,
+          "status": 0
+        },
+        {
+          "activeVUs": 43,
+          "elapsed": 266,
+          "errorCode": 1000,
+          "finished": 1795862371141,
+          "route": "batches",
+          "started": 1795862370875,
+          "status": 0
+        }
+      ],
+      "firstStartMs": 1795862265960,
+      "lastEndMs": 1795862371141,
+      "seconds": 105.181,
+      "total": {
+        "attemptedRps": 13.605,
+        "attempts": 1431,
+        "failed": 24,
+        "maxMs": 4829,
+        "missing": 21,
+        "p50Ms": 176,
+        "p95Ms": 2522.5,
+        "p99Ms": 3982.55,
+        "successful": 1386,
+        "successfulRps": 13.177
+      }
+    }
+  },
+  "recovery": {
+    "atUnix": 1795862491,
+    "cpu1m": 0.04175,
+    "pending": 0,
+    "rps1m": 0,
+    "secondsAfterEnd": 120.3,
+    "server5xx1m": 0,
+    "timeouts": 0,
+    "timeoutsDelta": 0,
+    "up": 1
+  },
+  "routeMix": "without-relationships",
+  "runId": "s198x16-50-1",
+  "sampleCount": 12,
+  "sampleRanges": {
+    "active": [
+      0,
+      10
+    ],
+    "availableMiB": [
+      514,
+      599
+    ],
+    "cpu": [
+      0.03389261744966443,
+      0.9829374372699899
+    ],
+    "pending": [
+      0,
+      29
+    ],
+    "server5xx1m": [
+      0,
+      0
+    ],
+    "timeouts": [
+      0,
+      0
+    ],
+    "up": [
+      1,
+      1
+    ]
+  },
+  "stopReason": "consecutive_transport_or_server_failures",
+  "targetVUs": 50
+}

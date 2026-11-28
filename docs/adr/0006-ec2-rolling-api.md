@@ -6,7 +6,7 @@
 | 작성일 | 2026-11-28 |
 | 추적 | [#446 실험·구현](https://github.com/catchhole-soma/catchhole-backend-java/issues/446) · [#280 배포 중 요청 유지](https://github.com/catchhole-soma/catchhole-backend-java/issues/280) · [#336 다중화 검토](https://github.com/catchhole-soma/catchhole-backend-java/issues/336) |
 | 실행 계획 | [AWS 부하 인원 산정·50·100 VU와 Spring 순차 배포 계획](../superpowers/plans/2026-11-28-spring-rolling-aws.md) |
-| 실측 | AWS A 단일 계정 보조 측정 3/3회 완료. 현재 구성의 작가 50명·100명은 각각 0/3회다. 20 VU 읽기 34,423건 성공, 회차별 p95 중앙값 141ms. B의 단일 노드 감당 여부와 C의 배포 중 연속성은 후속 판정한다. [회차별 근거](../load-tests/2026-11-28-rolling-api.md) |
+| 실측 | AWS A 9화·단일 계정 20 VU 보조 측정 3/3회 완료. 현재 구성의 작가 50명·100명은 각각 0/3회다. 9화·20 VU 읽기 34,423건 성공, 회차별 p95 중앙값 141ms. 198화·18종은 증가 중 관계 조회 2건이 타임아웃됐다. B의 단일 노드 감당 여부와 C의 배포 중 연속성은 후속 판정한다. [회차별 근거](../load-tests/2026-11-28-rolling-api.md) |
 
 ## 결정 배경
 
