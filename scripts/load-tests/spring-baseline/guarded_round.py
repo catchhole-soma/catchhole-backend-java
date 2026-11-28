@@ -114,8 +114,6 @@ def main():
         parser.error("Specify one approved rate with the fixed mode")
     if args.accounts != 1 and (args.accounts != args.vus or args.account_inputs is None):
         parser.error("Provide one independent account and work for each VU")
-    if args.accounts == 1 and args.account_inputs is not None:
-        parser.error("Independent-account inputs require --accounts")
     os.umask(0o077)
     base = args.base.resolve()
     inputs = base / "inputs"

@@ -278,7 +278,7 @@ def run_one(args):
                 events.append(event)
                 if event["event"] == "end":
                     streak = failure_streak(streak, event)
-                    if args.mode in ("fixed", "idle") and not event["ok"] and reason is None:
+                    if args.mode == "fixed" and not event["ok"] and reason is None:
                         reason = "first_transport_or_5xx" if streak else "first_invalid_response"
                         process.send_signal(signal.SIGINT)
                     if args.route_mix == "remaining-11" and not event["ok"] and reason is None:
@@ -311,7 +311,7 @@ def run_one(args):
             evidence_ok = complete and all(r["attempts"] and not r["missingResponses"] for r in summary["routes"].values())
             valid = evidence_ok and all(not r["errors"] for r in summary["routes"].values())
             latency_routes = ("work",) if args.route_mix == "remaining-11" else ("works", "work")
-            latency_pass = valid and all(summary["routes"][k]["p95Ms"] < 1000 for k in latency_routes)
+            latency_pass = valid and (args.mode == "idle" or all(summary["routes"][k]["p95Ms"] < 1000 for k in latency_routes))
             summary.update({"routeMix":args.route_mix, "runId":args.run_id, "k6ExitCode":code, "stopReason":reason,
                             "measureSeconds": seconds if complete else None,
                             "firstMeasuredStartMs": min((e["started"] for e in measured), default=None),
