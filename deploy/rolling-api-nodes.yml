@@ -82,7 +82,7 @@ Resources:
       BlockDeviceMappings:
         - DeviceName: /dev/sda1
           Ebs: {VolumeType: gp3, VolumeSize: 30, Encrypted: true, DeleteOnTermination: true}
-      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 2}
       Tags: [{Key: Name, Value: catchhole-api-2-prod}]
   Redis:
     Condition: WithRedis
