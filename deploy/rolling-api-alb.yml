@@ -24,6 +24,11 @@ Parameters:
     Default: ''
     AllowedPattern: '^$|([0-9]{1,3}\.){3}[0-9]{1,3}/32'
     Description: Optional observed stable worker IPv4 egress with /32. Empty keeps all ALB internal paths blocked.
+  TargetHealthPath:
+    Type: String
+    Default: /readyz
+    AllowedValues: [/readyz, /actuator/health]
+    Description: Use the existing full health path only for comparisons on a digest which predates /readyz.
   IdleTimeoutSeconds:
     Type: Number
     MinValue: 1
@@ -88,7 +93,7 @@ Resources:
       TargetType: instance
       Protocol: HTTP
       Port: 8082
-      HealthCheckPath: /readyz
+      HealthCheckPath: !Ref TargetHealthPath
       HealthCheckIntervalSeconds: 10
       HealthCheckTimeoutSeconds: 5
       HealthyThresholdCount: 2

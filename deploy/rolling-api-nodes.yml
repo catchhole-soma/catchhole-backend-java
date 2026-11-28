@@ -1,0 +1,114 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Second CatchHole Spring host and optional private Redis host for the Seoul rolling API.
+Parameters:
+  Vpc:
+    Type: AWS::EC2::VPC::Id
+  SpringSubnet:
+    Type: AWS::EC2::Subnet::Id
+    Description: A different Availability Zone from the first Spring instance.
+  RedisSubnet:
+    Type: AWS::EC2::Subnet::Id
+  UbuntuImage:
+    Type: AWS::EC2::Image::Id
+    Description: The Canonical Ubuntu AMI of the original Spring instance.
+  ApiInstanceProfile:
+    Type: String
+    Description: Existing Spring instance profile name for SSM.
+  LoadBalancerGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+  MonitoringGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+  DatabaseGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+  RedisGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: Private Redis group provided by the ingress stack.
+  CreateRedis:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'true'
+Conditions:
+  WithRedis: !Equals [!Ref CreateRedis, 'true']
+Resources:
+  SpringGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ALB application traffic and Prometheus metrics for Spring 2
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 8082, ToPort: 8082, SourceSecurityGroupId: !Ref LoadBalancerGroup}
+        - {IpProtocol: tcp, FromPort: 8081, ToPort: 8081, SourceSecurityGroupId: !Ref MonitoringGroup}
+  TargetEgress:
+    Type: AWS::EC2::SecurityGroupEgress
+    Properties: {GroupId: !Ref LoadBalancerGroup, IpProtocol: tcp, FromPort: 8082, ToPort: 8082, DestinationSecurityGroupId: !Ref SpringGroup}
+  DatabaseIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties: {GroupId: !Ref DatabaseGroup, IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref SpringGroup}
+  RedisIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties: {GroupId: !Ref RedisGroup, IpProtocol: tcp, FromPort: 6379, ToPort: 6379, SourceSecurityGroupId: !Ref SpringGroup}
+  ManagementGroup:
+    Condition: WithRedis
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: EC2 Instance Connect Endpoint to private Redis SSH only
+      VpcId: !Ref Vpc
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, DestinationSecurityGroupId: !Ref RedisGroup}
+  RedisManagementIngress:
+    Condition: WithRedis
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties: {GroupId: !Ref RedisGroup, IpProtocol: tcp, FromPort: 22, ToPort: 22, SourceSecurityGroupId: !Ref ManagementGroup}
+  ManagementEndpoint:
+    Condition: WithRedis
+    Type: AWS::EC2::InstanceConnectEndpoint
+    Properties:
+      SubnetId: !Ref RedisSubnet
+      PreserveClientIp: false
+      SecurityGroupIds: [!Ref ManagementGroup]
+      Tags: [{Key: Name, Value: catchhole-redis-management}]
+  Spring:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref UbuntuImage
+      InstanceType: t3.medium
+      IamInstanceProfile: !Ref ApiInstanceProfile
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: true
+          DeleteOnTermination: true
+          SubnetId: !Ref SpringSubnet
+          GroupSet: [!Ref SpringGroup]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeType: gp3, VolumeSize: 30, Encrypted: true, DeleteOnTermination: true}
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+      Tags: [{Key: Name, Value: catchhole-api-2-prod}]
+  Redis:
+    Condition: WithRedis
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref UbuntuImage
+      InstanceType: t3.micro
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: false
+          DeleteOnTermination: true
+          SubnetId: !Ref RedisSubnet
+          GroupSet: [!Ref RedisGroup]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeType: gp3, VolumeSize: 10, Encrypted: true, DeleteOnTermination: true}
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+      Tags: [{Key: Name, Value: catchhole-redis-prod}]
+Outputs:
+  SpringId:
+    Value: !Ref Spring
+  RedisId:
+    Condition: WithRedis
+    Value: !Ref Redis
+  ManagementEndpointId:
+    Condition: WithRedis
+    Value: !Ref ManagementEndpoint

@@ -80,6 +80,7 @@
 - 운영 Actuator는 `management.server.port=8081`로 API·Worker의 8080과 분리한다. API Compose의 `API_METRICS_BIND_ADDRESS` 기본값은 `127.0.0.1`이며, 실제 모니터링 SG에만 8081을 허용한 뒤 API EC2 사설 IPv4로 바꾼다. 운영 메트릭은 애플리케이션 로그인 대신 사설망·SG로 제한하며, 같은 API 서버 관리자와 Docker 내부 네트워크는 신뢰 경계에 포함된다.
 - `global.config.monitoring.ProductionHealthWebConfig`는 prod에서 기존 8080의 `/actuator/health`를 전체 health group의 `/healthz`로 내부 전달한다. 관리 포트만 살아 있는 상황을 정상으로 오인하지 않도록 API 포트에서 실제 health를 확인하며 상태 코드·상세 정보 노출 여부는 Actuator가 결정한다.
 - ALB 구성에서는 대상 그룹이 사설 8082를 통해 Spring의 `/readyz`를 검사한다. 종합 `/actuator/health`는 공유 DB·Redis 장애를 관찰하는 데 쓴다. 두 노드는 `compose.api.shared-redis.yml`에서 같은 사설 Redis 주소를 사용한다. 기존 단일 노드는 `compose.api.prod.yml`의 로컬 Redis를 사용한다. [전환 설정](deploy/EC2_DEPLOYMENT.md#공유-redis와-alb-대상-포트)
+- AWS 성능 비교 회차는 진입점(기존 운영 또는 검증 ALB), 실제 등록 노드 수, 앱 이미지 digest, 헬스체크 종류를 함께 기록한다. 전용 Spring·Redis 노드의 네트워크 규칙은 `deploy/rolling-api-nodes.yml`에서 관리한다.
 - 다중 노드 배포는 `API_ROLLING_TARGET_GROUP_ARN`과 `API_EC2_SECOND_INSTANCE_ID`를 함께 설정한 기존 직렬화 워크플로에서 실행한다. peer의 healthy 상태와 교체한 노드의 인증된 작품 GET을 확인한 뒤에만 다음 대상을 해제한다. [운영 설정과 복구](deploy/EC2_DEPLOYMENT.md#순차-배포-활성화)
 - Caddy는 `/actuator/health`를 제외한 `/actuator` 경로를 404로 차단한다. 자동 배포는 Caddyfile을 명시적으로 reload해 파일만 바뀌어도 접근 규칙을 반영한다. 기존 API·Worker 인증과 health 확인 경로는 유지한다.
 - 사용자·작품·Job ID, 원문, 비밀값과 실제 ID가 포함된 URL은 metric label에 넣지 않는다. HTTP 경로는 framework가 제공하는 route template을 사용한다.

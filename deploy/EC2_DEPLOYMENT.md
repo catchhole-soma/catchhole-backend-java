@@ -542,3 +542,9 @@ ALB 리스너는 `/api/internal`과 하위 경로에 Worker의 실제 고정 출
 워크플로는 직렬화된 기존 배포 작업에서 양쪽에 동일한 이미지 digest를 먼저 확보한다. 반대편이 healthy일 때 이전 digest를 노드에 기록하고 대상을 해제한다. 등록 해제 종료 후 새 버전의 노드 자체 readiness·종합 health·전용 작품을 확인하고 등록한다. 재등록된 대상이 healthy이고 인증된 작품이 조회된 뒤에만 다음 노드를 교체한다. 정상화에 실패하면 격리한 노드를 보관한 digest로 복귀시키고 회차를 실패로 기록한다. SSM 명령의 종료 여부를 확정할 수 없으면 먼저 명령 상태를 확인한다. 정상 peer에 배포를 계속하지 않는다. 명령 상태를 확정한 뒤 동일 릴리스를 재실행하면 격리된 대상부터 처리한다.
 
 `api.env`의 이미지 참조는 노드 자체 검증 후 원자적으로 교체한다. 다른 구성·DB 마이그레이션 변경은 두 버전이 공존할 수 있도록 별도 준비한다. 설정 적용과 실제 트래픽 무중단 판정은 서로 다른 기록이다. 공개 HTTPS에서 배포 중 첫 응답과 쓰기 반영까지 측정한 뒤 결과를 남긴다.
+
+### 기존 이미지로 두 Spring을 비교할 때
+
+`rolling-api-nodes.yml`은 두 번째 Spring과 선택 가능한 사설 Redis를 만든다. Spring에는 기존 노드와 같은 Ubuntu AMI·인스턴스 프로파일을 지정한다. 두 번째 Spring 인바운드는 ALB의 8082와 Prometheus의 8081로 제한한다. Redis는 공인 IP 없이 생성하고 EC2 Instance Connect Endpoint를 통해 관리한다. Redis 복제에 필요한 임시 인바운드는 복제 구간에만 적용한다. AWS 자원 생성과 Spring·Redis 설정 적용은 각각 검증한다.
+
+기존 운영 digest에서는 앱 포트의 `/readyz`가 401, `/actuator/health`가 200이었다. 같은 앱의 성능을 비교하는 B·C 동안은 ingress 스택의 `TargetHealthPath`에 `/actuator/health`를 사용한다. DB 또는 Redis 상태가 나쁘면 이 경로도 비정상이 될 수 있으므로 의존성 장애 중에는 배포·측정을 중단한다. 두 노드에 readiness를 제공하는 버전을 배포하고 각각 200을 확인한 후 헬스체크를 `/readyz`로 전환한다.
