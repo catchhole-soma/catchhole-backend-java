@@ -1,5 +1,8 @@
 # AWS Spring 다계정 20·50 VU 실측 계획
 
+> **보류: 병목 조회 수정 후 재검토**
+> 198화 단일 계정에서도 관계 후보·가계도의 단건 지연과 인물 상세의 시간 초과가 먼저 나타났다. 운영 계정 50개와 9,900화·후보 약 47만 행·S3 객체 약 2만 개를 추가하기 전에 네 조회의 SQL·연결 점유·응답 조립 비용을 진단한다. 복제 회차의 Worker 색인 백필·임베딩 한도·색인 지연 알림 영향도 확인이 필요하다.
+
 > 실행은 작성한 단계와 판정 조건을 순서대로 따른다. 작업 방식은 기존 AWS 실행과 동일하게 서울 EC2와 SSM을 사용한다.
 
 2026-11-28 KST · [실행 이슈 #446](https://github.com/catchhole-soma/catchhole-backend-java/issues/446) · [PR #447](https://github.com/catchhole-soma/catchhole-backend-java/pull/447) · [상위 실행 계획](2026-11-28-spring-rolling-aws.md)
