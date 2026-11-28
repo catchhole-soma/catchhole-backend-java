@@ -1,0 +1,104 @@
+{
+  "phase": "preflight",
+  "target": "AWS A",
+  "generatorRegion": "ap-northeast-2",
+  "runnerCommit": "c6b82d7e463272a9ef4a429ec6681739e4ce08e9",
+  "accountCount": 1,
+  "httpRequests": 18,
+  "uniqueRoutes": 18,
+  "passed": 18,
+  "firstStartedAtMs": 1795849115873,
+  "lastEndedAtMs": 1795849116978,
+  "routes": {
+    "job_progress": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 19
+    },
+    "world_progress": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 16
+    },
+    "token_usage": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 11
+    },
+    "payment_access": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 5
+    },
+    "setting_book": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 72
+    },
+    "setting_candidates": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 184
+    },
+    "works": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 10
+    },
+    "world_candidates": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 100
+    },
+    "member": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 55
+    },
+    "batches": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 77
+    },
+    "episodes": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 23
+    },
+    "characters": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 15
+    },
+    "job": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 66
+    },
+    "character": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 117
+    },
+    "work": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 11
+    },
+    "world_setting": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 59
+    },
+    "relationship_candidates": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 77
+    },
+    "family_tree": {
+      "status": 200,
+      "checkPassed": true,
+      "elapsedMs": 91
+    }
+  }
+}
