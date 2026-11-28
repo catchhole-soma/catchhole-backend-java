@@ -55,20 +55,22 @@ def percentile(values, q):
     return round(values[lo] + (values[hi] - values[lo]) * (offset - lo), 3)
 
 
-def coverage_problem(records, routes, finish):
+def coverage_problem(records, routes, finish, account_count=1):
     if len(set(routes)) != 18 or not finish:
         return "missing_k6_completion"
     starts = [e for e in records if e["event"] == "start"]
     ends = [e for e in records if e["event"] == "end"]
     def request_key(e):
-        return (e["phase"], e["route"], e["vu"], e["iteration"])
+        return (e["phase"], e["route"], e["vu"], e["iteration"], e.get("accountSlot", 1))
     start_keys = {request_key(e) for e in starts}
     end_keys = {request_key(e) for e in ends}
     if (finish["httpRequests"] != len(starts) or len(start_keys) != len(starts) or
             len(ends) != len(end_keys) or start_keys != end_keys):
         return "unmatched_k6_request_counts"
     preflight = [e for e in ends if e["phase"] == "preflight" and e["ok"]]
-    if len(preflight) != 18 or {e["route"] for e in preflight} != set(routes):
+    slots = range(1, account_count + 1)
+    expected = {(slot, route) for slot in slots for route in routes}
+    if len(preflight) != len(expected) or {(e.get("accountSlot", 1), e["route"]) for e in preflight} != expected:
         return "incomplete_preflight"
     measured = [e for e in starts if e["phase"] == "measure"]
     if {e["route"] for e in measured} != set(routes):
@@ -80,6 +82,12 @@ def coverage_problem(records, routes, finish):
     minutes = {(e["started"] - measure_start) // 60_000 for e in measured}
     if minutes != set(range(10)) or finish["finished"] < measure_start + MEASURE_SECONDS * 1000:
         return "incomplete_600s_window"
+    if account_count > 1:
+        if any(e.get("accountSlot") != e["vu"] or e["vu"] not in slots for e in measured):
+            return "incorrect_vu_account"
+        slot_minutes = {(e["vu"], (e["started"] - measure_start) // 60_000) for e in measured}
+        if len(slot_minutes) != account_count * 10:
+            return "incomplete_account_minutes"
     return None
 
 
@@ -128,6 +136,10 @@ def run_one(args):
         if not path.is_file() or path.stat().st_mode & 0o077:
             raise ValueError("Use owner-only input files (chmod 600)")
     metadata = json.loads(paths[2].read_text())
+    fixtures = json.loads(paths[1].read_text())
+    if (args.accounts == 1 and not isinstance(fixtures, dict)) or (
+            args.accounts == 20 and (not isinstance(fixtures, list) or len(fixtures) != 20)):
+        raise ValueError("Fixture does not match the requested account count")
     if any(metadata.get(key) is None for key in REQUIRED_MANIFEST):
         raise ValueError("Missing baseline manifest fields")
     roles = [metadata.get(k) for k in ("generatorId", "apiId", "workerId")]
@@ -145,7 +157,7 @@ def run_one(args):
     out = new_directory(args.output, args.run_id)
     (out / "manifest.json").write_text(json.dumps({
         **metadata, "region": REGION, "generatorType": identity["instanceType"], "k6": version,
-        "startedAtMs": int(time.time()*1000), "runId": args.run_id,
+        "startedAtMs": int(time.time()*1000), "runId": args.run_id, "accountCount": args.accounts,
         "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in [paths[1], ROOT/"aws-spring.js", ROOT/"routes.mjs", Path(__file__)]},
     }, indent=2))
@@ -204,7 +216,7 @@ def run_one(args):
             if not routes:
                 reason = reason or "k6_failed_before_preflight"
             measured = [e for e in events if e["phase"] == "measure"]
-            problem = coverage_problem(events, routes, finish)
+            problem = coverage_problem(events, routes, finish, args.accounts)
             complete = code == 0 and reason is None and problem is None
             summary = summarize(events, routes, complete)
             evidence_ok = complete and all(r["attempts"] and not r["missingResponses"] for r in summary["routes"].values())
@@ -215,10 +227,15 @@ def run_one(args):
                             "firstMeasuredStartMs": min((e["started"] for e in measured), default=None),
                             "lastMeasuredEndMs": max((e["finished"] for e in measured if e["event"]=="end"), default=None),
                             "endedAtMs":int(time.time()*1000), "coverageProblem":problem,
-                            "accountCount":1, "k6HttpRequests":finish["httpRequests"] if finish else None,
+                            "accountCount":args.accounts, "k6HttpRequests":finish["httpRequests"] if finish else None,
                             "evidenceComplete":evidence_ok,
                             "checksPassed":bool(latency_pass), "preflightPasses":sum(
                                 e["event"]=="end" and e["phase"]=="preflight" and e["ok"] for e in events)})
+            if args.accounts > 1:
+                summary["accounts"] = {
+                    str(slot): statistics([e for e in measured if e.get("accountSlot") == slot], complete)
+                    for slot in range(1, args.accounts + 1)
+                }
             (out/"summary.json").write_text(json.dumps(summary, indent=2))
     return 0 if summary["checksPassed"] else 1
 
@@ -229,6 +246,7 @@ if __name__ == "__main__":
     for key in ["fixture","token","manifest","output"]:
         parser.add_argument("--"+key, type=Path, required=True)
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--accounts", type=int, choices=(1, 20), default=1)
     try:
         sys.exit(run_one(parser.parse_args()))
     except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:

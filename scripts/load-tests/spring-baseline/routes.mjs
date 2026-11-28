@@ -3,6 +3,25 @@ const tokenFields = ['grantedTokens', 'usedTokens', 'reservedTokens', 'remaining
 const progressFields = ['pendingComparisonCount', 'processingComparisonCount', 'tokenInterruptedComparisonCount'];
 const sections = ['profile', 'stats', 'skills', 'items', 'statuses'];
 
+export function accountInputs(input, tokenFile) {
+  const fixtures = Array.isArray(input) ? input : [input];
+  const tokens = tokenFile.trim().split(/\r?\n/).map(token => token.trim());
+  if ((Array.isArray(input) && fixtures.length !== 20) || tokens.length !== fixtures.length ||
+      tokens.some(token => !token) || new Set(tokens).size !== fixtures.length) {
+    throw Error('Invalid account pool size or duplicate token');
+  }
+  const members = new Set();
+  const works = new Set();
+  return fixtures.map((fixture, index) => {
+    validateFixture(fixture);
+    const work = fixture.workId.toLowerCase();
+    if (members.has(fixture.memberId) || works.has(work)) throw Error('Duplicate member or work');
+    members.add(fixture.memberId);
+    works.add(work);
+    return {slot:index + 1, fixture, token:tokens[index]};
+  });
+}
+
 function validateFixture(f) {
   const ids = ['workId', 'batchId', 'bookId', 'characterId', 'worldSettingId', 'episodeId',
     'settingCandidateId', 'worldCandidateId', 'relationshipCandidateId', 'characterFactId'];

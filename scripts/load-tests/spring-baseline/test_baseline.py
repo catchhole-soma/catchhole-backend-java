@@ -37,6 +37,26 @@ class BaselineEvidenceTest(unittest.TestCase):
 
 
 class CompleteEvidenceTest(unittest.TestCase):
+    def test_twenty_accounts_need_each_preflight_and_their_own_vu_in_every_minute(self):
+        routes = [f"route-{i}" for i in range(18)]
+        records = []
+        def pair(phase, route, slot, vu, start):
+            e = dict(phase=phase, route=route, iteration=len(records), accountSlot=slot,
+                     vu=vu, activeVUs=20, scenarioStartMs=0, started=start, ok=True)
+            records.extend([dict(e, event="start"), dict(e, event="end", finished=start+1)])
+        for slot in range(1, 21):
+            for route in routes:
+                pair("preflight", route, slot, 0, 0)
+            for minute in range(10):
+                pair("measure", routes[(slot + minute) % 18], slot, slot, 120000+60000*minute)
+        def check(events):
+            return baseline.coverage_problem(events, routes, dict(finished=720001, httpRequests=len(events)//2), 20)
+        self.assertIsNone(check(records))
+        self.assertEqual(check(records[2:]), "incomplete_preflight")
+        self.assertEqual(check([{**e,"accountSlot":1} if e["phase"]=="measure" else e
+                                for e in records]), "incorrect_vu_account")
+        self.assertEqual(check(records[:-2]), "incomplete_account_minutes")
+
     def test_recognizes_only_full_20vu_window_and_all_request_receipts(self):
         routes = ["route-" + str(i) for i in range(18)]
         origin = 900000000000

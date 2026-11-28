@@ -2,10 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { makeRoutes, makeSchedule, validResponse } from './routes.mjs';
+import { accountInputs, makeRoutes, makeSchedule, validResponse } from './routes.mjs';
 
 const f = JSON.parse(readFileSync(new URL('./fixture.example.json', import.meta.url)));
 const routes = makeRoutes(f, text => createHash('sha256').update(text).digest('hex'));
+
+test('20계정 입력은 회원·작품·토큰 중복과 수량 불일치를 거절한다', () => {
+  const fixtures = Array.from({length:20}, (_, i) => ({
+    ...f, memberId:i + 1, workId:f.workId.slice(0,-3) + String(i + 1).padStart(3,'0'),
+  }));
+  const tokens = fixtures.map((_, i) => 'token-' + i);
+  const input = accountInputs(fixtures,tokens.join('\n'));
+  assert.equal(input.length,20);
+  assert.deepEqual(input[19],{slot:20,fixture:fixtures[19],token:tokens[19]});
+  assert.deepEqual(accountInputs(f,'one\n'),[{slot:1,fixture:f,token:'one'}]);
+  assert.throws(() => accountInputs(fixtures.slice(1),tokens.slice(1).join('\n')));
+  assert.throws(() => accountInputs(fixtures,tokens.slice(1).join('\n')));
+  assert.throws(() => accountInputs(fixtures,Array(20).fill('one').join('\n')));
+  for (const field of ['workId','memberId']) {
+    const duplicate = fixtures.map((v,i) => i === 3 ? {...v,[field]:fixtures[0][field]} : v);
+    assert.throws(() => accountInputs(duplicate,tokens.join('\n')));
+  }
+});
 
 test('6,000회 계획과 운영 선정표가 같은 경로·순서·배정을 가진다', () => {
   const spec = readFileSync(new URL('../../../docs/load-tests/2026-11-28-grafana-api-mix.md', import.meta.url), 'utf8');
