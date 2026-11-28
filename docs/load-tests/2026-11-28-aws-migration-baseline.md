@@ -121,3 +121,11 @@
 | `world_candidates` | 30 / 30 · 78.5 / 106 | 30 / 30 · 118.5 / 195 |
 | `world_progress` | 30 / 30 · 9 / 15 | 30 / 30 · 10 / 49 |
 | `world_setting` | 30 / 30 · 59 / 140 | 30 / 30 · 57 / 102 |
+
+## 순차 배포 시험 실행 조건 확인
+
+11월 29일 02:22 KST에 서울 ALB가 활성 상태이고 등록된 Spring 두 대가 모두 healthy임을 확인했다. 이전 전 부하 발생기의 k6 프로세스는 0개였다. `api.catchhole.com`은 기존 Spring 1의 공인 주소를 계속 사용한다. 이 상태에서 Spring 1을 재시작하면 해당 주소를 이용하는 사용자 요청이 끊길 수 있다.
+
+순차 배포 코드는 [PR #447](https://github.com/catchhole-soma/catchhole-backend-java/pull/447)에서 리뷰 대기 중이다. `main`에서 마지막으로 배포한 앱은 `682233b`이고, 저장소 Actions에 대상 그룹과 두 번째 Spring을 지정하는 두 변수가 아직 등록되지 않았다. 기존 198화·16종 20 VU의 Spring 한 대 시험에서도 시간 초과 6건이 있었다. 실제 시험에는 운영 진입점 전환, 검토된 배포 버전과 Actions 설정, 한 대가 받아낼 수 있는 시험 요청량의 확인이 필요하다. [한 대의 기존 측정](2026-11-28-rolling-api.md)
+
+`deploy/test_rolling_api.py`의 5개 검사는 통과했다. AWS에서 두 Spring을 교체하며 요청 연속성을 확인하는 단계는 보류했다.
