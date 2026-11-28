@@ -71,3 +71,11 @@
 | 50 VU · 16종 1차 | 83.512초 | 28.99 | 2,421 / 47 / 18 | 인물 상세 · 42 VU. [숫자 기록](results/2026-11-28-spring-rolling/c198-16-50-1/aggregate.json) |
 
 기존 회차의 성공 RPS와 건수는 유지 구간 기준이다. 50 VU의 첫 시간 초과는 증가 구간에서 요청을 시작했을 때의 동시성이다.
+
+## VU와 단건 재현 기준
+
+| 회차 | 실제 최대 VU / 성공 RPS | 정식 구간 | 성공 / 실패 / 종료 미관측 | 성공 p95 | CPU 최대 / Hikari 대기 최대 | 첫 5초 시간 초과·5xx와 중단 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 20 VU · 18종 [ga198-vu20-all-2](results/2026-11-28-aws-migration-baseline/ga198-vu20-all-2/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-all-2/grafana-17.jpg) | 20 / 17.392 | 600초 | 10,435 / 1 / 0 | 606.6ms | 74.5% / 0 | `family_tree` 5초 제한 · 20 VU |
+
+정식 유지 구간에 진입하지 못한 회차의 RPS는 증가 구간의 성공 RPS다. 성공·실패·미관측 건수와 p95는 정식 구간 기준이며, 증가 구간 값은 각 JSON에 있다. CPU와 Hikari 대기는 해당 회차의 양쪽 Spring에서 수집한 표본의 최대다.
