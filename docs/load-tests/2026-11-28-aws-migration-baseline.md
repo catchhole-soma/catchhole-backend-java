@@ -92,5 +92,29 @@
 | 20 VU · 16종 [ga198-vu20-16-4](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-4/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu20-16-4/grafana-17.jpg) | 20 / 18.09 | 600초 | 10,854 / 0 / 0 | 431.4ms | 56.7% / 0 | 완료 |
 | 50 VU · 16종 [ga198-vu50-16-2](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-2/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-2/grafana-17.jpg) | 50 / 27.586 | 3.48초 | 96 / 0 / 12 | 1,584ms | 96.7% / 7 | `character` 5초 제한 · 44 VU · `S2: Hikari pending connections` |
 | 50 VU · 16종 [ga198-vu50-16-3](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-3/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga198-vu50-16-3/grafana-17.jpg) | 47 / 20.174 | 0초 | 0 / 0 / 0 | — | 96% / 9 | `character` 5초 제한 · 43 VU · `S2: Hikari pending connections` |
+| 1 VU · 9화 [ga9-idle-1](results/2026-11-28-aws-migration-baseline/ga9-idle-1/aggregate.json) · [Grafana](results/2026-11-28-aws-migration-baseline/ga9-idle-1/grafana-17.jpg) | 1 / 0.957 | 564.403초 | 540 / 0 / 0 | 137ms | 8.8% / 0 | 완료 |
 
 정식 유지 구간에 진입하지 못한 회차의 RPS는 증가 구간의 성공 RPS다. 성공·실패·미관측 건수와 p95는 정식 구간 기준이며, 증가 구간 값은 각 JSON에 있다. CPU와 Hikari 대기는 해당 회차의 양쪽 Spring에서 수집한 표본의 최대다.
+
+### 단건 조회의 중앙값과 최댓값
+
+| 경로 | 9화 성공 / 시도 · p50 / 최대(ms) | 198화 성공 / 시도 · p50 / 최대(ms) |
+| --- | ---: | ---: |
+| `batches` | 30 / 30 · 24.5 / 57 | — |
+| `character` | 30 / 30 · 75 / 261 | — |
+| `characters` | 30 / 30 · 11 / 26 | — |
+| `episodes` | 30 / 30 · 19 / 60 | — |
+| `family_tree` | 30 / 30 · 55 / 95 | — |
+| `job` | 30 / 30 · 37 / 154 | — |
+| `job_progress` | 30 / 30 · 12 / 27 | — |
+| `member` | 30 / 30 · 7 / 65 | — |
+| `payment_access` | 30 / 30 · 5 / 13 | — |
+| `relationship_candidates` | 30 / 30 · 58 / 133 | — |
+| `setting_book` | 30 / 30 · 71 / 99 | — |
+| `setting_candidates` | 30 / 30 · 142 / 245 | — |
+| `token_usage` | 30 / 30 · 10 / 13 | — |
+| `work` | 30 / 30 · 9 / 24 | — |
+| `works` | 30 / 30 · 10 / 12 | — |
+| `world_candidates` | 30 / 30 · 78.5 / 106 | — |
+| `world_progress` | 30 / 30 · 9 / 15 | — |
+| `world_setting` | 30 / 30 · 59 / 140 | — |
