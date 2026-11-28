@@ -48,3 +48,31 @@ HTTP 5xx 또는 전송 실패가 발생기에서 관측한 응답 순서로 두 
 운영 도메인 전환 전 ALB 비교에는 `--ingress rolling`을 사용한다. 이 옵션은 인증된 작품 요청을 `https://api-rolling.catchhole.com`으로 보내고 선택한 진입점을 회차 manifest에 기록한다. 기본값 `production`은 기존 운영 도메인을 사용한다. 실행 전 ALB 대상 수와 두 경로의 응답을 확인한다.
 
 198화 두 노드의 50 VU에서 실패가 기록된 경로를 분리한 추가 시험은 `--route-mix remaining-11`을 쓴다. 18개 중 관계 후보·가계도·인물 상세·설정집·회원 조회·작품 목록·설정 후보를 제외한다. 남은 조회의 원래 687슬롯과 응답 후 1초 대기를 유지한다. 첫 실패 응답은 즉시 중지한다. 노드별 관측기는 10초 간격의 표본에서 DB 연결 대기 발생, Spring 프로세스 CPU 85% 이상 또는 필수 지표 누락이 보이면 중지한다. 앞선 50 VU에서 연속 오류 조건이 발동하기 전에 회원 조회까지 지연된 점을 반영한 기준이다. 종료 시각·실제 동시성·완료되지 않은 요청을 함께 기록한다.
+
+## 인프라 이전 전후 재측정
+
+이전 전에는 현재 코드·현재 AWS 구성을 (가)로 기록한다. 이전 직후 같은 앱 이미지로 새 인프라에서 (나)를 실행한다. 코드 변경 후 동일한 새 인프라에서 (다)를 실행한다. 각 비교는 같은 경로 집합과 데이터, k6 버전, 5초 요청 제한, 실행 모드를 사용한다.
+
+**입력 준비.** 운영에서 측정할 주소와 단계·시간을 먼저 확인받는다. 대상과 독립된 발생기에 회원의 전용 테스트 토큰, 9화와 198화 작품의 별도 fixture JSON, 현재 구성의 private manifest를 둔다. 파일 권한은 600으로 한다. `approvedTarget`은 사용할 HTTPS origin, `generatorRegion`·`generatorType`은 실제 발생기 환경을 기록한다. `apiDigest`, `workerDigest`, `apiType`, `jvmHeap`, `hikariMax`, `rdsClass`, `redisVersion`, `trafficBefore`, `metricsWindow`, `creditBalance`는 현재 값으로 갱신한다. 클라우드나 사양에 따라 지표가 없으면 수집되지 않은 사유를 문자열로 기록한다. 기존 진입점을 쓰는 서울 AWS 감독 실행기는 현재 EC2·대상 그룹을 대조하고 별도 manifest를 작성한다.
+
+데이터베이스 이전에 해당 테스트 계정과 두 작품이 포함돼 있다면 복원 뒤 실제 로그인과 작품 소유권부터 확인한다. 별도로 복원할 경우 기존 테스트 작품의 scoped DB 내보내기와 원고·설정집 객체를 같은 버전으로 복원하고 회원·작품·회차·인물·후보·분석·관계 참조를 검증한다. 198화의 회차 1–198과 저장 본문 해시, 인물 1,443행(활성 1,440명), 세계관 550개, 설정 후보 9,445개, 설정집 해시, 관계 후보·그래프를 [기준 확인 기록](../../docs/load-tests/results/2026-11-28-spring-rolling/sanguo-198-review-verification.json)과 대조한다. 9화도 기존 fixture에서 설정집 해시와 그래프·기대 ID를 대조한다. 이전 후 ID가 달라지면 fixture 참조를 재매핑하고 양쪽 데이터 일치 근거를 기록한다. 원본과 인증 정보는 비공개 보관 경로에 둔다.
+
+```bash
+# 발생기의 기존 테스트 계정 입력과 확인받은 대상 주소를 제공한다.
+target=https://api-rolling.catchhole.com
+python3 baseline.py --mode fixed --rate 5 --route-mix all --target "$target" \
+  --fixture "$input/198/fixture.json" --token "$input/198/access" --manifest "$input/manifest.json" \
+  --run-id ga198-fixed5-1 --output "$results"
+
+python3 baseline.py --mode vu --vus 20 --route-mix all --target "$target" \
+  --fixture "$input/198/fixture.json" --token "$input/198/access" --manifest "$input/manifest.json" \
+  --run-id ga198-vu20-all-1 --output "$results"
+
+python3 baseline.py --mode idle --route-mix all --target "$target" \
+  --fixture "$input/9/fixture.json" --token "$input/9/access" --manifest "$input/manifest.json" \
+  --run-id ga9-idle-1 --output "$results"
+```
+
+각 실행은 새 실행 ID를 쓴다. 고정률은 승인된 5→10→20→30 RPS 각 300초이며 단계마다 실제 운영 상태를 확인한다. k6는 예약·시작·발생기 누락을 대조하도록 고정률의 VU를 `rate × 5 + 2`개로 제한한다. 고정률에서 대기 시간은 요청 발사 간격으로 결정된다. VU는 `--vus 20` 또는 `50`, `--route-mix all` 또는 `without-relationships`를 지정한다. 1 VU는 두 fixture에서 각각 18종 × 30건을 순차 실행하며 응답 뒤 1초 쉰다. 사전 호출은 집계에서 제외한다.
+
+운영에서는 자동 중단 감독기를 함께 사용한다. 서울 AWS의 두 대상은 `guarded_round.py --base "$base" --topology "$topology" --name ga198-fixed5-1 --mode fixed --rate 5 --mix all`로 실행한다. `--guard-check cpu`와 `--guard-check pool`은 5 RPS에서 발사가 시작된 뒤 각각 CPU 85%·Hikari 대기 표본을 감독기의 판단에만 주입한다. 실제 노드 계측은 그대로 기록한다. 발사가 시작됐고 종료 신호 뒤 새 시작이 멈췄는지 보호 시험 결과로 보존한다. 감독기 없는 예시는 격리 대상에 사용한다. 새 인프라의 운영 측정에서도 동일 신호의 중단과 종료를 먼저 확인한다.
