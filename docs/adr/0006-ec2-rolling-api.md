@@ -10,6 +10,12 @@
 
 검증할 때 생성한 서울 ALB를 운영 전환에도 그대로 사용한다. 이렇게 해야 인증서, 리스너 규칙, 보안 그룹, 대상 그룹이 검증 당시와 동일하다. 검증 호스트와 운영 호스트는 같은 인증서에 포함하고, 기존 사용자 요청은 두 Spring 노드 검증 후 전환한다. 11월 28일 HTTPS까지 확인했고 당시 등록된 Spring 대상은 0대였다. [ALB 확인 결과](../load-tests/2026-11-28-rolling-api.md#운영-alb-생성과-검증)
 
+## Redis 관리 경로
+
+Redis EC2도 Spring과 같이 SSM Agent가 AWS에 HTTPS 연결을 열어 관리한다. 기존 인스턴스에 일반 공인 IPv4 한 개를 연결해 관리 경로를 확보했다. 애플리케이션은 사설 주소로 Redis에 접속하고, Redis 보안 그룹의 6379는 두 Spring 보안 그룹에만 열었다. Redis에는 전용 SSM 역할을 적용하고 앱 Parameter Store 조회 권한을 제한했다. 별도 인터페이스 엔드포인트의 고정 비용을 피하면서 기존 관리 절차를 쓸 수 있다. IPv4의 공개 단가는 시간당 US$0.005로 730시간에 US$3.65다. [AWS SSM 연결 조건](https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-create-vpc.html) · [AWS IPv4 요금](https://aws.amazon.com/vpc/pricing/)
+
+11월 28일 새 Redis에서 SSM 명령 실행과 값·만료·삭제 복제를 확인했다. 기존 Spring 한 대만 검증 ALB에서 요청을 받고 두 번째 Spring은 같은 이미지로 기동해 내부 상태와 지표를 제공한다. 최초 Redis 전환, 두 노드의 실제 요청 분배, 순차 배포 중 요청 연속성을 각각 관측한다. [실행 기록](../load-tests/2026-11-28-rolling-api.md#2109-kst--redis-관리-연결과-두-번째-spring-기동)
+
 ## 결정 배경
 
 한 EC2에서 Caddy·Spring·Redis를 실행하고 Worker는 Spring 사설 포트를 직접 호출한다. 배포가 한 개의 컨테이너를 교체하던 중 Worker의 LLM 정산 호출이 실패했다. 당시 애플리케이션 종료 시작과 새 포트 기동 로그 사이가 45.6초였고 사용자가 겪은 중단 시간과 정산의 최종 DB 상태는 미측정이다. 첫 실험은 배포 전부터 인증된 공개 Spring API의 읽기·쓰기를 관찰한다. Worker는 한 대를 유지하며 내부 연동은 별도 호환 점검으로 둔다. [배포 기록](https://github.com/catchhole-soma/catchhole-backend-java/issues/280) · [현재 워크플로](../../.github/workflows/deploy-api-ec2.yml)
