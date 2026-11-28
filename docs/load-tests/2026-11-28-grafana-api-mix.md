@@ -17,6 +17,18 @@
 )
 ```
 
+## 운영 피크와 테스트 강도
+
+위 7일 구간에 대해 Grafana와 같은 서울 모니터링 EC2의 Prometheus에서 1분 간격 10,080개 시점의 `sum(rate(...))`를 계산했다. 첫 평가는 11월 21일 10:01, 마지막 평가는 11월 28일 10:00(KST)이다. 5분 창은 각 평가 시각 직전 5분을 사용한다. 운영 A 합성 시험은 이 구간 이후에 시작했다.
+
+| 범위 | 1분 평균 최고 RPS · KST | 5분 평균 최고 RPS · KST |
+| --- | --- | --- |
+| 공개 API 전체 메서드 | 1.48889 · 11/21 20:43 | 0.70877 · 11/27 06:03 |
+| 공개 GET 전체 | 1.20000 · 11/21 20:43 | 0.65965 · 11/23 05:25 |
+| 측정 대상 18개 GET | 1.11111 · 11/27 20:50 | 0.65965 · 11/23 05:25 |
+
+공개 범위는 패널 17과 같은 `job="catchhole-backend",application="catchhole-backend",environment="prod",uri=~"/api/v[0-9]+/.*",uri!~"/api/v[0-9]+/admin(/.*)?"`이다. 전체·GET·선정 GET 각각의 `http_server_requests_seconds_count`에 `rate`를 먼저 적용한 뒤 모든 인스턴스를 합산했다. GET은 `method="GET"`을 추가하고 선정 GET은 아래 표의 정확한 18개 URI 템플릿만 포함했다. 각 구간의 최댓값은 발생 시각과 함께 기록했다. 같은 평가 시점에서 `min(min_over_time(up{job="catchhole-backend",environment="prod"}[1m]))`은 10,080회 모두 1이었다. 이 검사는 매 순간의 수집이나 1초 순간 피크까지 보장하지 않는다. [고정 구간 Grafana](https://monitoring.catchhole.com/d/catchhole-api/db0d4b1?viewPanel=17&from=2026-11-21T01%3A00%3A00.000Z&to=2026-11-28T01%3A00%3A00.000Z&var-environment=prod&var-api_instance=%24__all)
+
 ## API별 선택 근거와 합격 응답
 
 호출량 상위 GET 13개로 자주 발생하는 일을 반영했다. 여기에 작품 단건(배포 감시 기준), 인물·세계관 상세(확정 데이터 탐색), 관계 후보와 가계도(낮은 빈도와 긴 지연)를 추가했다. 짧은 계산부터 객체 저장소 읽기·후보 집계·그래프 탐색까지 같은 입력으로 비교한다. 표의 모든 요청은 GET이다. 경로 앞에는 `/api/v1`을 붙이며, `W`는 `/works/{workId}`다. 평균·p95의 단위는 ms다. 배정은 1,000요청 중 횟수이며 이를 10으로 나누면 %다.
