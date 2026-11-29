@@ -154,6 +154,7 @@
 - GCP의 `ALB_SUBNET_CIDRS`에는 Google 프록시 대역과 로드밸런서 공인 IP의 `/32`를 함께 넣고 실제 클라이언트 IP를 검증한다. 현재 운영 이미지 `sha-682233b`의 이전 검증은 실측한 `/actuator/health`를 사용한다. `/readyz`를 사용하는 배포 코드와 현재 실행 이미지를 혼동하지 않는다.
 - GCP 호스트·직접 운영 PostgreSQL·Redis에는 별도 exporter를 사용한다. 위 AWS Actuator CPU 설명을 GCP 호스트 지표나 E2의 지속 CPU 할당량과 같은 값으로 해석하지 않는다. 운영 전환 전에는 AWS 배포·DNS를 그대로 두고 GCP 사본의 알림 발송을 끈다.
 - GCP DB 일일 백업은 `deploy/backup-postgres-gcp.py`와 `catchhole-db-backup.*` systemd 단위로 관리한다. 1GiB 호스트에서 같은 읽기 스냅샷의 행 수와 덤프를 스트림 암호화하고, GCS 재다운로드 해시 검증 뒤에만 완료 manifest를 쓴다. 복호화 개인키는 DB 서버·저장소에 두지 않는다. 메모리 부족·실패 때 이 백업의 고유 application_name 세션만 종료하고, 지표 기록 실패가 Discord 장애 알림을 막지 않게 한다. 타이머는 별도 DB 복구 대조와 `check-config`를 통과한 뒤 켜며, 일일 논리 백업을 RDS PITR과 동등하게 설명하지 않는다.
+- 보존한 AWS Prometheus 자료는 현재 GCP TSDB와 합치지 않는다. Mac/GCS 원본과 검증본을 유지하고 별도 조회용 사본·내부 전용 서비스·기본값이 아닌 datasource를 사용한다. 과거 대시보드는 고정 시각·자동 갱신 없음으로 복제하며, 조회용 사본의 compaction 뒤에는 보존 경계와 대표 응답을 다시 대조한다. 운영 위치와 검증 범위는 `deploy/GCP_MIGRATION.md`에 기록한다.
 
 - 백엔드 컨테이너 이미지는 루트 `Dockerfile`에서 빌드한다.
 - 운영 컨테이너는 Docker `journald` 로그 드라이버를 사용한다. API·Worker 서버의 systemd journal은 EC2 로컬 디스크에 최대 14일·1GB로 제한해 보관하며, 외부 로그 저장소와 애플리케이션 파일 로그는 별도 요구가 생기기 전까지 추가하지 않는다.
