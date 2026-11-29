@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent
 REGION = "ap-northeast-2"
 MEASURE_SECONDS = 600
 FIXED_SECONDS = 300
-FIXED_RATES = (5, 10, 20, 30)
+FIXED_RATES = (5, 10, 15, 20, 30)
 IDLE_REPEATS = 30
 REMAINING_ROUTES = frozenset(("job_progress", "world_progress", "token_usage", "payment_access",
                               "world_candidates", "batches", "episodes", "characters", "job",

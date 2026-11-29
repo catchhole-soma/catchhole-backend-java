@@ -10,7 +10,7 @@ const targetVUs = Number(__ENV.TARGET_VUS || 20);
 const rate = Number(__ENV.REQUEST_RATE || 0);
 if (!['vu', 'fixed', 'idle'].includes(mode)) throw Error('Unsupported baseline mode');
 if (mode === 'vu' && ![20, 50, 100].includes(targetVUs)) throw Error('Unsupported baseline VU count');
-if (mode === 'fixed' && ![5, 10, 20, 30].includes(rate)) throw Error('Unsupported fixed request rate');
+if (mode === 'fixed' && ![5, 10, 15, 20, 30].includes(rate)) throw Error('Unsupported fixed request rate');
 const accounts = accountInputs(JSON.parse(open(__ENV.FIXTURE_FILE)), open(__ENV.TOKEN_FILE), targetVUs);
 const ingress = __ENV.INGRESS || 'production';
 if (!['production', 'rolling'].includes(ingress)) throw Error('Unsupported Spring ingress');
