@@ -2,7 +2,7 @@
 
 [이슈 #446](https://github.com/catchhole-soma/catchhole-backend-java/issues/446) · [재측정 절차](../../scripts/load-tests/spring-baseline/README.md#인프라-이전-전후-재측정)
 
-**비교 순서**는 (가) 현재 AWS·현재 코드, (나) 새 인프라·같은 코드, (다) 새 인프라·수정 코드다. (가)는 지원 종료 전에 보존한다. 같은 테스트 계정, 9화와 198화 작품, 요청 유형·비중·시간 제한, k6 버전을 되풀이한다. 50개 운영 계정·작품 복제는 보류했다. [보류 계획](../superpowers/plans/2026-11-28-spring-50-authors-aws.md)
+**비교 순서**는 (가) 현재 AWS·현재 코드, (나) 새 인프라·같은 코드, (다) 새 인프라·수정 코드다. (가)는 2026-11-29에 측정과 원자료 보존을 완료했다. 같은 테스트 계정, 9화와 198화 작품, 요청 유형·비중·시간 제한, k6 버전을 되풀이한다. 50개 운영 계정·작품 복제는 보류했다. [보류 계획](../superpowers/plans/2026-11-28-spring-50-authors-aws.md)
 
 ## 2026-11-28 (가) 운영 구성
 
@@ -25,7 +25,7 @@
 2. **기존 VU 방식 비교**에는 198화·단일 계정, 동시성 20·50, 2분 증가·10분 유지, 응답 후 1초 대기를 사용한다. 18종과 16종의 20 VU는 각각 세 회차를 확보한다. 16종의 50 VU는 이전 한 회차에 두 회차를 더해 첫 실패 시점의 재현 여부를 확인한다. 목표 VU와 실제 시작 VU, 관측 성공 RPS를 함께 쓴다.
 3. **단건 기준**에는 9화와 198화 각각에 1 VU, 18종 × 30건을 사용한다. 매 요청 뒤 1초 쉬고 사전 확인은 표본에서 뺀다. 경로별 중앙값과 최댓값을 보존한다.
 4. **증거 보존**은 회차별 요청 집계와 Prometheus 시계열, CloudWatch 숫자 파일, Grafana 캡처를 함께 남긴다. API의 p50/p95/p99는 요청 수와 실패율을 같이 표시한다. 운영 트래픽이 섞인 서버 지표와 k6 요청만의 수치를 분리한다.
-5. **순차 배포 검증**은 위 기준과 자료 보존이 끝난 뒤 두 Spring 구성이 남아 있을 때 진행한다.
+5. **순차 배포 검증**은 지금 AWS에서 하지 않기로 결정했다(2026-11-29). 배포 스크립트가 AWS 전용이므로 새 인프라에서 다시 만든다.
 
 운영 측정은 사전에 승인받은 강도와 시간 범위에서 진행한다. 보호 기준은 노드별 CPU 85% 이상, Hikari 대기 발생, 풀 획득 실패, Spring 재시작, 공개 API 5xx 또는 필수 지표 누락이다. 고정 RPS는 첫 5초 시간 초과·5xx에도 중단한다. 5 RPS에서 보호 신호를 관측기에 각각 모의 주입해 k6의 신규 발사가 끝나는지 먼저 확인한다.
 
@@ -81,6 +81,19 @@
 기존 15회차의 시작·종료 시각을 실행 기록과 대조해 Prometheus·CloudWatch의 수치를 각 회차 폴더의 `observability.json`으로 저장했다. 같은 폴더의 Grafana 화면은 해당 구간의 API 패널을 담는다. 이전 구간에 존재하지 않았던 두 번째 대상의 시계열이나 관측되지 않은 지표는 빈 배열·객체로 남겼다. 통계 주기는 Prometheus 15초, RDS·ALB 1분, EC2 5분이다. CloudWatch의 경계 분은 회차 바깥 일부를 함께 포함할 수 있다. 실행 직후 발행되지 않은 CloudWatch 표본은 같은 시간 범위로 재조회해 추가했다. [기존 회차별 자료](results/2026-11-28-spring-rolling)
 
 기존 15회차와 이전 전 기준 및 보충 25회차에는 각각 `grafana-17-values.json`도 보존했다. 캡처와 같은 시작·종료 시각에 API 패널 17의 Prometheus 쿼리를 조회했다. 전체 Spring의 경로별 요청 수, 평균·p95, 4xx·5xx 비율이 들어 있으며 운영 요청과 사전 확인도 시간 범위에 들어오면 포함된다. 두 짧은 보호 시험은 이 조회에서 경로 표본이 없어 빈 객체로 보존했다. 보호 시험의 실제 발사와 종료 신호는 각 `aggregate.json`에 있다. [이전 전 기준 및 보충 25회차의 파일](results/2026-11-28-aws-migration-baseline)
+
+### 저장소 밖 원자료 보존
+
+저장소에는 공유용 집계와 Grafana 증거를 보관한다. 요청 원본 40회차, 서버 시계열과 입력 파일은 접근이 제한된 저장소 밖 보존 폴더에 있다.
+
+| 자료 | 보존 폴더 | 파일별 대조표 |
+| --- | --- | --- |
+| 요청 원본과 입력 | `raw/`, `raw/earlier-15/` | `raw-checksums.json`, `additional-raw-checksums.json`, `earlier-15-checksums.json` |
+| Prometheus 원자료 | `prometheus/`, `prometheus-followup/` | `prometheus-checksums.json`, 후속 폴더의 `checksums.json` |
+| CloudWatch RDS 크레딧·Redis 호스트 원자료 | `cloudwatch/`, `cloudwatch-followup/` | `cloudwatch-checksums.json`, 후속 폴더의 `checksums.json` |
+| 임시 폴더·도구·인증 파일 | `mac-tmp/`, `mac-tmp-late/` | `mac-tmp/`의 `checksums.json`, `followup-checksums.json`, `server-tools-checksums.json`과 `mac-tmp-late/checksums.json` |
+
+별도 입력 파일을 찾지 못한 회차는 해당 요청 원본 대조표에 표시했다. 후속 지표 폴더의 README에 2026-11-29 02:18:14.785부터 12:11:41.365까지의 KST 경계와 신규 5회차 시각이 있다. 보존 도구 목록은 `mac-tmp/followup-index/TOOLS.md`에 있다.
 
 ## 고정률 비교에 사용할 값
 
@@ -149,8 +162,10 @@
 
 ## 순차 배포 시험 실행 조건 확인
 
+2026-11-29에 지금 AWS에서는 순차 배포 시험을 하지 않기로 결정했다. 기존 배포 스크립트는 AWS 전용이므로 새 인프라에서 다시 만든다. (가)는 기준 측정과 자료 보존을 마친 상태로 종료했다.
+
 11월 29일 02:22 KST에 서울 ALB가 활성 상태이고 등록된 Spring 두 대가 모두 healthy임을 확인했다. 이전 전 부하 발생기의 k6 프로세스는 0개였다. `api.catchhole.com`은 기존 Spring 1의 공인 주소를 계속 사용한다. 이 상태에서 Spring 1을 재시작하면 해당 주소를 이용하는 사용자 요청이 끊길 수 있다.
 
-순차 배포 코드는 [PR #447](https://github.com/catchhole-soma/catchhole-backend-java/pull/447)에서 리뷰 대기 중이다. `main`에서 마지막으로 배포한 앱은 `682233b`이고, 저장소 Actions에 대상 그룹과 두 번째 Spring을 지정하는 두 변수가 아직 등록되지 않았다. 기존 198화·16종 20 VU의 Spring 한 대 시험에서도 시간 초과 6건이 있었다. 실제 시험에는 운영 진입점 전환, 검토된 배포 버전과 Actions 설정, 한 대가 받아낼 수 있는 시험 요청량의 확인이 필요하다. [한 대의 기존 측정](2026-11-28-rolling-api.md)
+순차 배포 코드는 [PR #447](https://github.com/catchhole-soma/catchhole-backend-java/pull/447)에 있다. 당시 `main`에서 마지막으로 배포한 앱은 `682233b`였고, 저장소 Actions에 대상 그룹과 두 번째 Spring을 지정하는 두 변수가 등록되지 않은 상태였다. 기존 198화·16종 20 VU의 Spring 한 대 시험에서는 시간 초과 6건이 있었다. [한 대의 기존 측정](2026-11-28-rolling-api.md)
 
-`deploy/test_rolling_api.py`의 5개 검사는 통과했다. AWS에서 두 Spring을 교체하며 요청 연속성을 확인하는 단계는 보류했다.
+`deploy/test_rolling_api.py`의 5개 검사는 통과했다.
