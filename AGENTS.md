@@ -148,6 +148,11 @@
 
 ### Docker Deployment
 
+- GCP 이전의 수동 배포에서는 기존 API Compose에 `compose.api.gcp.yml`을 추가한다. 이 overlay와 `Caddyfile.gcp`는 AWS 자동 배포 파일을 대체하지 않는다. Worker·색인은 현재 운영 AI release의 Compose에 각각 `compose.worker.gcp.yml`, `compose.retrieval.gcp.yml`을 추가하며 이미지를 새로 빌드하지 않는다.
+- GCP에서는 새 AWS 원고 버킷 전용 S3 자격을 별도 비공개 env 파일로 주입한다. 사본 검증에는 읽기 전용 자격만 허용하고 키·DB 덤프·원본 설정을 저장소에 넣지 않는다. GCP 공개 프록시의 `/api/internal`은 차단하고 Worker는 사설 8080으로 연결한다.
+- GCP의 `ALB_SUBNET_CIDRS`에는 Google 프록시 대역과 로드밸런서 공인 IP의 `/32`를 함께 넣고 실제 클라이언트 IP를 검증한다. 현재 운영 이미지 `sha-682233b`의 이전 검증은 실측한 `/actuator/health`를 사용한다. `/readyz`를 사용하는 배포 코드와 현재 실행 이미지를 혼동하지 않는다.
+- GCP 호스트·직접 운영 PostgreSQL·Redis에는 별도 exporter를 사용한다. 위 AWS Actuator CPU 설명을 GCP 호스트 지표나 E2의 지속 CPU 할당량과 같은 값으로 해석하지 않는다. 운영 전환 전에는 AWS 배포·DNS를 그대로 두고 GCP 사본의 알림 발송을 끈다.
+
 - 백엔드 컨테이너 이미지는 루트 `Dockerfile`에서 빌드한다.
 - 운영 컨테이너는 Docker `journald` 로그 드라이버를 사용한다. API·Worker 서버의 systemd journal은 EC2 로컬 디스크에 최대 14일·1GB로 제한해 보관하며, 외부 로그 저장소와 애플리케이션 파일 로그는 별도 요구가 생기기 전까지 추가하지 않는다.
 - Dockerfile은 Gradle Wrapper로 `bootJar`를 만드는 JDK 21 빌드 스테이지와 JRE 21 런타임 스테이지를 분리한다. 런타임 컨테이너는 non-root 사용자로 실행한다.

@@ -1,0 +1,9 @@
+# Apply after the shared Redis and ALB overlays. Credentials remain in a private env file.
+services:
+  backend:
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  alb-proxy:
+    volumes:
+      - ./Caddyfile.gcp:/etc/caddy/Caddyfile:ro
