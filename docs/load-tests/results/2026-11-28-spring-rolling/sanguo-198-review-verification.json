@@ -1,0 +1,32 @@
+{
+  "verifiedAt": "2026-11-28T10:03:53.287983+00:00",
+  "chapters": 198,
+  "sourceHashMatches": 198,
+  "charactersAllRows": 1443,
+  "charactersActive": 1440,
+  "worldSettings": 550,
+  "analysisHistoryBatches": 49,
+  "reviewBatchEpisodeRange": [
+    196,
+    198
+  ],
+  "reviewBatchCandidateTotals": [
+    126,
+    25
+  ],
+  "characterCandidatePage": {
+    "groups": 20,
+    "candidates": 53
+  },
+  "worldCandidatePage": {
+    "groups": 12,
+    "candidates": 25
+  },
+  "relationshipCandidatesTotal": 146,
+  "familyTreeNodes": 76,
+  "familyTreeEdges": 41,
+  "settingBookBytes": 371,
+  "accountCount": 1,
+  "ownedWorkCount": 41,
+  "fixtureFingerprint": "70b1611ec06157ddfb233025a35835861f8bfd01543c1339050e041b8552fdcb"
+}

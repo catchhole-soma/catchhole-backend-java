@@ -1,0 +1,246 @@
+{
+  "runId": "aws-a-01",
+  "region": "ap-northeast-2",
+  "apiType": "t3.medium",
+  "workerType": "t3.medium",
+  "generatorType": "t3.small",
+  "rdsClass": "db.t4g.small",
+  "hikariMax": 10,
+  "k6": "k6 v2.1.0 (commit/83a87a41e2, go1.26.4, linux/amd64)",
+  "startedAtMs": 1795833766586,
+  "measuredWindowStartMs": 1795833888590,
+  "measuredWindowEndMs": 1795834488590,
+  "runnerHashes": {
+    "aws-spring.js": "503ad1e63a57c7a5cb5c17ed2f49e612512ef2fa012bdf1818f9444d74e17f09",
+    "routes.mjs": "c4767b4294854e46245ab4d7093c8e1de96e3969c2fc720edc25511e281986d0",
+    "baseline.py": "65d57efbbf24fbc869bafd5cf887c49eda7593816f2a3794ca5ff2a6f307e787"
+  },
+  "fixtureFingerprint": "d47484259bac50ef8560b05ab2c1d7e2c3703f806e619a745bc548a66a1fb070",
+  "preRunTraffic5m": {
+    "rps5m": 1.9122807017543857,
+    "windowEndUnix": 1795833765.887724
+  },
+  "preRunCredits": {
+    "api": {
+      "value": 576.0,
+      "at": "2026-11-28T02:37:00+00:00"
+    },
+    "worker": {
+      "value": 576.0,
+      "at": "2026-11-28T02:37:00+00:00"
+    },
+    "generator": {
+      "value": 576.0,
+      "at": "2026-11-28T02:37:00+00:00"
+    }
+  },
+  "observation": {
+    "up": {
+      "n": 60,
+      "min": 1.0,
+      "median": 1.0,
+      "max": 1.0
+    },
+    "cpu": {
+      "n": 60,
+      "min": 0.1924,
+      "median": 0.2375,
+      "max": 0.3809
+    },
+    "active": {
+      "n": 60,
+      "min": 0.0,
+      "median": 1.0,
+      "max": 3.0
+    },
+    "pending": {
+      "n": 60,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    "timeouts": {
+      "n": 60,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    "availableMiB": {
+      "n": 60,
+      "min": 633,
+      "median": 651.0,
+      "max": 670
+    },
+    "load1": {
+      "n": 60,
+      "min": 0.0669,
+      "median": 0.3613,
+      "max": 0.8242
+    },
+    "server5xx1m": {
+      "n": 60,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    "generatorCpuBusyPercent": {
+      "n": 60,
+      "min": 10.0,
+      "median": 11.0355,
+      "max": 18.6575
+    },
+    "observedRestarts": 0,
+    "observedGcSecondsChange": 2.811,
+    "sampleCount": 60,
+    "largestMonitoringGapSec": 10.02,
+    "monitorErrors": 0
+  },
+  "cloudWatch": {
+    "api": {
+      "CPUUtilization": {
+        "points": 1,
+        "periodSeconds": 300,
+        "statistic": "Average",
+        "min": 28.88953980930983,
+        "max": 28.88953980930983,
+        "mean": 28.88953980930983
+      },
+      "CPUCreditBalance": {
+        "points": 1,
+        "periodSeconds": 300,
+        "statistic": "Average",
+        "min": 575.6427215166667,
+        "max": 575.6427215166667,
+        "mean": 575.6427215166667
+      },
+      "NetworkIn": {
+        "points": 1,
+        "periodSeconds": 300,
+        "statistic": "Sum",
+        "min": 2231875196.0,
+        "max": 2231875196.0,
+        "mean": 2231875196.0
+      },
+      "NetworkOut": {
+        "points": 1,
+        "periodSeconds": 300,
+        "statistic": "Sum",
+        "min": 287171151.0,
+        "max": 287171151.0,
+        "mean": 287171151.0
+      }
+    },
+    "generator": {
+      "CPUUtilization": {
+        "points": 1,
+        "periodSeconds": 300,
+        "statistic": "Average",
+        "min": 13.26480100617592,
+        "max": 13.26480100617592,
+        "mean": 13.26480100617592
+      },
+      "CPUCreditBalance": {
+        "points": 1,
+        "periodSeconds": 300,
+        "statistic": "Average",
+        "min": 576.0,
+        "max": 576.0,
+        "mean": 576.0
+      },
+      "NetworkIn": {
+        "points": 1,
+        "periodSeconds": 300,
+        "statistic": "Sum",
+        "min": 251679192.0,
+        "max": 251679192.0,
+        "mean": 251679192.0
+      },
+      "NetworkOut": {
+        "points": 1,
+        "periodSeconds": 300,
+        "statistic": "Sum",
+        "min": 3574467.0,
+        "max": 3574467.0,
+        "mean": 3574467.0
+      }
+    },
+    "database": {
+      "CPUUtilization": {
+        "points": 9,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 11.514858419771203,
+        "max": 21.72207757527205,
+        "mean": 14.370583698136272
+      },
+      "CPUCreditBalance": {
+        "points": 1,
+        "periodSeconds": 300,
+        "statistic": "Average",
+        "min": 576.0,
+        "max": 576.0,
+        "mean": 576.0
+      },
+      "DatabaseConnections": {
+        "points": 9,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 18.0,
+        "max": 21.0,
+        "mean": 19.11111111111111
+      },
+      "FreeableMemory": {
+        "points": 9,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 445530112.0,
+        "max": 467836928.0,
+        "mean": 458460728.8888889
+      },
+      "ReadLatency": {
+        "points": 9,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 0.0,
+        "max": 0.002,
+        "mean": 0.0003528472652929961
+      },
+      "WriteLatency": {
+        "points": 9,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 0.00010909090909090909,
+        "max": 0.003931818181818182,
+        "mean": 0.0011188453352675347
+      },
+      "DiskQueueDepth": {
+        "points": 9,
+        "periodSeconds": 60,
+        "statistic": "Average",
+        "min": 0.0011835700473428019,
+        "max": 0.08091849827531619,
+        "mean": 0.01944065975280574
+      }
+    }
+  },
+  "serverP95Ms": {
+    "token_usage": 11.16,
+    "job_progress": 18.74,
+    "world_progress": 14.68,
+    "payment_access": 7.81,
+    "setting_candidates": 221.85,
+    "setting_book": 118.13,
+    "works": 13.82,
+    "world_candidates": 123.96,
+    "member": 6.95,
+    "characters": 20.55,
+    "batches": 58.61,
+    "episodes": 26.39,
+    "work": 10.54,
+    "character": 212.51,
+    "job": 86.91,
+    "world_setting": 69.72,
+    "family_tree": 114.09,
+    "relationship_candidates": 93.95
+  }
+}

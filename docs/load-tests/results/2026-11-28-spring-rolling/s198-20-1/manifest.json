@@ -1,0 +1,108 @@
+{
+  "runId": "s198-20-1",
+  "region": "ap-northeast-2",
+  "apiType": "t3.medium",
+  "workerType": "t3.medium",
+  "generatorType": "t3.small",
+  "rdsClass": "db.t4g.small",
+  "hikariMax": 10,
+  "k6": "k6 v2.1.0 (commit/83a87a41e2, go1.26.4, linux/amd64)",
+  "startedAtMs": 1795860777452,
+  "measuredWindowStartMs": null,
+  "measuredWindowEndMs": null,
+  "runnerHashes": {
+    "aws-spring.js": "34aa921da0bbce87a61b0b656b83a5e7254b1c0d94f2388b0059fffdccd16d96",
+    "routes.mjs": "19fcf96c86789f8135a8e612f8071450ecfd3670c8fc161336d55a98f754169b",
+    "baseline.py": "9c62542ba7e2b54f43946827d9812b3a97f21de069e9b0875f539c188f36a864"
+  },
+  "fixtureFingerprint": "70b1611ec06157ddfb233025a35835861f8bfd01543c1339050e041b8552fdcb",
+  "preRunTraffic5m": {
+    "rps5m": 0.010526315789473686,
+    "windowEndUnix": 1795860776.8396406
+  },
+  "preRunCredits": {
+    "api": {
+      "value": 569.55,
+      "at": "2026-11-28T10:07:00+00:00"
+    },
+    "worker": {
+      "value": 576.0,
+      "at": "2026-11-28T10:07:00+00:00"
+    },
+    "generator": {
+      "value": 576.0,
+      "at": "2026-11-28T10:07:00+00:00"
+    }
+  },
+  "observation": {
+    "up": {
+      "n": 0
+    },
+    "cpu": {
+      "n": 0
+    },
+    "active": {
+      "n": 0
+    },
+    "pending": {
+      "n": 0
+    },
+    "timeouts": {
+      "n": 0
+    },
+    "availableMiB": {
+      "n": 0
+    },
+    "load1": {
+      "n": 0
+    },
+    "server5xx1m": {
+      "n": 0
+    },
+    "generatorCpuBusyPercent": {
+      "n": 0
+    },
+    "observedRestarts": 0,
+    "observedGcSecondsChange": null,
+    "sampleCount": 0,
+    "largestMonitoringGapSec": 0,
+    "monitorErrors": 0
+  },
+  "cloudWatch": null,
+  "serverP95Ms": null,
+  "recoveryChecks": [
+    {
+      "secondsAfterEnd": 72.4,
+      "atUnix": 1795860959,
+      "up": 1.0,
+      "cpu1m": 0.03748,
+      "pending": 0.0,
+      "timeouts": 0.0,
+      "rps1m": 0.0,
+      "server5xx1m": 0.0,
+      "timeoutsDelta": 0.0
+    },
+    {
+      "secondsAfterEnd": 114.9,
+      "atUnix": 1795861001,
+      "up": 1.0,
+      "cpu1m": 0.04638,
+      "pending": 0.0,
+      "timeouts": 0.0,
+      "rps1m": 0.0,
+      "server5xx1m": 0.0,
+      "timeoutsDelta": 0.0
+    },
+    {
+      "secondsAfterEnd": 180.9,
+      "atUnix": 1795861067,
+      "up": 1.0,
+      "cpu1m": 0.03312,
+      "pending": 0.0,
+      "timeouts": 0.0,
+      "rps1m": 0.0,
+      "server5xx1m": 0.0,
+      "timeoutsDelta": 0.0
+    }
+  ]
+}

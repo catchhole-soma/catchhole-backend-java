@@ -1,0 +1,135 @@
+{
+  "startMs": 1795858190020,
+  "endMs": 1795858687955,
+  "source": "Grafana CatchHole API panel 17",
+  "environment": "prod",
+  "scope": "all API instances",
+  "rows": {
+    "GET /api/v1/works/{workId}/characters/{characterId}": {
+      "requests": 551.8779583333334,
+      "averageMs": 163.37745535526312,
+      "p95Ms": 328.22335279545456,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/world-setting-candidates": {
+      "requests": 1273.8837083333333,
+      "averageMs": 102.57485277035829,
+      "p95Ms": 160.80561938857136,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/world-settings/{worldSettingId}": {
+      "requests": 275.9389791666667,
+      "averageMs": 60.77580157518799,
+      "p95Ms": 105.4354813133333,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/ai-token-usages/me": {
+      "requests": 1911.8629270833335,
+      "averageMs": 8.880452476939771,
+      "p95Ms": 16.72362201333333,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/auth/me": {
+      "requests": 1084.0459895833333,
+      "averageMs": 5.256971362679427,
+      "p95Ms": 10.723435669999994,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/payment-reviews/access": {
+      "requests": 1784.2670833333334,
+      "averageMs": 6.099144034302326,
+      "p95Ms": 12.283316928571427,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works": {
+      "requests": 1380.7322604166668,
+      "averageMs": 9.984566122464313,
+      "p95Ms": 20.095728023584915,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}": {
+      "requests": 467.85142708333336,
+      "averageMs": 9.18156752993348,
+      "p95Ms": 16.667364971428565,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/analysis-jobs/batches": {
+      "requests": 934.6654895833334,
+      "averageMs": 37.08080538068814,
+      "p95Ms": 65.85057219999999,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/analysis-jobs/progress": {
+      "requests": 2697.147916666667,
+      "averageMs": 13.823619242307695,
+      "p95Ms": 27.128070868421037,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/episodes": {
+      "requests": 912.8808333333334,
+      "averageMs": 19.975003442045445,
+      "p95Ms": 38.982353499999995,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/setting-books/{settingBookId}": {
+      "requests": 1740.6977708333334,
+      "averageMs": 89.07186864064364,
+      "p95Ms": 159.01468985319144,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/setting-candidates": {
+      "requests": 1678.4558958333334,
+      "averageMs": 185.12095089431406,
+      "p95Ms": 323.625785548,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/world-setting-candidates/progress": {
+      "requests": 2697.147916666667,
+      "averageMs": 13.412277172692317,
+      "p95Ms": 26.917290999999977,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/analysis-jobs/{analysisJobId}": {
+      "requests": 764.5376979166667,
+      "averageMs": 67.32665959837175,
+      "p95Ms": 141.4584201131579,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/characters": {
+      "requests": 870.3488854166667,
+      "averageMs": 16.85535970560191,
+      "p95Ms": 31.868236159090902,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/family-tree/explore": {
+      "requests": 106.84855208333333,
+      "averageMs": 92.93627581553405,
+      "p95Ms": 177.8384879499999,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/relationship-candidates": {
+      "requests": 106.84855208333333,
+      "averageMs": 84.15140987378648,
+      "p95Ms": 161.34089246249994,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    }
+  }
+}

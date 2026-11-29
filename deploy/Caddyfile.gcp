@@ -1,0 +1,29 @@
+{
+	servers {
+		trusted_proxies static {$ALB_SUBNET_CIDRS}
+		trusted_proxies_strict
+	}
+}
+
+:8082 {
+	encode zstd gzip
+	@privateActuator {
+		path /actuator /actuator/*
+		not path /actuator/health
+	}
+	respond @privateActuator 404
+	@worker path /api/internal /api/internal/*
+	respond @worker 403
+	reverse_proxy backend:8080 {
+		header_up -Forwarded
+		header_up -X-Forwarded-Prefix
+		header_up -X-Forwarded-Ssl
+		header_up X-Forwarded-For {client_ip}
+		header_up X-Forwarded-Proto https
+		header_up X-Forwarded-Host {host}
+		header_up X-Forwarded-Port 443
+		header_up -traceparent
+		header_up -tracestate
+		header_up -baggage
+	}
+}

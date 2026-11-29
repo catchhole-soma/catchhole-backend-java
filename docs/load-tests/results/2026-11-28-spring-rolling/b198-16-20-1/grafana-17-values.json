@@ -1,0 +1,121 @@
+{
+  "startMs": 1795870289386,
+  "endMs": 1795871012403,
+  "source": "Grafana CatchHole API panel 17",
+  "environment": "prod",
+  "scope": "all API instances",
+  "rows": {
+    "GET /api/v1/works/{workId}/characters/{characterId}": {
+      "requests": 294.33458014184396,
+      "averageMs": 1715.4185184320556,
+      "p95Ms": 2802.9135514562477,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/setting-candidates": {
+      "requests": 896.3359687943263,
+      "averageMs": 306.0145994736842,
+      "p95Ms": 523.5179678538462,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/world-setting-candidates": {
+      "requests": 679.9436468085106,
+      "averageMs": 224.18116607390644,
+      "p95Ms": 421.8107565705128,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/ai-token-usages/me": {
+      "requests": 1019.4026921985816,
+      "averageMs": 16.3936674416499,
+      "p95Ms": 28.819528099999978,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/auth/me": {
+      "requests": 578.4136,
+      "averageMs": 15.077254663120566,
+      "p95Ms": 16.730612533333325,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/payment-reviews/access": {
+      "requests": 951.7159943262411,
+      "averageMs": 12.995909841594827,
+      "p95Ms": 24.676488062499992,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works": {
+      "requests": 737.3747843971631,
+      "averageMs": 17.120811134909594,
+      "p95Ms": 34.72883604999999,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}": {
+      "requests": 249.21011489361703,
+      "averageMs": 15.862708736625514,
+      "p95Ms": 27.878139925,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/analysis-jobs/batches": {
+      "requests": 499.44578581560285,
+      "averageMs": 97.51183631827514,
+      "p95Ms": 234.09808476499995,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/analysis-jobs/progress": {
+      "requests": 1439.8806638297872,
+      "averageMs": 25.491267200854697,
+      "p95Ms": 49.511426599999915,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/analysis-jobs/{analysisJobId}": {
+      "requests": 408.17129929078015,
+      "averageMs": 44.65363691206031,
+      "p95Ms": 107.8215742199999,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/characters": {
+      "requests": 464.57688085106383,
+      "averageMs": 29.682417123620308,
+      "p95Ms": 92.49838383500001,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/episodes": {
+      "requests": 488.1646695035461,
+      "averageMs": 126.3588429264706,
+      "p95Ms": 303.53855396153847,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/setting-books/{settingBookId}": {
+      "requests": 929.1537617021277,
+      "averageMs": 615.3174030496689,
+      "p95Ms": 1048.1184388,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/world-setting-candidates/progress": {
+      "requests": 1438.8551078014184,
+      "averageMs": 24.49467284889522,
+      "p95Ms": 48.7238295624998,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    },
+    "GET /api/v1/works/{workId}/world-settings/{worldSettingId}": {
+      "requests": 147.68006808510637,
+      "averageMs": 104.74914252777779,
+      "p95Ms": 210.27443839999967,
+      "http4xxPercent": 0,
+      "http5xxPercent": 0
+    }
+  }
+}

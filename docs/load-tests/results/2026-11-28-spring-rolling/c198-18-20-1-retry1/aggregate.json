@@ -1,0 +1,1600 @@
+{
+  "runId": "c198-18-20-1-retry1",
+  "routeMix": "all",
+  "targetVUs": 20,
+  "accountCount": 1,
+  "complete": true,
+  "checksPassed": false,
+  "stopReason": null,
+  "preflightPasses": 18,
+  "k6ExitCode": 0,
+  "coverageProblem": null,
+  "k6HttpRequests": 11523,
+  "topology": "C",
+  "fixtureHash": "70b1611ec06157ddfb233025a35835861f8bfd01543c1339050e041b8552fdcb",
+  "runnerHashes": {
+    "aws-spring.js": "0a319d9133a79933ea9f96374bae3f3a2d119e0b2a8b2c8610e9c3e5a24b4666",
+    "routes.mjs": "f6b08d117b17453d96cad10ffb22c176f7191fa6a39e5a69943032ff41cdedbc",
+    "baseline.py": "8462e3fa5bce0733c7f41b9891492d87dc764a1e5ec9103118944684dbb3112f"
+  },
+  "ingress": "rolling",
+  "guard": {
+    "reason": null,
+    "baselineExit": 1
+  },
+  "startedAtMs": 1795871299367,
+  "endedAtMs": 1795872033232,
+  "before": {
+    "rps5m": 0.6972489590643274,
+    "windowEndUnix": 1795871299.2049742
+  },
+  "credits": {
+    "S1": {
+      "observedAt": "2026-11-28T13:03:00+00:00",
+      "credits": 550.3775902
+    },
+    "S2": {
+      "observedAt": "2026-11-28T13:03:00+00:00",
+      "credits": 34.59746945
+    },
+    "generator": {
+      "observedAt": "2026-11-28T13:03:00+00:00",
+      "credits": 576.0
+    }
+  },
+  "phases": {
+    "preflight": {
+      "startMs": 1795871299422,
+      "seconds": 11.183,
+      "maximumObservedVUs": 0,
+      "summary": {
+        "attempted": 18,
+        "successful": 18,
+        "failed": 0,
+        "noEndRecord": 0,
+        "errors": {},
+        "attemptRps": 1.61,
+        "successRps": 1.61,
+        "p50Ms": 93.5,
+        "p95Ms": 2547.5,
+        "p99Ms": 4077.5,
+        "maxMs": 4460
+      },
+      "routes": {
+        "batches": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 364.0,
+          "p95Ms": 364.0,
+          "p99Ms": 364.0,
+          "maxMs": 364
+        },
+        "character": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 2210.0,
+          "p95Ms": 2210.0,
+          "p99Ms": 2210.0,
+          "maxMs": 2210
+        },
+        "characters": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 117.0,
+          "p95Ms": 117.0,
+          "p99Ms": 117.0,
+          "maxMs": 117
+        },
+        "episodes": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 37.0,
+          "p95Ms": 37.0,
+          "p99Ms": 37.0,
+          "maxMs": 37
+        },
+        "family_tree": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 1560.0,
+          "p95Ms": 1560.0,
+          "p99Ms": 1560.0,
+          "maxMs": 1560
+        },
+        "job": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 20.0,
+          "p95Ms": 20.0,
+          "p99Ms": 20.0,
+          "maxMs": 20
+        },
+        "job_progress": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 155.0,
+          "p95Ms": 155.0,
+          "p99Ms": 155.0,
+          "maxMs": 155
+        },
+        "member": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 29.0,
+          "p95Ms": 29.0,
+          "p99Ms": 29.0,
+          "maxMs": 29
+        },
+        "payment_access": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 7.0,
+          "p95Ms": 7.0,
+          "p99Ms": 7.0,
+          "maxMs": 7
+        },
+        "relationship_candidates": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 4460.0,
+          "p95Ms": 4460.0,
+          "p99Ms": 4460.0,
+          "maxMs": 4460
+        },
+        "setting_book": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 1628.0,
+          "p95Ms": 1628.0,
+          "p99Ms": 1628.0,
+          "maxMs": 1628
+        },
+        "setting_candidates": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 194.0,
+          "p95Ms": 194.0,
+          "p99Ms": 194.0,
+          "maxMs": 194
+        },
+        "token_usage": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 70.0,
+          "p95Ms": 70.0,
+          "p99Ms": 70.0,
+          "maxMs": 70
+        },
+        "work": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 9.0,
+          "p95Ms": 9.0,
+          "p99Ms": 9.0,
+          "maxMs": 9
+        },
+        "works": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 27.0,
+          "p95Ms": 27.0,
+          "p99Ms": 27.0,
+          "maxMs": 27
+        },
+        "world_candidates": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 121.0,
+          "p95Ms": 121.0,
+          "p99Ms": 121.0,
+          "maxMs": 121
+        },
+        "world_progress": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 13.0,
+          "p95Ms": 13.0,
+          "p99Ms": 13.0,
+          "maxMs": 13
+        },
+        "world_setting": {
+          "attempted": 1,
+          "successful": 1,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.089,
+          "successRps": 0.089,
+          "p50Ms": 59.0,
+          "p95Ms": 59.0,
+          "p99Ms": 59.0,
+          "maxMs": 59
+        }
+      },
+      "minutes": [
+        {
+          "attempted": 18,
+          "successful": 18,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 1.61,
+          "successRps": 1.61,
+          "p50Ms": 93.5,
+          "p95Ms": 2547.5,
+          "p99Ms": 4077.5,
+          "maxMs": 4460
+        }
+      ],
+      "firstErrorsByStart": []
+    },
+    "warmup": {
+      "startMs": 1795871310612,
+      "seconds": 120,
+      "maximumObservedVUs": 19,
+      "summary": {
+        "attempted": 1060,
+        "successful": 1060,
+        "failed": 0,
+        "noEndRecord": 0,
+        "errors": {},
+        "attemptRps": 8.833,
+        "successRps": 8.833,
+        "p50Ms": 25.0,
+        "p95Ms": 581.45,
+        "p99Ms": 1605.94,
+        "maxMs": 4505
+      },
+      "routes": {
+        "batches": {
+          "attempted": 47,
+          "successful": 47,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.392,
+          "successRps": 0.392,
+          "p50Ms": 82.0,
+          "p95Ms": 271.2,
+          "p99Ms": 319.82,
+          "maxMs": 335
+        },
+        "character": {
+          "attempted": 28,
+          "successful": 28,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.233,
+          "successRps": 0.233,
+          "p50Ms": 975.5,
+          "p95Ms": 1620.95,
+          "p99Ms": 2412.81,
+          "maxMs": 2682
+        },
+        "characters": {
+          "attempted": 43,
+          "successful": 43,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.358,
+          "successRps": 0.358,
+          "p50Ms": 17.0,
+          "p95Ms": 123.9,
+          "p99Ms": 207.88,
+          "maxMs": 244
+        },
+        "episodes": {
+          "attempted": 46,
+          "successful": 46,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.383,
+          "successRps": 0.383,
+          "p50Ms": 81.5,
+          "p95Ms": 218.5,
+          "p99Ms": 390.65,
+          "maxMs": 428
+        },
+        "family_tree": {
+          "attempted": 5,
+          "successful": 5,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.042,
+          "successRps": 0.042,
+          "p50Ms": 2803.0,
+          "p95Ms": 4253.4,
+          "p99Ms": 4454.68,
+          "maxMs": 4505
+        },
+        "job": {
+          "attempted": 38,
+          "successful": 38,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.317,
+          "successRps": 0.317,
+          "p50Ms": 25.0,
+          "p95Ms": 65.0,
+          "p99Ms": 129.25,
+          "maxMs": 157
+        },
+        "job_progress": {
+          "attempted": 135,
+          "successful": 135,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 1.125,
+          "successRps": 1.125,
+          "p50Ms": 19.0,
+          "p95Ms": 51.0,
+          "p99Ms": 128.04,
+          "maxMs": 188
+        },
+        "member": {
+          "attempted": 54,
+          "successful": 54,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.45,
+          "successRps": 0.45,
+          "p50Ms": 9.0,
+          "p95Ms": 28.1,
+          "p99Ms": 167.05,
+          "maxMs": 228
+        },
+        "payment_access": {
+          "attempted": 89,
+          "successful": 89,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.742,
+          "successRps": 0.742,
+          "p50Ms": 10.0,
+          "p95Ms": 46.4,
+          "p99Ms": 170.56,
+          "maxMs": 270
+        },
+        "relationship_candidates": {
+          "attempted": 5,
+          "successful": 5,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.042,
+          "successRps": 0.042,
+          "p50Ms": 2092.0,
+          "p95Ms": 3833.2,
+          "p99Ms": 3974.64,
+          "maxMs": 4010
+        },
+        "setting_book": {
+          "attempted": 87,
+          "successful": 87,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.725,
+          "successRps": 0.725,
+          "p50Ms": 273.0,
+          "p95Ms": 841.9,
+          "p99Ms": 1331.7,
+          "maxMs": 1551
+        },
+        "setting_candidates": {
+          "attempted": 84,
+          "successful": 84,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.7,
+          "successRps": 0.7,
+          "p50Ms": 204.5,
+          "p95Ms": 482.65,
+          "p99Ms": 642.23,
+          "maxMs": 658
+        },
+        "token_usage": {
+          "attempted": 95,
+          "successful": 95,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.792,
+          "successRps": 0.792,
+          "p50Ms": 12.0,
+          "p95Ms": 31.3,
+          "p99Ms": 55.18,
+          "maxMs": 105
+        },
+        "work": {
+          "attempted": 23,
+          "successful": 23,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.192,
+          "successRps": 0.192,
+          "p50Ms": 12.0,
+          "p95Ms": 24.9,
+          "p99Ms": 42.94,
+          "maxMs": 48
+        },
+        "works": {
+          "attempted": 69,
+          "successful": 69,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.575,
+          "successRps": 0.575,
+          "p50Ms": 12.0,
+          "p95Ms": 32.8,
+          "p99Ms": 63.24,
+          "maxMs": 102
+        },
+        "world_candidates": {
+          "attempted": 64,
+          "successful": 64,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.533,
+          "successRps": 0.533,
+          "p50Ms": 159.0,
+          "p95Ms": 294.4,
+          "p99Ms": 574.51,
+          "maxMs": 715
+        },
+        "world_progress": {
+          "attempted": 134,
+          "successful": 134,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 1.117,
+          "successRps": 1.117,
+          "p50Ms": 17.0,
+          "p95Ms": 90.4,
+          "p99Ms": 164.37,
+          "maxMs": 184
+        },
+        "world_setting": {
+          "attempted": 14,
+          "successful": 14,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.117,
+          "successRps": 0.117,
+          "p50Ms": 76.5,
+          "p95Ms": 128.2,
+          "p99Ms": 134.44,
+          "maxMs": 136
+        }
+      },
+      "minutes": [
+        {
+          "attempted": 288,
+          "successful": 288,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 4.8,
+          "successRps": 4.8,
+          "p50Ms": 24.0,
+          "p95Ms": 451.15,
+          "p99Ms": 842.59,
+          "maxMs": 2518
+        },
+        {
+          "attempted": 772,
+          "successful": 772,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 12.867,
+          "successRps": 12.867,
+          "p50Ms": 27.0,
+          "p95Ms": 647.55,
+          "p99Ms": 1762.72,
+          "maxMs": 4505
+        }
+      ],
+      "firstErrorsByStart": []
+    },
+    "measure": {
+      "startMs": 1795871430612,
+      "seconds": 600,
+      "maximumObservedVUs": 20,
+      "summary": {
+        "attempted": 10445,
+        "successful": 10444,
+        "failed": 1,
+        "noEndRecord": 0,
+        "errors": {
+          "1050": 1
+        },
+        "attemptRps": 17.408,
+        "successRps": 17.407,
+        "p50Ms": 22.0,
+        "p95Ms": 602.7,
+        "p99Ms": 1868.71,
+        "maxMs": 4522
+      },
+      "routes": {
+        "batches": {
+          "attempted": 459,
+          "successful": 459,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.765,
+          "successRps": 0.765,
+          "p50Ms": 66.0,
+          "p95Ms": 205.3,
+          "p99Ms": 375.1,
+          "maxMs": 1047
+        },
+        "character": {
+          "attempted": 271,
+          "successful": 271,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.452,
+          "successRps": 0.452,
+          "p50Ms": 1003.0,
+          "p95Ms": 2185.0,
+          "p99Ms": 3018.9,
+          "maxMs": 3389
+        },
+        "characters": {
+          "attempted": 429,
+          "successful": 429,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.715,
+          "successRps": 0.715,
+          "p50Ms": 15.0,
+          "p95Ms": 107.0,
+          "p99Ms": 234.28,
+          "maxMs": 454
+        },
+        "episodes": {
+          "attempted": 449,
+          "successful": 449,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.748,
+          "successRps": 0.748,
+          "p50Ms": 54.0,
+          "p95Ms": 210.0,
+          "p99Ms": 325.6,
+          "maxMs": 399
+        },
+        "family_tree": {
+          "attempted": 53,
+          "successful": 53,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.088,
+          "successRps": 0.088,
+          "p50Ms": 2292.0,
+          "p95Ms": 3828.6,
+          "p99Ms": 4304.12,
+          "maxMs": 4522
+        },
+        "job": {
+          "attempted": 376,
+          "successful": 376,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.627,
+          "successRps": 0.627,
+          "p50Ms": 22.0,
+          "p95Ms": 133.75,
+          "p99Ms": 243.0,
+          "maxMs": 652
+        },
+        "job_progress": {
+          "attempted": 1326,
+          "successful": 1326,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 2.21,
+          "successRps": 2.21,
+          "p50Ms": 14.0,
+          "p95Ms": 99.75,
+          "p99Ms": 188.0,
+          "maxMs": 691
+        },
+        "member": {
+          "attempted": 533,
+          "successful": 533,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.888,
+          "successRps": 0.888,
+          "p50Ms": 8.0,
+          "p95Ms": 84.8,
+          "p99Ms": 170.16,
+          "maxMs": 474
+        },
+        "payment_access": {
+          "attempted": 877,
+          "successful": 877,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 1.462,
+          "successRps": 1.462,
+          "p50Ms": 8.0,
+          "p95Ms": 79.2,
+          "p99Ms": 182.92,
+          "maxMs": 357
+        },
+        "relationship_candidates": {
+          "attempted": 53,
+          "successful": 52,
+          "failed": 1,
+          "noEndRecord": 0,
+          "errors": {
+            "1050": 1
+          },
+          "attemptRps": 0.088,
+          "successRps": 0.087,
+          "p50Ms": 2215.5,
+          "p95Ms": 3502.0,
+          "p99Ms": 4020.47,
+          "maxMs": 4022
+        },
+        "setting_book": {
+          "attempted": 856,
+          "successful": 856,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 1.427,
+          "successRps": 1.427,
+          "p50Ms": 347.5,
+          "p95Ms": 891.25,
+          "p99Ms": 1270.3,
+          "maxMs": 2283
+        },
+        "setting_candidates": {
+          "attempted": 825,
+          "successful": 825,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 1.375,
+          "successRps": 1.375,
+          "p50Ms": 187.0,
+          "p95Ms": 439.8,
+          "p99Ms": 600.24,
+          "maxMs": 1189
+        },
+        "token_usage": {
+          "attempted": 940,
+          "successful": 940,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 1.567,
+          "successRps": 1.567,
+          "p50Ms": 11.0,
+          "p95Ms": 85.2,
+          "p99Ms": 174.27,
+          "maxMs": 263
+        },
+        "work": {
+          "attempted": 230,
+          "successful": 230,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.383,
+          "successRps": 0.383,
+          "p50Ms": 10.0,
+          "p95Ms": 80.65,
+          "p99Ms": 229.52,
+          "maxMs": 365
+        },
+        "works": {
+          "attempted": 679,
+          "successful": 679,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 1.132,
+          "successRps": 1.132,
+          "p50Ms": 11.0,
+          "p95Ms": 109.5,
+          "p99Ms": 199.54,
+          "maxMs": 363
+        },
+        "world_candidates": {
+          "attempted": 626,
+          "successful": 626,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 1.043,
+          "successRps": 1.043,
+          "p50Ms": 139.0,
+          "p95Ms": 362.75,
+          "p99Ms": 507.25,
+          "maxMs": 875
+        },
+        "world_progress": {
+          "attempted": 1327,
+          "successful": 1327,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 2.212,
+          "successRps": 2.212,
+          "p50Ms": 14.0,
+          "p95Ms": 91.0,
+          "p99Ms": 207.22,
+          "maxMs": 397
+        },
+        "world_setting": {
+          "attempted": 136,
+          "successful": 136,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 0.227,
+          "successRps": 0.227,
+          "p50Ms": 57.0,
+          "p95Ms": 136.25,
+          "p99Ms": 277.5,
+          "maxMs": 324
+        }
+      },
+      "minutes": [
+        {
+          "attempted": 1050,
+          "successful": 1050,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 17.5,
+          "successRps": 17.5,
+          "p50Ms": 25.0,
+          "p95Ms": 592.5,
+          "p99Ms": 1778.61,
+          "maxMs": 3086
+        },
+        {
+          "attempted": 1041,
+          "successful": 1041,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 17.35,
+          "successRps": 17.35,
+          "p50Ms": 23.0,
+          "p95Ms": 597.0,
+          "p99Ms": 1762.6,
+          "maxMs": 3608
+        },
+        {
+          "attempted": 1038,
+          "successful": 1038,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 17.3,
+          "successRps": 17.3,
+          "p50Ms": 21.5,
+          "p95Ms": 674.6,
+          "p99Ms": 1937.54,
+          "maxMs": 4522
+        },
+        {
+          "attempted": 1037,
+          "successful": 1036,
+          "failed": 1,
+          "noEndRecord": 0,
+          "errors": {
+            "1050": 1
+          },
+          "attemptRps": 17.283,
+          "successRps": 17.267,
+          "p50Ms": 25.0,
+          "p95Ms": 566.0,
+          "p99Ms": 1820.1,
+          "maxMs": 3867
+        },
+        {
+          "attempted": 1031,
+          "successful": 1031,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 17.183,
+          "successRps": 17.183,
+          "p50Ms": 24.0,
+          "p95Ms": 657.5,
+          "p99Ms": 1948.5,
+          "maxMs": 3803
+        },
+        {
+          "attempted": 1056,
+          "successful": 1056,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 17.6,
+          "successRps": 17.6,
+          "p50Ms": 20.0,
+          "p95Ms": 600.25,
+          "p99Ms": 1670.15,
+          "maxMs": 3089
+        },
+        {
+          "attempted": 1043,
+          "successful": 1043,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 17.383,
+          "successRps": 17.383,
+          "p50Ms": 23.0,
+          "p95Ms": 600.6,
+          "p99Ms": 1448.82,
+          "maxMs": 3387
+        },
+        {
+          "attempted": 1041,
+          "successful": 1041,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 17.35,
+          "successRps": 17.35,
+          "p50Ms": 21.0,
+          "p95Ms": 623.0,
+          "p99Ms": 1974.6,
+          "maxMs": 4103
+        },
+        {
+          "attempted": 1056,
+          "successful": 1056,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 17.6,
+          "successRps": 17.6,
+          "p50Ms": 18.0,
+          "p95Ms": 533.0,
+          "p99Ms": 1883.5,
+          "maxMs": 3406
+        },
+        {
+          "attempted": 1052,
+          "successful": 1052,
+          "failed": 0,
+          "noEndRecord": 0,
+          "errors": {},
+          "attemptRps": 17.533,
+          "successRps": 17.533,
+          "p50Ms": 21.0,
+          "p95Ms": 556.85,
+          "p99Ms": 1557.38,
+          "maxMs": 3432
+        }
+      ],
+      "firstErrorsByStart": [
+        [
+          220609,
+          20,
+          "relationship_candidates",
+          1050,
+          0
+        ]
+      ]
+    }
+  },
+  "nodeObservations": {
+    "S1": {
+      "cpu": {
+        "mean": 0.407,
+        "max": 0.6761
+      },
+      "poolPending": {
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "poolActive": {
+        "mean": 1.5946,
+        "max": 7.0
+      },
+      "poolMax": {
+        "mean": 10.0,
+        "max": 10.0
+      },
+      "heapUsedBytes": {
+        "mean": 757719021.9459,
+        "max": 1464726120.0
+      },
+      "apiRps5m": {
+        "mean": 6.0493,
+        "max": 8.7368
+      },
+      "samples": 74,
+      "restartsObserved": false,
+      "poolTimeoutDelta": 0.0
+    },
+    "S2": {
+      "cpu": {
+        "mean": 0.4305,
+        "max": 0.6956
+      },
+      "poolPending": {
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "poolActive": {
+        "mean": 0.973,
+        "max": 7.0
+      },
+      "poolMax": {
+        "mean": 10.0,
+        "max": 10.0
+      },
+      "heapUsedBytes": {
+        "mean": 833200823.3514,
+        "max": 1486636648.0
+      },
+      "apiRps5m": {
+        "mean": 6.0376,
+        "max": 8.7474
+      },
+      "samples": 74,
+      "restartsObserved": false,
+      "poolTimeoutDelta": 0.0
+    }
+  },
+  "grafana": "https://monitoring.catchhole.com/d/catchhole-api/db0d4b1?viewPanel=7&var-environment=prod&var-api_instance=%24__all&from=1795871299367&to=1795872033232",
+  "cloudWatchFullPeriods": {
+    "RDS": {
+      "CPUUtilization": [
+        {
+          "startUtc": "2026-11-28T13:09:00+00:00",
+          "average": 15.496626811836217,
+          "maximum": 15.496626811836217,
+          "unit": "Percent"
+        },
+        {
+          "startUtc": "2026-11-28T13:10:00+00:00",
+          "average": 31.087307263684902,
+          "maximum": 31.087307263684902,
+          "unit": "Percent"
+        },
+        {
+          "startUtc": "2026-11-28T13:11:00+00:00",
+          "average": 32.11476477563085,
+          "maximum": 32.11476477563085,
+          "unit": "Percent"
+        },
+        {
+          "startUtc": "2026-11-28T13:12:00+00:00",
+          "average": 25.883333333333333,
+          "maximum": 25.883333333333333,
+          "unit": "Percent"
+        },
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 25.748144202922674,
+          "maximum": 25.748144202922674,
+          "unit": "Percent"
+        },
+        {
+          "startUtc": "2026-11-28T13:14:00+00:00",
+          "average": 25.492516417213906,
+          "maximum": 25.492516417213906,
+          "unit": "Percent"
+        },
+        {
+          "startUtc": "2026-11-28T13:15:00+00:00",
+          "average": 29.381391785202705,
+          "maximum": 29.381391785202705,
+          "unit": "Percent"
+        },
+        {
+          "startUtc": "2026-11-28T13:16:00+00:00",
+          "average": 35.17441375977067,
+          "maximum": 35.17441375977067,
+          "unit": "Percent"
+        },
+        {
+          "startUtc": "2026-11-28T13:17:00+00:00",
+          "average": 25.158019379263187,
+          "maximum": 25.158019379263187,
+          "unit": "Percent"
+        },
+        {
+          "startUtc": "2026-11-28T13:18:00+00:00",
+          "average": 25.201125972317072,
+          "maximum": 25.201125972317072,
+          "unit": "Percent"
+        }
+      ],
+      "DatabaseConnections": [
+        {
+          "startUtc": "2026-11-28T13:09:00+00:00",
+          "average": 22.0,
+          "maximum": 22.0,
+          "unit": "Count"
+        },
+        {
+          "startUtc": "2026-11-28T13:10:00+00:00",
+          "average": 26.0,
+          "maximum": 26.0,
+          "unit": "Count"
+        },
+        {
+          "startUtc": "2026-11-28T13:11:00+00:00",
+          "average": 25.0,
+          "maximum": 25.0,
+          "unit": "Count"
+        },
+        {
+          "startUtc": "2026-11-28T13:12:00+00:00",
+          "average": 26.0,
+          "maximum": 26.0,
+          "unit": "Count"
+        },
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 26.0,
+          "maximum": 26.0,
+          "unit": "Count"
+        },
+        {
+          "startUtc": "2026-11-28T13:14:00+00:00",
+          "average": 27.0,
+          "maximum": 27.0,
+          "unit": "Count"
+        },
+        {
+          "startUtc": "2026-11-28T13:15:00+00:00",
+          "average": 30.0,
+          "maximum": 30.0,
+          "unit": "Count"
+        },
+        {
+          "startUtc": "2026-11-28T13:16:00+00:00",
+          "average": 28.0,
+          "maximum": 28.0,
+          "unit": "Count"
+        },
+        {
+          "startUtc": "2026-11-28T13:17:00+00:00",
+          "average": 27.0,
+          "maximum": 27.0,
+          "unit": "Count"
+        },
+        {
+          "startUtc": "2026-11-28T13:18:00+00:00",
+          "average": 27.0,
+          "maximum": 27.0,
+          "unit": "Count"
+        },
+        {
+          "startUtc": "2026-11-28T13:19:00+00:00",
+          "average": 27.0,
+          "maximum": 27.0,
+          "unit": "Count"
+        }
+      ],
+      "FreeableMemory": [
+        {
+          "startUtc": "2026-11-28T13:09:00+00:00",
+          "average": 409104384.0,
+          "maximum": 409104384.0,
+          "unit": "Bytes"
+        },
+        {
+          "startUtc": "2026-11-28T13:10:00+00:00",
+          "average": 372961280.0,
+          "maximum": 372961280.0,
+          "unit": "Bytes"
+        },
+        {
+          "startUtc": "2026-11-28T13:11:00+00:00",
+          "average": 331067392.0,
+          "maximum": 331067392.0,
+          "unit": "Bytes"
+        },
+        {
+          "startUtc": "2026-11-28T13:12:00+00:00",
+          "average": 350945280.0,
+          "maximum": 350945280.0,
+          "unit": "Bytes"
+        },
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 354918400.0,
+          "maximum": 354918400.0,
+          "unit": "Bytes"
+        },
+        {
+          "startUtc": "2026-11-28T13:14:00+00:00",
+          "average": 284987392.0,
+          "maximum": 284987392.0,
+          "unit": "Bytes"
+        },
+        {
+          "startUtc": "2026-11-28T13:15:00+00:00",
+          "average": 288624640.0,
+          "maximum": 288624640.0,
+          "unit": "Bytes"
+        },
+        {
+          "startUtc": "2026-11-28T13:16:00+00:00",
+          "average": 305160192.0,
+          "maximum": 305160192.0,
+          "unit": "Bytes"
+        },
+        {
+          "startUtc": "2026-11-28T13:17:00+00:00",
+          "average": 318169088.0,
+          "maximum": 318169088.0,
+          "unit": "Bytes"
+        },
+        {
+          "startUtc": "2026-11-28T13:18:00+00:00",
+          "average": 326868992.0,
+          "maximum": 326868992.0,
+          "unit": "Bytes"
+        },
+        {
+          "startUtc": "2026-11-28T13:19:00+00:00",
+          "average": 316002304.0,
+          "maximum": 316002304.0,
+          "unit": "Bytes"
+        }
+      ],
+      "ReadIOPS": [
+        {
+          "startUtc": "2026-11-28T13:09:00+00:00",
+          "average": 2.0499316689443687,
+          "maximum": 2.0499316689443687,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:10:00+00:00",
+          "average": 65.83792971288597,
+          "maximum": 65.83792971288597,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:11:00+00:00",
+          "average": 46.51744195736595,
+          "maximum": 46.51744195736595,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:12:00+00:00",
+          "average": 0.3834803341280824,
+          "maximum": 0.3834803341280824,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 0.7495502698380971,
+          "maximum": 0.7495502698380971,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:14:00+00:00",
+          "average": 10.433855026084638,
+          "maximum": 10.433855026084638,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:15:00+00:00",
+          "average": 1.7000566685556184,
+          "maximum": 1.7000566685556184,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:16:00+00:00",
+          "average": 86.47675562148918,
+          "maximum": 86.47675562148918,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:17:00+00:00",
+          "average": 0.26671556452016204,
+          "maximum": 0.26671556452016204,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:18:00+00:00",
+          "average": 0.03333277778703688,
+          "maximum": 0.03333277778703688,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:19:00+00:00",
+          "average": 0.033333888898148305,
+          "maximum": 0.033333888898148305,
+          "unit": "Count/Second"
+        }
+      ],
+      "WriteIOPS": [
+        {
+          "startUtc": "2026-11-28T13:09:00+00:00",
+          "average": 2.6499116696110128,
+          "maximum": 2.6499116696110128,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:10:00+00:00",
+          "average": 13.680825182049958,
+          "maximum": 13.680825182049958,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:11:00+00:00",
+          "average": 3.73339555659261,
+          "maximum": 3.73339555659261,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:12:00+00:00",
+          "average": 3.9681878053253747,
+          "maximum": 3.9681878053253747,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 2.8149776800586315,
+          "maximum": 2.8149776800586315,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:14:00+00:00",
+          "average": 4.916912512292281,
+          "maximum": 4.916912512292281,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:15:00+00:00",
+          "average": 13.433781126037534,
+          "maximum": 13.433781126037534,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:16:00+00:00",
+          "average": 4.1004783891454,
+          "maximum": 4.1004783891454,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:17:00+00:00",
+          "average": 3.91738485388988,
+          "maximum": 3.91738485388988,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:18:00+00:00",
+          "average": 3.9499341677638706,
+          "maximum": 3.9499341677638706,
+          "unit": "Count/Second"
+        },
+        {
+          "startUtc": "2026-11-28T13:19:00+00:00",
+          "average": 3.5167252787546457,
+          "maximum": 3.5167252787546457,
+          "unit": "Count/Second"
+        }
+      ],
+      "ReadLatency": [
+        {
+          "startUtc": "2026-11-28T13:09:00+00:00",
+          "average": 0.0005691056910569107,
+          "maximum": 0.0005691056910569107,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:10:00+00:00",
+          "average": 0.0006376960658266907,
+          "maximum": 0.0006376960658266907,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:11:00+00:00",
+          "average": 0.0006126836259405231,
+          "maximum": 0.0006126836259405231,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:12:00+00:00",
+          "average": 0.0004347826086956522,
+          "maximum": 0.0004347826086956522,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 0.0,
+          "maximum": 0.0,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:14:00+00:00",
+          "average": 0.0006389776357827476,
+          "maximum": 0.0006389776357827476,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:15:00+00:00",
+          "average": 0.00024390243902439024,
+          "maximum": 0.00024390243902439024,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:16:00+00:00",
+          "average": 0.000699421965317919,
+          "maximum": 0.000699421965317919,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:17:00+00:00",
+          "average": 0.0,
+          "maximum": 0.0,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:18:00+00:00",
+          "average": 0.0,
+          "maximum": 0.0,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:19:00+00:00",
+          "average": 0.005,
+          "maximum": 0.005,
+          "unit": "Seconds"
+        }
+      ],
+      "WriteLatency": [
+        {
+          "startUtc": "2026-11-28T13:09:00+00:00",
+          "average": 0.0026841243862520455,
+          "maximum": 0.0026841243862520455,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:10:00+00:00",
+          "average": 0.0025371549893842887,
+          "maximum": 0.0025371549893842887,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:11:00+00:00",
+          "average": 0.000569620253164557,
+          "maximum": 0.000569620253164557,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:12:00+00:00",
+          "average": 0.0003970223325062035,
+          "maximum": 0.0003970223325062035,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 0.0002916666666666667,
+          "maximum": 0.0002916666666666667,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:14:00+00:00",
+          "average": 0.00012203876525484567,
+          "maximum": 0.00012203876525484567,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:15:00+00:00",
+          "average": 0.0007100285047939881,
+          "maximum": 0.0007100285047939881,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:16:00+00:00",
+          "average": 0.0023636363636363633,
+          "maximum": 0.0023636363636363633,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:17:00+00:00",
+          "average": 0.0017364657814096015,
+          "maximum": 0.0017364657814096015,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:18:00+00:00",
+          "average": 0.0018233082706766918,
+          "maximum": 0.0018233082706766918,
+          "unit": "Seconds"
+        },
+        {
+          "startUtc": "2026-11-28T13:19:00+00:00",
+          "average": 0.0015057422373458103,
+          "maximum": 0.0015057422373458103,
+          "unit": "Seconds"
+        }
+      ]
+    },
+    "S1": {
+      "CPUUtilization": [
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 46.35936238971267,
+          "maximum": 47.644092700193674,
+          "unit": "Percent"
+        }
+      ],
+      "CPUCreditBalance": [
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 548.4646409333334,
+          "maximum": 548.4646409333334,
+          "unit": "Count"
+        }
+      ]
+    },
+    "S2": {
+      "CPUUtilization": [
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 45.64577742223769,
+          "maximum": 49.47664922164072,
+          "unit": "Percent"
+        }
+      ],
+      "CPUCreditBalance": [
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 30.76150506666667,
+          "maximum": 30.76150506666667,
+          "unit": "Count"
+        }
+      ]
+    },
+    "generator": {
+      "CPUUtilization": [
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 11.994052489578703,
+          "maximum": 12.225,
+          "unit": "Percent"
+        }
+      ],
+      "CPUCreditBalance": [
+        {
+          "startUtc": "2026-11-28T13:13:00+00:00",
+          "average": 576.0,
+          "maximum": 576.0,
+          "unit": "Count"
+        }
+      ]
+    }
+  },
+  "targetEvidence": {
+    "sampled": 64,
+    "phase": [
+      "measure"
+    ],
+    "S1": 29,
+    "S2": 35,
+    "unmatched": 0,
+    "method": "Time-spaced sample of successful response IDs matched against HTTP completion logs."
+  }
+}

@@ -1,0 +1,180 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CatchHole rolling API ingress. Target registration and DNS cutover are separate steps.
+Parameters:
+  Vpc:
+    Type: AWS::EC2::VPC::Id
+  PublicSubnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Public subnets in at least two Availability Zones.
+  ApiSecurityGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: Security group dedicated to the Spring API instances.
+  CertificateArn:
+    Type: String
+    Default: ''
+    Description: Leave empty to prepare only the unregistered target group. Otherwise supply an issued regional certificate covering both names.
+  PublicHostname:
+    Type: String
+    Default: api.catchhole.com
+  ValidationHostname:
+    Type: String
+    Default: api-rolling.catchhole.com
+  WorkerEgressCidr:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|([0-9]{1,3}\.){3}[0-9]{1,3}/32'
+    Description: Optional observed stable worker IPv4 egress with /32. Empty keeps all ALB internal paths blocked.
+  TargetHealthPath:
+    Type: String
+    Default: /readyz
+    AllowedValues: [/readyz, /actuator/health]
+    Description: Use the existing full health path only for comparisons on a digest which predates /readyz.
+  IdleTimeoutSeconds:
+    Type: Number
+    MinValue: 1
+    MaxValue: 4000
+    Description: Set from the current worker callback and longest required Spring request.
+Conditions:
+  HasCertificate: !Not [!Equals [!Ref CertificateArn, '']]
+  AllowWorker: !And [!Condition HasCertificate, !Not [!Equals [!Ref WorkerEgressCidr, '']]]
+Resources:
+  LoadBalancerSecurityGroup:
+    Condition: HasCertificate
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Public HTTPS and HTTP redirect to CatchHole ALB
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 8082
+          ToPort: 8082
+          DestinationSecurityGroupId: !Ref ApiSecurityGroup
+  TargetIngress:
+    Condition: HasCertificate
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref ApiSecurityGroup
+      IpProtocol: tcp
+      FromPort: 8082
+      ToPort: 8082
+      SourceSecurityGroupId: !Ref LoadBalancerSecurityGroup
+  RedisSecurityGroup:
+    Condition: HasCertificate
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Private Redis connections from Spring API nodes
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 6379
+          ToPort: 6379
+          SourceSecurityGroupId: !Ref ApiSecurityGroup
+  LoadBalancer:
+    Condition: HasCertificate
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Type: application
+      Scheme: internet-facing
+      IpAddressType: ipv4
+      Subnets: !Ref PublicSubnets
+      SecurityGroups: [!Ref LoadBalancerSecurityGroup]
+      LoadBalancerAttributes:
+        - Key: idle_timeout.timeout_seconds
+          Value: !Ref IdleTimeoutSeconds
+        - Key: routing.http.xff_header_processing.mode
+          Value: append
+  SpringTargets:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref Vpc
+      TargetType: instance
+      Protocol: HTTP
+      Port: 8082
+      HealthCheckPath: !Ref TargetHealthPath
+      HealthCheckIntervalSeconds: 10
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+      Matcher: {HttpCode: '200'}
+      TargetGroupAttributes:
+        - {Key: stickiness.enabled, Value: 'false'}
+        - {Key: deregistration_delay.timeout_seconds, Value: '300'}
+  Https:
+    Condition: HasCertificate
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref LoadBalancer
+      Port: 443
+      Protocol: HTTPS
+      SslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06
+      Certificates:
+        - CertificateArn: !Ref CertificateArn
+      DefaultActions:
+        - Type: fixed-response
+          FixedResponseConfig: {StatusCode: '404', ContentType: text/plain}
+  WorkerInternal:
+    Condition: AllowWorker
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Https
+      Priority: 10
+      Conditions:
+        - {Field: host-header, HostHeaderConfig: {Values: [!Ref PublicHostname, !Ref ValidationHostname]}}
+        - {Field: path-pattern, PathPatternConfig: {Values: [/api/internal, '/api/internal/*']}}
+        - {Field: source-ip, SourceIpConfig: {Values: [!Ref WorkerEgressCidr]}}
+      Actions:
+        - {Type: forward, TargetGroupArn: !Ref SpringTargets}
+  DenyInternal:
+    Condition: HasCertificate
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Https
+      Priority: 20
+      Conditions:
+        - {Field: path-pattern, PathPatternConfig: {Values: [/api/internal, '/api/internal/*', /readyz]}}
+      Actions:
+        - Type: fixed-response
+          FixedResponseConfig: {StatusCode: '403', ContentType: text/plain}
+  PublicApi:
+    Condition: HasCertificate
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Https
+      Priority: 30
+      Conditions:
+        - {Field: host-header, HostHeaderConfig: {Values: [!Ref PublicHostname, !Ref ValidationHostname]}}
+      Actions:
+        - {Type: forward, TargetGroupArn: !Ref SpringTargets}
+  Http:
+    Condition: HasCertificate
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref LoadBalancer
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: fixed-response
+          FixedResponseConfig: {StatusCode: '404', ContentType: text/plain}
+  RedirectHttps:
+    Condition: HasCertificate
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Http
+      Priority: 10
+      Conditions:
+        - {Field: host-header, HostHeaderConfig: {Values: [!Ref PublicHostname, !Ref ValidationHostname]}}
+      Actions:
+        - Type: redirect
+          RedirectConfig: {Protocol: HTTPS, Port: '443', StatusCode: HTTP_301}
+Outputs:
+  LoadBalancerDns:
+    Condition: HasCertificate
+    Value: !GetAtt LoadBalancer.DNSName
+  TargetGroupArn:
+    Value: !Ref SpringTargets
+  RedisSecurityGroupId:
+    Condition: HasCertificate
+    Value: !Ref RedisSecurityGroup

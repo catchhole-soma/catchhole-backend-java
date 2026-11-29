@@ -1,0 +1,23 @@
+{
+  "verifiedAt": "2026-11-28T09:44:20.953302+00:00",
+  "newTargetEpisodes": 198,
+  "uniqueNumbers": 198,
+  "range": [
+    1,
+    198
+  ],
+  "storedBodyHashMatchesArchive": 198,
+  "originalBytes": 3425307,
+  "sourceArtwork": "삼국지연의",
+  "method": "Authenticated sequential episode detail readback; UTF-8 body and reported contentHash each checked against the source chapter SHA-256.",
+  "sourceSnapshotDate": "2026-11-10",
+  "sourceSnapshotCounts": {
+    "episodes": 198,
+    "characters": 1443,
+    "worldSettings": 550,
+    "characterSettingCandidates": 7915,
+    "worldSettingCandidates": 1530,
+    "analysisJobRows": 502
+  },
+  "sourceManuscriptSha256MatchesSnapshot": 198
+}

@@ -504,3 +504,52 @@ curl -fsS https://api.catchhole.com/actuator/health
 PHONE으로 되돌릴 때에는 SOLAPI 설정과 전화 인증 hash secret을 활성화한다. V42 schema와 이메일로 가입한 회원은 그대로 유지하며 DB에 다시 전화번호 NOT NULL을 걸지 않는다. 코드 롤백과 가입 정책 변경을 동일하게 취급하지 않는다.
 
 가입 공백을 허용한다면 `api.env`에 EMAIL·SMTP 설정을 준비한 뒤 양쪽 PR을 연이어 머지할 수 있다. Backend 배포 Workflow가 저장된 비밀값을 보존하고 새 Compose와 이미지를 적용하므로 별도 수동 컨테이너 재생성은 필요 없다. 다만 새 Frontend가 먼저 배포되면 구 Backend에 `signup-policy`가 없어 가입이 잠기고, EMAIL Backend가 먼저 배포되면 구 Frontend의 전화 인증 요청이 거절된다. 양쪽 배포가 완료되면 EMAIL 계약이 일치한다. health check는 SMTP 접수나 메일 수신을 검증하지 않으므로 4번의 실제 가입 점검을 수행한다.
+
+## 공유 Redis와 ALB 대상 포트
+
+`compose.api.prod.yml`의 기본 구성은 단일 API 노드와 로컬 Redis다. 분리 단계에서는 같은 파일에 `compose.api.shared-redis.yml`를 겹쳐 Spring만 새 저장소를 사용하게 한다. 여기에 `compose.api.alb.yml`를 겹치면 사설 대상 포트 8082로 요청을 받는다. 대상 그룹은 HTTP 8082의 `/readyz`가 반환하는 200을 확인한다. 종합 `/actuator/health`는 DB와 Redis를 포함한다. 전환 전에는 Spring 이미지가 이 readiness 경로를 제공하는지 노드 자체에서 확인한다.
+
+| 환경 설정 | 값과 적용 이유 |
+| --- | --- |
+| `SHARED_REDIS_HOST`, `SHARED_REDIS_PORT` | 두 노드가 같은 사설 Redis 주소와 포트를 사용한다. 기존 `REDIS_PASSWORD`는 비공개 설정에서 주입한다. |
+| `ALB_TARGET_BIND_ADDRESS` | 해당 API 노드의 사설 IPv4다. 8082의 인바운드는 ALB 보안 그룹에서만 허용한다. |
+| `ALB_SUBNET_CIDRS` | ALB에 지정한 서브넷 CIDR을 공백으로 구분한다. ALB는 기본 append 방식으로 클라이언트 주소를 전달하고 Caddy가 신뢰하는 마지막 프록시부터 주소를 판독한다. |
+| `RETRIEVAL_INDEX_LAG_ALERT_SCHEDULING_ENABLED` | 변경 전의 알림 설정을 S1에 유지하고 S2는 false로 둔다. 두 노드가 동일한 알림을 보내는 상황을 피한다. |
+
+두 번째 Spring에만 `compose.api.secondary.yml`을 설치한다. 최초 기동 시 마지막 `-f`로 추가하고, 이후 순차 배포는 같은 파일을 자동으로 읽는다. 주기적인 탈퇴·원고 정리, 관계·집계 작업은 첫 번째 노드가 수행한다. 두 노드의 HTTP 업무 요청 및 JVM/HTTP 지표는 각각 처리한다. 첫 번째 노드를 장기간 중단할 때는 주기 작업의 담당 노드도 전환한다.
+
+AWS 자원의 생성이나 DNS 변경 없이 파일 조합을 확인할 수 있다. 해당 노드의 보호된 `api.env`를 사용하고 출력에는 설정값이 포함되지 않도록 한다.
+
+```bash
+docker compose --env-file api.env -f compose.api.prod.yml \
+  -f compose.api.shared-redis.yml -f compose.api.alb.yml config --quiet
+```
+
+DNS 전환 중 기존 HTTPS 진입점도 함께 운영하는 S1은 `--profile legacy-edge`를 추가한다. S2는 ALB용 프록시와 Spring을 실행한다. Redis 승격 전에 두 노드가 공유 저장소의 인증 상태·한도·TTL을 읽는지 확인한다. 기존 Redis는 마지막 쓰기와 복제 오프셋을 확인한 뒤 승격하며, 새 저장소에서 쓰기를 받았다면 최신 데이터를 보존하는 방향으로 복구한다. 전환 기간에 `down`이나 `--remove-orphans`로 기존 Redis를 지우지 않는다.
+
+ALB 리스너는 `/api/internal`과 하위 경로에 Worker의 실제 고정 출구 IP 조건을 함께 적용하고, 다른 출발지에서 해당 경로로 온 요청에는 403을 반환한다. 공개 일반 경로는 그 아래 우선순위에서 전달한다. 내부 키·작업 권한 검사는 Spring이 수행한다. 기존 도메인·사설 직접 경로의 접근 범위는 전환 시 따로 점검한다. [ALB 조건](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-condition-types.html) · [프록시 주소 처리](https://caddyserver.com/docs/caddyfile/options#trusted-proxies)
+
+`rolling-api-alb.yml`은 리스너·대상 그룹·전용 보안 그룹을 생성하는 CloudFormation 템플릿이다. 운영 스택에 적용하기 전에 두 가용 영역의 서브넷, API 전용 보안 그룹, 두 도메인을 포함한 서울 ACM 인증서, Worker의 실제 고정 출구 /32, 요청에 맞는 ALB idle timeout을 파라미터로 준비한다. 스택 생성만으로 API 대상을 등록하거나 운영 DNS를 바꾸지는 않는다. 8082는 ALB에서 API 보안 그룹으로 접근할 수 있고 Redis 6379는 API 보안 그룹에서만 접근할 수 있다. Worker 허용 규칙은 같은 경로의 기본 차단보다 먼저, 일반 공개 API는 그 뒤에 평가한다.
+
+2026-11-28 서울 계정의 변경 전 조회에서 ALB와 ACM 인증서는 각각 0개였다. 기존 VPC에는 4개 가용 영역의 서브넷이 있었고 NAT 게이트웨이와 VPC 엔드포인트는 없었다. Worker에는 공인 IPv4가 있지만 연결된 Elastic IP는 0개였다. DNS의 권한 네임서버는 가비아다. 운영 반영 전 Worker 고정 출구를 확보하고 기존 연결 영향을 확인하며, 인증서 DNS 검증과 검증용 HTTPS 호스트를 준비한다. 공인 IP가 없는 Redis 노드의 설치·관리에 필요한 경로와 비용도 먼저 확정한다.
+
+인증서가 아직 검증 중이면 `CertificateArn`을 비워 **대상 미등록 상태의 대상 그룹만** 먼저 생성할 수 있다. 이 단계는 ALB·리스너·보안 그룹을 만들거나 운영 노드에 연결하지 않는다. 인증서가 발급된 후 같은 스택을 갱신한다. Worker 고정 출구가 준비되기 전에는 `WorkerEgressCidr`를 비워 ALB의 내부 경로를 모두 차단하고 기존 Worker의 사설 직접 경로를 유지한다. 공개 Spring 검증을 먼저 수행할 수 있다.
+
+### 순차 배포 활성화
+
+두 대상이 실제로 서비스하고 각 노드가 저장소의 공유 Redis·ALB용 Compose 파일을 사용하도록 먼저 설치한다. 같은 배포 디렉터리 아래 `bin/probe-rolling-work`에 이 저장소의 `deploy/probe-rolling-work`를 설치한다. 이 스크립트는 해당 노드의 8080에서 인증된 작품 조회를 실제로 검증한다. 반복 운영에는 전용 합성 작품만 소유한 테스트 계정의 `email`, `password`, `workId` JSON을 루트 전용 `/etc/catchhole/rolling-canary.json`에 제공한다. 각 점검에서 로그인 후 작품을 읽고 해당 세션을 로그아웃한다. 단기 실험은 루트 전용 `/run/catchhole-rolling/access`와 `work-id`로 대신할 수 있다. 파일은 소유자 외 접근을 차단하고 코드·워크플로·SSM 명령·로그에 자격 증명을 넣지 않는다.
+
+`API_EC2_INSTANCE_ID`는 기존 노드다. 두 노드가 healthy이고 사전 작품 조회에 성공하면 저장소 Actions 변수 `API_ROLLING_TARGET_GROUP_ARN`, `API_EC2_SECOND_INSTANCE_ID`를 함께 설정한다. 기존 두 값을 비워 두면 기존 단일 노드 배포 경로를 사용한다. 배포 역할에는 두 노드 한정 SSM 실행·결과 조회와 지정한 대상 그룹의 상태 조회·등록·해제 권한이 필요하다. 운영자를 포함해 동시에 한 배포만 수행한다.
+
+워크플로는 직렬화된 기존 배포 작업에서 양쪽에 동일한 이미지 digest를 먼저 확보한다. 반대편이 healthy일 때 이전 digest를 노드에 기록하고 대상을 해제한다. 등록 해제 종료 후 새 버전의 노드 자체 readiness·종합 health·전용 작품을 확인하고 등록한다. 재등록된 대상이 healthy이고 인증된 작품이 조회된 뒤에만 다음 노드를 교체한다. 정상화에 실패하면 격리한 노드를 보관한 digest로 복귀시키고 회차를 실패로 기록한다. SSM 명령의 종료 여부를 확정할 수 없으면 먼저 명령 상태를 확인한다. 정상 peer에 배포를 계속하지 않는다. 명령 상태를 확정한 뒤 동일 릴리스를 재실행하면 격리된 대상부터 처리한다.
+
+`api.env`의 이미지 참조는 노드 자체 검증 후 원자적으로 교체한다. 다른 구성·DB 마이그레이션 변경은 두 버전이 공존할 수 있도록 별도 준비한다. 설정 적용과 실제 트래픽 무중단 판정은 서로 다른 기록이다. 공개 HTTPS에서 배포 중 첫 응답과 쓰기 반영까지 측정한 뒤 결과를 남긴다.
+
+### 기존 이미지로 두 Spring을 비교할 때
+
+`rolling-api-nodes.yml`은 두 번째 Spring과 선택 가능한 사설 Redis를 만든다. Spring에는 기존 노드와 같은 Ubuntu AMI·인스턴스 프로파일을 지정한다. 두 번째 Spring 인바운드는 ALB의 8082와 Prometheus의 8081로 제한한다. Redis는 전용 인스턴스 역할과 공인 IPv4 한 개로 AWS Systems Manager에 아웃바운드 HTTPS 연결을 연다. 인바운드 SSH 규칙은 두지 않으며 6379는 두 Spring 보안 그룹에서만 허용한다. 앱은 Redis의 사설 IP를 사용한다. Redis 복제에 필요한 임시 인바운드는 복제 구간에만 적용한다. AWS 자원 생성과 Spring·Redis 설정 적용은 각각 검증한다.
+
+기존 운영 digest에서는 앱 포트의 `/readyz`가 401, `/actuator/health`가 200이었다. 같은 앱의 성능을 비교하는 B·C 동안은 ingress 스택의 `TargetHealthPath`에 `/actuator/health`를 사용한다. DB 또는 Redis 상태가 나쁘면 이 경로도 비정상이 될 수 있으므로 의존성 장애 중에는 배포·측정을 중단한다. 두 노드에 readiness를 제공하는 버전을 배포하고 각각 200을 확인한 후 헬스체크를 `/readyz`로 전환한다.
+
+
+Redis의 외부 통신에는 AWS가 할당하는 일반 공인 IPv4를 사용한다. 운영 주소는 사설 IPv4다. 서울 계정의 Elastic IP는 5개 모두 사용 중이었다. 인스턴스 교체 또는 고정 IP 할당 없이, 스택 반영 후 Redis의 기본 ENI에 `aws ec2 modify-network-interface-attribute --network-interface-id "$REDIS_ENI" --associate-public-ip-address`를 적용한다. 적용 전에 해당 보안 그룹에 CIDR 기반 인바운드와 SSH 규칙이 없는지 확인한다. 적용 후 EC2의 사설 IP 유지, 공인 IPv4 할당, SSM Online, Redis의 사설 IP 바인딩을 각각 확인한다.

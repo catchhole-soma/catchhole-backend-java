@@ -1,0 +1,87 @@
+{
+  "source": "Seoul EC2 generator, authenticated public production HTTPS",
+  "scope": "initial shared Redis migration",
+  "redisVersion": "7.4.10",
+  "queueWindowMs": 544,
+  "redisFailoverForced": false,
+  "validationPreflight": {
+    "readRoutes": 18,
+    "verified": 18
+  },
+  "runs": [
+    {
+      "runId": "primary-cutover-1",
+      "startEpochMs": 1795869617691,
+      "scheduledSeconds": 140,
+      "observationEndMsAfterStart": 139595,
+      "completedAllSlots": true,
+      "originalWriteWorkRestored": true,
+      "routes": {
+        "works": {
+          "attempts": 280,
+          "verified": 280,
+          "maxStartGapMs": 502,
+          "p95Ms": 44.05
+        },
+        "work": {
+          "attempts": 280,
+          "verified": 280,
+          "maxStartGapMs": 502,
+          "p95Ms": 42.05
+        },
+        "patch": {
+          "attempts": 28,
+          "verified": 28,
+          "maxStartGapMs": 5001,
+          "p95Ms": 165.45
+        },
+        "readBack": {
+          "attempts": 28,
+          "verified": 28,
+          "maxStartGapMs": 5300,
+          "p95Ms": 30.3
+        }
+      }
+    },
+    {
+      "runId": "canonical-cutover-1",
+      "startEpochMs": 1795869759791,
+      "scheduledSeconds": 165,
+      "observationEndMsAfterStart": 164600,
+      "completedAllSlots": true,
+      "originalWriteWorkRestored": true,
+      "routes": {
+        "works": {
+          "attempts": 330,
+          "verified": 330,
+          "maxStartGapMs": 502,
+          "p95Ms": 45.55
+        },
+        "work": {
+          "attempts": 330,
+          "verified": 330,
+          "maxStartGapMs": 501,
+          "p95Ms": 45.1
+        },
+        "patch": {
+          "attempts": 33,
+          "verified": 33,
+          "maxStartGapMs": 5001,
+          "p95Ms": 111.0
+        },
+        "readBack": {
+          "attempts": 33,
+          "verified": 33,
+          "maxStartGapMs": 5144,
+          "p95Ms": 28.0
+        }
+      }
+    }
+  ],
+  "after": {
+    "validationAlbHealthyTargets": 1,
+    "warmApplicationAndTemporaryTcpProxyRemoved": true,
+    "oldRedisStopped": true,
+    "temporaryReplicationIngressRuleRemoved": true
+  }
+}

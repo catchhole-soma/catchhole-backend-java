@@ -18,6 +18,8 @@ import org.monitoring.catchholebackend.global.config.logging.RequestLoggingConfi
 import org.monitoring.catchholebackend.global.config.security.SecurityConstant;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.availability.AvailabilityChangeEvent;
+import org.springframework.boot.availability.ReadinessState;
 import org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
@@ -27,6 +29,7 @@ import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoCon
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -55,6 +58,25 @@ class ProductionMetricsIntegrationTest {
 
     @Autowired
     private AtomicBoolean dependencyDown;
+
+    @Autowired
+    private ApplicationContext context;
+
+    @Test
+    @DisplayName("ALB는 요청을 받는 앱 포트에서 Spring의 readiness 상태를 확인한다")
+    void exposeTrafficReadinessOnApplicationPort() throws Exception {
+        int port = port("local.server.port");
+        dependencyDown.set(true);
+        assertThat(get(port, "/actuator/health").statusCode()).isEqualTo(503);
+        assertThat(get(port, "/readyz").statusCode()).isEqualTo(200);
+        try {
+            AvailabilityChangeEvent.publish(context, ReadinessState.REFUSING_TRAFFIC);
+            assertThat(get(port, "/readyz").statusCode()).isEqualTo(503);
+        } finally {
+            AvailabilityChangeEvent.publish(context, ReadinessState.ACCEPTING_TRAFFIC);
+        }
+        assertThat(get(port, "/readyz").statusCode()).isEqualTo(200);
+    }
 
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))

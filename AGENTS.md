@@ -79,6 +79,9 @@
 - HTTP 응답 시간은 local·prod 모두 `management.metrics.distribution.percentiles-histogram.http.server.requests=true`로 histogram을 제공한다. API별 p95는 이후 Prometheus에서 bucket을 조회해 계산한다.
 - 운영 Actuator는 `management.server.port=8081`로 API·Worker의 8080과 분리한다. API Compose의 `API_METRICS_BIND_ADDRESS` 기본값은 `127.0.0.1`이며, 실제 모니터링 SG에만 8081을 허용한 뒤 API EC2 사설 IPv4로 바꾼다. 운영 메트릭은 애플리케이션 로그인 대신 사설망·SG로 제한하며, 같은 API 서버 관리자와 Docker 내부 네트워크는 신뢰 경계에 포함된다.
 - `global.config.monitoring.ProductionHealthWebConfig`는 prod에서 기존 8080의 `/actuator/health`를 전체 health group의 `/healthz`로 내부 전달한다. 관리 포트만 살아 있는 상황을 정상으로 오인하지 않도록 API 포트에서 실제 health를 확인하며 상태 코드·상세 정보 노출 여부는 Actuator가 결정한다.
+- ALB 구성에서는 대상 그룹이 사설 8082를 통해 Spring의 `/readyz`를 검사한다. 종합 `/actuator/health`는 공유 DB·Redis 장애를 관찰하는 데 쓴다. 두 노드는 `compose.api.shared-redis.yml`에서 같은 사설 Redis 주소를 사용한다. 기존 단일 노드는 `compose.api.prod.yml`의 로컬 Redis를 사용한다. [전환 설정](deploy/EC2_DEPLOYMENT.md#공유-redis와-alb-대상-포트)
+- AWS 성능 비교 회차는 진입점(기존 운영 또는 검증 ALB), 실제 등록 노드 수, 앱 이미지 digest, 헬스체크 종류를 함께 기록한다. 전용 Spring·Redis 노드의 네트워크 규칙은 `deploy/rolling-api-nodes.yml`에서 관리한다.
+- 다중 노드 배포는 `API_ROLLING_TARGET_GROUP_ARN`과 `API_EC2_SECOND_INSTANCE_ID`를 함께 설정한 기존 직렬화 워크플로에서 실행한다. peer의 healthy 상태와 교체한 노드의 인증된 작품 GET을 확인한 뒤에만 다음 대상을 해제한다. [운영 설정과 복구](deploy/EC2_DEPLOYMENT.md#순차-배포-활성화)
 - Caddy는 `/actuator/health`를 제외한 `/actuator` 경로를 404로 차단한다. 자동 배포는 Caddyfile을 명시적으로 reload해 파일만 바뀌어도 접근 규칙을 반영한다. 기존 API·Worker 인증과 health 확인 경로는 유지한다.
 - 사용자·작품·Job ID, 원문, 비밀값과 실제 ID가 포함된 URL은 metric label에 넣지 않는다. HTTP 경로는 framework가 제공하는 route template을 사용한다.
 - Micrometer Gauge 이름 끝에 `.created`/`_created` 등 Prometheus 예약 접미사를 쓰지 않는다. exporter가 접미사를 제거해 조회 이름과 달라지기 때문이다. 제품 작품 생성은 `work.creations` → `work_creations`로 내보내고, Grafana에서 사용한 제품 지표 이름 전체를 실제 Prometheus 출력과 대조한다. 제품 집계 cutoff는 PostgreSQL `timestamp(6)` 정밀도로 내림해 저장하여 반올림 때문에 정상 snapshot을 미래로 오인하지 않게 한다.
@@ -144,6 +147,14 @@
 - 최초 V1 기준과 운영 적용 절차는 `docs/database-migration.md`를 따른다.
 
 ### Docker Deployment
+
+- GCP 이전의 수동 배포에서는 기존 API Compose에 `compose.api.gcp.yml`을 추가한다. 이 overlay와 `Caddyfile.gcp`는 AWS 자동 배포 파일을 대체하지 않는다. Worker·색인은 현재 운영 AI release의 Compose에 각각 `compose.worker.gcp.yml`, `compose.retrieval.gcp.yml`을 추가하며 이미지를 새로 빌드하지 않는다.
+- GCP AI 런타임은 `manage-ai-runtime-gcp.py`로 보존한 AI release `2224096347a5a4981fa369313afaa3c516ae95ee`의 원본 helper를 SHA-256 검증 후 불러온다. Worker·색인 Compose에 비공개 `s3-worker.env`와 GCP overlay만 추가하며 원본의 검증·배포·색인 실행 규칙은 유지한다. `DOCKER_CONFIG` 기본 경로는 배포 디렉터리의 `registry`다. GCP 색인 timer는 이 adapter와 명시적 `--release`를 사용하고, 검증 전에는 비활성 상태로 둔다.
+- GCP에서는 새 AWS 원고 버킷 전용 S3 자격을 별도 비공개 env 파일로 주입한다. 사본 검증에는 읽기 전용 자격만 허용하고 키·DB 덤프·원본 설정을 저장소에 넣지 않는다. GCP 공개 프록시의 `/api/internal`은 차단하고 Worker는 사설 8080으로 연결한다.
+- GCP의 `ALB_SUBNET_CIDRS`에는 Google 프록시 대역과 로드밸런서 공인 IP의 `/32`를 함께 넣고 실제 클라이언트 IP를 검증한다. 현재 운영 이미지 `sha-682233b`의 이전 검증은 실측한 `/actuator/health`를 사용한다. `/readyz`를 사용하는 배포 코드와 현재 실행 이미지를 혼동하지 않는다.
+- GCP 호스트·직접 운영 PostgreSQL·Redis에는 별도 exporter를 사용한다. 위 AWS Actuator CPU 설명을 GCP 호스트 지표나 E2의 지속 CPU 할당량과 같은 값으로 해석하지 않는다. 운영 전환 전에는 AWS 배포·DNS를 그대로 두고 GCP 사본의 알림 발송을 끈다.
+- GCP DB 일일 백업은 `deploy/backup-postgres-gcp.py`와 `catchhole-db-backup.*` systemd 단위로 관리한다. 1GiB 호스트에서 같은 읽기 스냅샷의 행 수와 덤프를 스트림 암호화하고, GCS 재다운로드 해시 검증 뒤에만 완료 manifest를 쓴다. 복호화 개인키는 DB 서버·저장소에 두지 않는다. 메모리 부족·실패 때 이 백업의 고유 application_name 세션만 종료하고, 지표 기록 실패가 Discord 장애 알림을 막지 않게 한다. 타이머는 별도 DB 복구 대조와 `check-config`를 통과한 뒤 켜며, 일일 논리 백업을 RDS PITR과 동등하게 설명하지 않는다.
+- 보존한 AWS Prometheus 자료는 현재 GCP TSDB와 합치지 않는다. Mac/GCS 원본과 검증본을 유지하고 별도 조회용 사본·내부 전용 서비스·기본값이 아닌 datasource를 사용한다. 과거 대시보드는 고정 시각·자동 갱신 없음으로 복제하며, 조회용 사본의 compaction 뒤에는 보존 경계와 대표 응답을 다시 대조한다. 운영 위치와 검증 범위는 `deploy/GCP_MIGRATION.md`에 기록한다.
 
 - 백엔드 컨테이너 이미지는 루트 `Dockerfile`에서 빌드한다.
 - 운영 컨테이너는 Docker `journald` 로그 드라이버를 사용한다. API·Worker 서버의 systemd journal은 EC2 로컬 디스크에 최대 14일·1GB로 제한해 보관하며, 외부 로그 저장소와 애플리케이션 파일 로그는 별도 요구가 생기기 전까지 추가하지 않는다.

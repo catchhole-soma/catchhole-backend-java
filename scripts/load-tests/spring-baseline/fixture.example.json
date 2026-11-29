@@ -1,0 +1,36 @@
+{
+  "workId": "00000000-0000-4000-8000-000000000001",
+  "batchId": "00000000-0000-4000-8000-000000000002",
+  "bookId": "00000000-0000-4000-8000-000000000003",
+  "characterId": "00000000-0000-4000-8000-000000000004",
+  "worldSettingId": "00000000-0000-4000-8000-000000000005",
+  "episodeId": "00000000-0000-4000-8000-000000000006",
+  "settingCandidateId": "00000000-0000-4000-8000-000000000007",
+  "worldCandidateId": "00000000-0000-4000-8000-000000000008",
+  "relationshipCandidateId": "00000000-0000-4000-8000-000000000009",
+  "memberId": 1,
+  "jobIds": [
+    "00000000-0000-4000-8000-000000000010",
+    "00000000-0000-4000-8000-000000000011"
+  ],
+  "workCount": 2,
+  "episodeCount": 2,
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "bookBytes": 3,
+  "bookHash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  "characterFactId": "00000000-0000-4000-8000-000000000012",
+  "worldPropertyName": "합성 속성",
+  "worldPropertyValue": "합성 값",
+  "tokenAmounts": {
+    "grantedTokens": 2000000,
+    "usedTokens": 0,
+    "reservedTokens": 0,
+    "remainingTokens": 2000000
+  },
+  "worldProgress": {
+    "pendingComparisonCount": 0,
+    "processingComparisonCount": 0,
+    "tokenInterruptedComparisonCount": 0
+  }
+}

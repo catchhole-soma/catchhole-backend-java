@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Verify the configured canary's own work on this node. Print no account data."""
+import json
+import stat
+import sys
+from http.cookies import SimpleCookie
+from pathlib import Path
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+from uuid import UUID
+
+ORIGIN = "http://127.0.0.1:8080/api/v1"
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+def private_value(path):
+    info = path.lstat()
+    if info.st_uid or not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077:
+        raise ValueError("Unsafe canary file")
+    return path.read_text().strip()
+
+def verify_work(client, token, work):
+    key = str(UUID(work))
+    req = Request(ORIGIN + "/works/" + key, headers={"Authorization": "Bearer " + token})
+    with client.open(req, timeout=5) as response:
+        data = json.load(response)
+        return response.status == 200 and data.get("success") is True and data["data"]["id"] == key
+
+def main():
+    client = build_opener(ProxyHandler({}), NoRedirect())
+    account = Path("/etc/catchhole/rolling-canary.json")
+    if not account.exists():
+        # A short-lived test window may supply only an access token and the owned work.
+        root = Path("/run/catchhole-rolling")
+        return verify_work(client, private_value(root / "access"), private_value(root / "work-id"))
+
+    info = json.loads(private_value(account))
+    login = json.dumps({"email": info["email"], "password": info["password"]}).encode()
+    req = Request(ORIGIN + "/auth/login", data=login, headers={"Content-Type": "application/json"})
+    with client.open(req, timeout=5) as response:
+        session = json.load(response)["data"]["accessToken"]
+        cookies = SimpleCookie()
+        for header in response.headers.get_all("Set-Cookie", []):
+            cookies.load(header)
+        refresh = cookies["refreshToken"].coded_value
+    try:
+        return verify_work(client, session, info["workId"])
+    finally:
+        logout = Request(ORIGIN + "/auth/logout", method="POST", headers={"Cookie": "refreshToken=" + refresh})
+        with client.open(logout, timeout=5):
+            pass
+
+if __name__ == "__main__":
+    try:
+        success = main()
+    except (ValueError, TypeError, KeyError, OSError):
+        success = False
+    sys.exit(0 if success else 1)

@@ -1,0 +1,8 @@
+{
+  "startMs": 1795876222401,
+  "endMs": 1795876232521,
+  "source": "Grafana CatchHole API panel 17",
+  "environment": "prod",
+  "scope": "all API instances",
+  "rows": {}
+}
