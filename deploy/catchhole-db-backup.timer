@@ -1,0 +1,11 @@
+[Unit]
+Description=CatchHole daily PostgreSQL backup at 04:10 KST
+
+[Timer]
+OnCalendar=*-*-* 19:10:00 UTC
+RandomizedDelaySec=60
+Persistent=true
+Unit=catchhole-db-backup.service
+
+[Install]
+WantedBy=timers.target
