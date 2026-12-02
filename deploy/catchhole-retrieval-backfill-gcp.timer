@@ -1,0 +1,11 @@
+[Unit]
+Description=Check CatchHole GCP retrieval embeddings every five minutes
+
+[Timer]
+OnCalendar=*:0/5
+RandomizedDelaySec=20
+Persistent=true
+Unit=catchhole-retrieval-backfill-gcp.service
+
+[Install]
+WantedBy=timers.target

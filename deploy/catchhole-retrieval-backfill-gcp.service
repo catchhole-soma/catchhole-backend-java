@@ -1,0 +1,19 @@
+[Unit]
+Description=CatchHole GCP bounded retrieval backfill and incremental indexing
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/catchhole/retrieval.env
+ConditionPathExists=/opt/catchhole/s3-worker.env
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/opt/catchhole
+Environment=DOCKER_CONFIG=/opt/catchhole/registry
+ExecStart=/usr/bin/python3 /opt/catchhole/manage-ai-runtime-gcp.py run --directory /opt/catchhole --release /opt/catchhole/releases/2224096347a5a4981fa369313afaa3c516ae95ee
+TimeoutStartSec=900
+TimeoutStopSec=45
+UMask=0077
+StandardOutput=journal
+StandardError=journal

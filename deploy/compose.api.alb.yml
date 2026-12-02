@@ -1,0 +1,17 @@
+# Apply after the shared Redis overlay. Enable the legacy-edge profile only on S1 during DNS migration.
+services:
+  caddy:
+    profiles: [legacy-edge]
+  alb-proxy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+    logging:
+      driver: journald
+    environment:
+      ALB_SUBNET_CIDRS: ${ALB_SUBNET_CIDRS:?set space-separated CIDRs of the ALB subnets}
+    ports:
+      - "${ALB_TARGET_BIND_ADDRESS:?set this API node's private address}:8082:8082"
+    volumes:
+      - ./Caddyfile.alb:/etc/caddy/Caddyfile:ro

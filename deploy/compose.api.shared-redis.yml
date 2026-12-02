@@ -1,0 +1,10 @@
+# Apply with compose.api.prod.yml after the Redis replica has been promoted.
+services:
+  backend:
+    depends_on: !reset {}
+    environment:
+      REDIS_HOST: ${SHARED_REDIS_HOST:?set the private shared Redis hostname}
+      REDIS_PORT: ${SHARED_REDIS_PORT:-6379}
+    stop_grace_period: 45s
+  redis:
+    profiles: [local-redis]
