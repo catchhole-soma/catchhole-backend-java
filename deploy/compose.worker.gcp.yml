@@ -1,0 +1,16 @@
+# Apply to the existing AI release's worker Compose file; do not rebuild the image.
+x-gcp-s3-environment: &gcp-s3-environment
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+
+services:
+  ai-worker:
+    environment: *gcp-s3-environment
+  ai-character-comparison-worker:
+    environment: *gcp-s3-environment
+  ai-world-comparison-worker:
+    environment: *gcp-s3-environment
+  ai-relationship-worker:
+    environment: *gcp-s3-environment
+  ai-validation-worker:
+    environment: *gcp-s3-environment
