@@ -145,11 +145,13 @@
 
 ### Docker Deployment
 
+- 현재 운영 배포와 PostgreSQL 백업·복구는 [GCP 운영 절차](deploy/GCP_OPERATIONS.md)를 따른다. API 두 대는 공유 Redis와 GCP 프록시 Compose를 함께 적용하고, 두 번째 API에만 주기 작업을 끄는 overlay를 추가한다.
+- Worker·색인은 GCP 실행 어댑터가 검증하는 기존 AI release와 GCP Compose를 사용한다. 실제 환경 파일과 S3 자격, 복호화 개인키는 저장소 밖에서 관리한다.
 - 백엔드 컨테이너 이미지는 루트 `Dockerfile`에서 빌드한다.
-- 운영 컨테이너는 Docker `journald` 로그 드라이버를 사용한다. API·Worker 서버의 systemd journal은 EC2 로컬 디스크에 최대 14일·1GB로 제한해 보관하며, 외부 로그 저장소와 애플리케이션 파일 로그는 별도 요구가 생기기 전까지 추가하지 않는다.
+- 운영 컨테이너는 Docker `journald` 로그 드라이버를 사용한다. 외부 로그 저장소와 애플리케이션 파일 로그는 별도 요구가 생기기 전까지 추가하지 않는다.
 - Dockerfile은 Gradle Wrapper로 `bootJar`를 만드는 JDK 21 빌드 스테이지와 JRE 21 런타임 스테이지를 분리한다. 런타임 컨테이너는 non-root 사용자로 실행한다.
-- 운영 컨테이너는 `SPRING_PROFILES_ACTIVE=prod`와 외부 환경변수로 설정을 주입한다. AWS/S3 자격 증명은 가능하면 EC2 IAM Role을 사용하고, access key를 이미지나 커밋 파일에 넣지 않는다.
-- 운영 Backend, Python AI Worker, PostgreSQL은 `APP_TIMEZONE`을 공통으로 사용하며 기본값은 `Asia/Seoul`이다. 세 writer가 timezone 없는 `TIMESTAMP` 컬럼에 서로 다른 로컬 시각을 저장하지 않도록 Amazon RDS 파라미터 그룹의 `timezone`, JVM `user.timezone`, 컨테이너 `TZ`를 함께 변경한다. Backend는 HikariCP `connection-init-sql`, AI Worker는 SQLAlchemy PostgreSQL 연결 옵션으로 새 연결의 session `timezone`을 매번 `TZ`와 동일하게 설정한다.
+- 운영 컨테이너는 `SPRING_PROFILES_ACTIVE=prod`와 외부 환경변수로 설정을 주입한다. GCP에서 쓰는 S3 전용 자격은 서버의 비공개 환경 파일에서 주입한다.
+- 운영 Backend, Python AI Worker, PostgreSQL은 `APP_TIMEZONE`을 공통으로 사용하며 기본값은 `Asia/Seoul`이다. 세 writer가 timezone 없는 `TIMESTAMP` 컬럼에 서로 다른 로컬 시각을 저장하지 않도록 PostgreSQL `TimeZone`, JVM `user.timezone`, 컨테이너 `TZ`를 함께 관리한다. Backend는 HikariCP `connection-init-sql`, AI Worker는 SQLAlchemy PostgreSQL 연결 옵션으로 새 연결의 session `timezone`을 매번 `TZ`와 동일하게 설정한다.
 - 운영 AI Worker의 신규 청크 임베딩 생성은 `EMBEDDING_GENERATION_ENABLED`로 제어하고 Compose 기본값은 `false`로 둔다. MVP에서 사용하지 않는 API 비용을 차단하되 pgvector schema와 재활성화 경로는 유지하며, `true` 전환은 신규 분석·재분석에만 적용되고 기존 `NULL` 벡터를 자동 backfill하지 않는다.
 - 운영 캐릭터 Fact·세계관 재비교는 같은 AI 이미지를 각각 `--worker-kind character-comparison`, `--worker-kind world-comparison` command로 실행하는 별도 서비스가 담당한다. 기본 `ai-worker`와 claim Job type을 분리하고 재비교 서비스에서는 임베딩 생성을 항상 끈다.
 - 운영 `SETTING_EXTRACTION` 처리량은 `AI_WORKER_PROCESS_COUNT × AI_WORKER_CONCURRENCY`로 계산한다. 기본 운영값은 분석 Worker 5개 × 프로세스당 Job 10개 = 최대 50개다. 50개 Job 부하 테스트에서 Backend·PostgreSQL·LLM 지표가 기준에 미달하면 Worker 5개는 유지하고 프로세스당 Job과 LLM 요청을 5개로 낮춰 최대 25개로 되돌린다. 이 값은 별도 캐릭터·세계관 비교 Worker를 제외한 분석 Job 용량이며 provider 계정 전체의 분산 동시성 상한을 뜻하지 않는다.
@@ -157,13 +159,10 @@
 - Worker는 종료 신호를 받으면 신규 claim을 중단하고 `AI_WORKER_SHUTDOWN_GRACE_SECONDS` 동안 실행 중 Job과 heartbeat를 유지한다. Compose `stop_grace_period`는 내부 grace보다 길게 두어 정리 시간을 보장하며, 현재 운영값은 내부 180초·컨테이너 210초다. grace를 넘긴 Job은 heartbeat가 멈춘 뒤 Spring lease 회수 경로로 재처리한다.
 - 2026-10-16 실행 컨테이너에서 확인한 운영 모델은 추출·캐릭터/세계관 비교 및 재비교 `gpt-6.1-sol`, 캐릭터·세계관 주체 해소와 챗봇 `gpt-6-luna`다. Worker의 `LLM_EXTRACTION_MODEL`·`LLM_SUBJECT_RESOLUTION_MODEL`·`LLM_COMPARISON_MODEL`은 `/opt/catchhole/worker.env`, 챗봇의 `CHAT_QA_MODEL`은 `/opt/catchhole/chatbot.env`에서 주입한다. 개별 Worker 모델이 비어 있을 때만 `LLM_MODEL`을 fallback으로 사용한다. 저장소 Compose/예제 기본값과 운영 적용값을 혼동하지 않으며, 추론 강도도 실행 컨테이너의 `LLM_REASONING_EFFORT`·`CHAT_QA_REASONING_EFFORT`를 확인한다. 역할별 표와 확인 범위는 `docs/analysis-workflow.md`를 따른다.
 - AI 출력 상한은 Worker에 전달된 목적별 `LLM_*_MAX_OUTPUT_TOKENS`와 `LLM_PROVIDER_MAX_OUTPUT_TOKENS` 설정을 확인한다. 예제 기본값이나 과거 실행값을 현재 운영값 또는 공급자 자체 최대치로 단정하지 않는다. Backend 비교 최소 예약량의 raw 기준은 현재 설정된 128,256이며, #252 이후 모델 미확정 작업 접수에서는 최저 요율의 차감 하한만 검사하고 실제 모델·입력 길이를 아는 Worker 호출 직전 예약에서 최종 판단한다.
-- 로컬 PostgreSQL 컨테이너는 `pgvector/pgvector:0.8.2-pg16` 이미지를 사용한다. 운영은 PostgreSQL 16 계열의 외부 Amazon RDS와 pgvector 0.8.2를 사용하므로 Docker 이미지를 실행한다고 설명하지 않는다. 로컬 이미지의 가변 `latest` 태그 사용을 피하고 운영 엔진·확장 버전과의 호환성을 확인한다.
-- API 서버 운영 배포 파일은 백엔드 저장소의 `deploy/compose.api.prod.yml`, `deploy/Caddyfile`, `deploy/api.env.example`로 관리한다. Worker 서버 운영 배포 파일은 인공지능 작업 저장소의 `deploy/compose.worker.prod.yml`, `deploy/worker.env.example`로 관리한다. 두 서버의 실제 `api.env`와 `worker.env`는 각각 `/opt/catchhole`에만 두고 커밋하지 않는다.
-- 운영 PostgreSQL은 외부 Amazon RDS를 사용한다. 2026-10-26 확인한 API HikariCP 최대 10개 + 분석 Worker 5×3개 + 캐릭터·세계관 비교 Worker 2×1개 + 챗봇 검색 2개로 **상시 앱 풀 예산은 29개**다. Python 풀은 max_overflow=0이며 일회성 검색 백필 실행 시 별도 최대 2개가 추가된다. 관리자 도구·별도 작업·배포 중복 프로세스는 별도로 계산하고 replica/풀 변경 시 전체 예산을 재평가한다. DB 최대 181에서 예약 5를 제외한 일반 상한 176과 앱 풀 상한을 구분하며 현재 임계값·실측 근거는 `deploy/RDS_BACKUP_MONITORING.md`를 따른다.
+- 로컬과 운영 PostgreSQL은 `pgvector/pgvector:0.8.2-pg16` 이미지를 사용한다. 운영 PostgreSQL은 전용 GCP VM에서 실행하며 최대 연결은 100개다. API 두 대의 Hikari 풀, Worker·색인, 관리자 도구와 배포 중복 프로세스를 함께 세어 전체 연결 예산을 확인한다. 로컬 이미지의 가변 `latest` 태그 사용을 피하고 운영 엔진·확장 버전과의 호환성을 확인한다.
 - 로컬과 운영 Redis는 `redis:7.4.10-alpine3.21`로 고정한다. 운영 Redis는 호스트 포트를 열지 않고 비밀번호, 64MB `noeviction`, 비영속 정책을 유지한다. 이메일·휴대폰 인증 데이터는 모두 단기 상태이므로 재시작 시 초기화를 허용한다.
 - `main` 브랜치에 push되면 `.github/workflows/publish-image.yml`이 GHCR에 `ghcr.io/catchhole-soma/catchhole-backend-java:main`과 short SHA 태그를 발행한다.
-- API 자동 배포는 `main` push로 시작된 이미지 발행이 성공하고 publish run의 commit SHA가 현재 `main`일 때만 실행한다. 해당 SHA의 배포 파일과 `sha-<short-sha>` 이미지를 함께 사용하며, Workflow가 API 서버의 `api.env` 속 `BACKEND_IMAGE`를 해당 SHA로 갱신한다.
-- API 자동 배포와 챗봇 최초 설정은 같은 호스트의 `/opt/catchhole/.api-deploy.lock`을 공유한다. 환경 파일 읽기·수정부터 컨테이너 재생성과 health 확인까지 잠금을 유지해 이미지와 설정이 서로 덮어써지지 않게 한다. 잠금 파일은 배포 사용자 소유 0600으로 유지하며 실행 중 교체하거나 삭제하지 않는다.
+- AWS API 배포 workflow는 비활성화했다. GCP API 배포는 운영 절차에 따라 한 대씩 수행한다. 환경 파일 변경과 컨테이너 재생성은 같은 호스트에서 챗봇 최초 설정과 `/opt/catchhole/.api-deploy.lock`으로 직렬화한다. 잠금 파일은 배포 사용자 소유 0600으로 유지하며 실행 중 교체하거나 삭제하지 않는다.
 
 ### Package Structure
 
