@@ -8,7 +8,6 @@ import java.util.UUID;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenUsageRepository;
 import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenService;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenChargePolicy;
-import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenPurpose;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenUsageStatus;
 import org.monitoring.catchholebackend.domain.auth.security.MemberPrincipal;
 import org.monitoring.catchholebackend.domain.member.type.MemberStatus;
@@ -73,17 +72,13 @@ public class PaymentReviewServiceImpl implements PaymentReviewService {
         var rows = usageRepository.findSettledDebitsBefore(
                 memberId, AiTokenUsageStatus.SETTLED, AiTokenChargePolicy.servicePaid().version(),
                 before.usedAt(), before.id(), PageRequest.of(0, HISTORY_PAGE_SIZE + 1));
-        var debits = rows.stream().limit(HISTORY_PAGE_SIZE)
-                .map(row -> new PaymentReviewHistoryResponse.Debit(
-                        row.getId(), row.getUsedAt().toString(), description(row.getPurpose()),
-                        row.getChargedTokens().stripTrailingZeros().toPlainString()))
-                .toList();
+        var page = rows.subList(0, Math.min(rows.size(), HISTORY_PAGE_SIZE));
         String nextCursor = null;
         if (rows.size() > HISTORY_PAGE_SIZE) {
-            var last = rows.get(HISTORY_PAGE_SIZE - 1);
+            var last = page.getLast();
             nextCursor = last.getUsedAt() + "," + last.getId();
         }
-        return new PaymentReviewHistoryResponse(balance.stripTrailingZeros().toPlainString(), debits, nextCursor);
+        return mapper.toHistoryResponse(balance, page, nextCursor);
     }
 
     private static DebitCursor parseCursor(String cursor) {
@@ -100,21 +95,6 @@ public class PaymentReviewServiceImpl implements PaymentReviewService {
         } catch (DateTimeParseException | IllegalArgumentException e) {
             throw new AppException(CommonErrorCode.REQUEST_INVALID_ARGUMENT);
         }
-    }
-
-    private static String description(AiTokenPurpose purpose) {
-        return switch (purpose) {
-            case VALIDATION_PLANNER, VALIDATION_RELATED_SELECTION, VALIDATION_COVERAGE,
-                    VALIDATION_JUDGE, VALIDATION_TYPO, VALIDATION_QUERY_EMBEDDING,
-                    VALIDATION_INDEX_EMBEDDING -> "원고 오류 검사";
-            case CHAT_INTERPRETATION, CHAT_ANSWER, CHAT_QUERY_EMBEDDING -> "AI 대화";
-            case RELATIONSHIP_EXTRACTION, RELATIONSHIP_COMPARISON -> "관계 분석";
-            case SETTING_EXTRACTION, SUBJECT_RESOLUTION, CHUNK_EMBEDDING -> "설정 추출";
-            case WORLD_SETTING_EXTRACTION, WORLD_SETTING_SUBJECT_RESOLUTION -> "세계관 설정 추출";
-            case WORLD_SETTING_COMPARISON -> "세계관 설정 비교";
-            case CHARACTER_FACT_COMPARISON -> "캐릭터 설정 비교";
-            case OPERATIONAL_BACKFILL -> "설정 갱신";
-        };
     }
 
     private record DebitCursor(LocalDateTime usedAt, UUID id) {}
