@@ -7,7 +7,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.UUID;
+import org.monitoring.catchholebackend.domain.analysis.entity.AnalysisJob;
+import org.monitoring.catchholebackend.domain.analysis.repository.AnalysisJobRepository;
+import org.monitoring.catchholebackend.domain.analysis.type.AnalysisJobType;
+import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenAccount;
+import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenUsage;
+import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenAccountRepository;
+import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenUsageRepository;
+import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenPurpose;
+import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenUsageOutcome;
+import org.monitoring.catchholebackend.domain.work.entity.Work;
+import org.monitoring.catchholebackend.domain.work.repository.WorkRepository;
+import org.monitoring.catchholebackend.domain.work.type.WorkGenre;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +34,7 @@ import org.monitoring.catchholebackend.global.config.paymentreview.PaymentReview
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
@@ -35,6 +50,11 @@ class PaymentReviewIntegrationTest {
     @Autowired MemberRepository members;
     @Autowired JwtTokenProvider tokens;
     @Autowired PaymentReviewProperties properties;
+    @Autowired WorkRepository works;
+    @Autowired AnalysisJobRepository jobs;
+    @Autowired AiTokenAccountRepository accounts;
+    @Autowired AiTokenUsageRepository usages;
+    @Autowired JdbcTemplate jdbc;
     Member reviewer;
     Member regular;
     String reviewerToken;
@@ -55,7 +75,7 @@ class PaymentReviewIntegrationTest {
     @Test
     @DisplayName("비로그인과 위조 토큰으로 접근 여부 및 원문을 읽을 수 없다")
     void anonymousAndForgedTokensAreRejected() throws Exception {
-        for (String endpoint : new String[] {"access", "page"}) {
+        for (String endpoint : new String[] {"access", "page", "history"}) {
             mvc.perform(get("/api/v1/payment-reviews/" + endpoint)).andExpect(status().isUnauthorized());
             mvc.perform(get("/api/v1/payment-reviews/" + endpoint).header("Authorization", "Bearer forged"))
                     .andExpect(status().isUnauthorized());
@@ -71,6 +91,100 @@ class PaymentReviewIntegrationTest {
                         .header("Authorization", "Bearer " + regularToken))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.error.code").value("AUTH_FORBIDDEN"))
                 .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    @DisplayName("거래내역은 현재 계정의 가용 잔액과 확정 차감만 반환한다")
+    void historyShowsOnlyCurrentMembersSettledDebits() throws Exception {
+        var job = newHistoryJob(reviewer);
+        var account = AiTokenAccount.create(reviewer, 2_000_000);
+        account.reserve(500);
+        account.settle(500, 250);
+        account.reserve(100);
+        accounts.saveAndFlush(account);
+        var debit = reserve(job, AiTokenPurpose.SETTING_EXTRACTION);
+        debit.settle(200, 0, 50, AiTokenUsageOutcome.SUCCESS);
+        usages.saveAndFlush(debit);
+        usages.saveAndFlush(reserve(job, AiTokenPurpose.SETTING_EXTRACTION));
+        var zeroDebit = reserve(job, AiTokenPurpose.SETTING_EXTRACTION);
+        zeroDebit.settle(0, 0, 0, AiTokenUsageOutcome.SUCCESS);
+        usages.saveAndFlush(zeroDebit);
+        var otherDebit = reserve(newHistoryJob(regular), AiTokenPurpose.SETTING_EXTRACTION);
+        otherDebit.settle(400, 0, 0, AiTokenUsageOutcome.SUCCESS);
+        usages.saveAndFlush(otherDebit);
+
+        mvc.perform(get("/api/v1/payment-reviews/history").param("memberId", regular.getId().toString())
+                        .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.data.remainingTokens").value("1999650"))
+                .andExpect(jsonPath("$.data.debits.length()").value(1))
+                .andExpect(jsonPath("$.data.debits[0].id").value(debit.getRequestId().toString()))
+                .andExpect(jsonPath("$.data.debits[0].description").value("설정 추출"))
+                .andExpect(jsonPath("$.data.debits[0].chargedTokens").value("250"))
+                .andExpect(jsonPath("$.data.debits[0].usedAt").isNotEmpty())
+                .andExpect(jsonPath("$.data.debits[0].modelName").doesNotExist())
+                .andExpect(jsonPath("$.data.nextCursor").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("허용되지 않은 회원은 거래내역을 조회할 수 없다")
+    void regularMemberCannotReadHistory() throws Exception {
+        mvc.perform(get("/api/v1/payment-reviews/history").param("memberId", reviewer.getId().toString())
+                        .header("Authorization", "Bearer " + regularToken))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    @DisplayName("이용 시각이 같은 내역도 커서로 누락이나 중복 없이 조회한다")
+    void historyPagesByDateAndId() throws Exception {
+        var job = newHistoryJob(reviewer);
+        for (int index = 0; index < 21; index++) {
+            var debit = reserve(job, AiTokenPurpose.SETTING_EXTRACTION);
+            debit.settle(10, 0, 0, AiTokenUsageOutcome.SUCCESS);
+            usages.save(debit);
+        }
+        usages.flush();
+        jdbc.update("update ai_token_usages set created_at = ? where member_id = ?",
+                LocalDateTime.of(2026, 12, 4, 14, 30), reviewer.getId());
+
+        var firstResult = mvc.perform(get("/api/v1/payment-reviews/history")
+                        .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.debits.length()").value(20))
+                .andReturn();
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var first = mapper.readTree(firstResult.getResponse().getContentAsString()).path("data");
+        var cursor = first.path("nextCursor").asText();
+        assertThat(cursor).isNotBlank();
+        var secondResult = mvc.perform(get("/api/v1/payment-reviews/history").param("cursor", cursor)
+                        .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.debits.length()").value(1))
+                .andExpect(jsonPath("$.data.nextCursor").doesNotExist())
+                .andReturn();
+        var finalId = mapper.readTree(secondResult.getResponse().getContentAsString())
+                .path("data").path("debits").get(0).path("id").asText();
+        assertThat(first.path("debits").findValuesAsText("id")).doesNotContain(finalId);
+    }
+
+    @Test
+    @DisplayName("잘못된 커서는 400으로 거절한다")
+    void invalidHistoryCursorIsRejected() throws Exception {
+        for (String cursor : new String[] {"invalid", "+999999999-12-04T14:00:00,00000000-0000-0000-0000-000000000000"}) {
+            mvc.perform(get("/api/v1/payment-reviews/history").param("cursor", cursor)
+                            .header("Authorization", "Bearer " + reviewerToken))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    private AnalysisJob newHistoryJob(Member member) {
+        var work = works.save(Work.create(member, "거래내역 검증 작품", WorkGenre.FANTASY, null));
+        return jobs.saveAndFlush(AnalysisJob.create(work, null, null, AnalysisJobType.SETTING_EXTRACTION));
+    }
+
+    private AiTokenUsage reserve(AnalysisJob job, AiTokenPurpose purpose) {
+        return AiTokenUsage.reserve(UUID.randomUUID(), job, purpose, 1, "gpt-6-sol", 500);
     }
 
     @Test

@@ -5,16 +5,46 @@ import jakarta.persistence.LockModeType;
 import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenUsage;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenPurpose;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenUsageStatus;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface AiTokenUsageRepository extends JpaRepository<AiTokenUsage, UUID> {
+    interface SettledDebit {
+        UUID getId();
+        LocalDateTime getUsedAt();
+        AiTokenPurpose getPurpose();
+        BigDecimal getChargedTokens();
+    }
+
+    @Query("""
+            select usage.requestId as id, usage.createdAt as usedAt,
+                   usage.purpose as purpose, usage.chargedTokens as chargedTokens
+            from AiTokenUsage usage
+            where usage.member.id = :memberId
+              and usage.status = :status
+              and usage.chargedTokens > 0
+              and usage.chargePolicyVersion <> :servicePaidPolicy
+              and (usage.createdAt < :beforeDate
+                   or (usage.createdAt = :beforeDate and usage.requestId < :beforeId))
+            order by usage.createdAt desc, usage.requestId desc
+            """)
+    List<SettledDebit> findSettledDebitsBefore(
+            @Param("memberId") Long memberId,
+            @Param("status") AiTokenUsageStatus status,
+            @Param("servicePaidPolicy") String servicePaidPolicy,
+            @Param("beforeDate") LocalDateTime beforeDate,
+            @Param("beforeId") UUID beforeId,
+            Pageable pageable);
+
     List<AiTokenUsage> findAllByAnalysisJobId(UUID analysisJobId);
 
     List<AiTokenUsage> findAllByValidationJobId(UUID validationJobId);
