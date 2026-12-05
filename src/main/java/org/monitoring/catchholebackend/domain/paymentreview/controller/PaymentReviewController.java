@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.monitoring.catchholebackend.domain.auth.security.MemberPrincipal;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewAccessResponse;
+import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewHistoryResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewPageResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.mapper.PaymentReviewMapper;
 import org.monitoring.catchholebackend.domain.paymentreview.service.PaymentReviewService;
@@ -22,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -58,5 +60,21 @@ public class PaymentReviewController {
             @Parameter(hidden = true) @AuthenticationPrincipal MemberPrincipal member) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(CommonResponse.success(service.getPage(member)));
+    }
+
+    @GetMapping("/history")
+    @Operation(operationId = "getPaymentReviewHistory", summary = "결제 심사 거래내역 조회",
+            description = "현재 심사 회원의 가용 토큰과 확정 차감을 최신순으로 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "거래내역 조회 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 커서", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "인증 실패", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "허용되지 않은 회원 또는 비활성 기능", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class)))
+    })
+    public ResponseEntity<CommonResponse<PaymentReviewHistoryResponse>> history(
+            @Parameter(hidden = true) @AuthenticationPrincipal MemberPrincipal member,
+            @Parameter(description = "이전 응답의 nextCursor") @RequestParam(required = false) String cursor) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(CommonResponse.success(service.getHistory(member, cursor)));
     }
 }
