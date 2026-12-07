@@ -119,4 +119,8 @@ public class AiTokenAccount extends BaseEntity {
         grantedTokens = grantedTokens.add(BigDecimal.valueOf(tokens));
         percentBasisTokens = remainingTokens();
     }
+
+    public void expire(BigDecimal unusedPaidTokens) {
+        grantedTokens = grantedTokens.subtract(unusedPaidTokens);
+    }
 }

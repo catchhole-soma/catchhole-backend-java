@@ -1,6 +1,8 @@
 package org.monitoring.catchholebackend.domain.aitoken.entity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -9,8 +11,11 @@ import jakarta.persistence.ForeignKey;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -104,6 +109,12 @@ public class AiTokenUsage extends BaseEntity {
 
     @Column(name = "reserved_charge", nullable = false, precision = 22, scale = 2, updatable = false)
     private BigDecimal reservedCharge;
+
+    @ElementCollection
+    @CollectionTable(name = "ai_token_paid_reservations", joinColumns = @JoinColumn(name = "request_id"))
+    @MapKeyColumn(name = "payment_id", length = 39)
+    @Column(name = "reserved_tokens", nullable = false, precision = 22, scale = 2)
+    private Map<String, BigDecimal> paidReservations = new HashMap<>();
 
     @Column(name = "charged_tokens", precision = 22, scale = 2)
     private BigDecimal chargedTokens;

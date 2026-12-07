@@ -5,7 +5,7 @@ import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.monitoring.catchholebackend.domain.aitoken.entity.*;
 import org.monitoring.catchholebackend.domain.aitoken.repository.*;
-import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenService;
+import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenBalanceService;
 import org.monitoring.catchholebackend.domain.aitoken.type.*;
 import org.monitoring.catchholebackend.domain.validation.dto.ValidationExecutionContract.*;
 import org.monitoring.catchholebackend.domain.validation.entity.ValidationJob;
@@ -22,8 +22,7 @@ public class ValidationUsageServiceImpl implements ValidationUsageService {
     private final ValidationExecutionAccess access;
     private final org.monitoring.catchholebackend.domain.validation.mapper.ValidationExecutionMapper mapper;
     private final AiTokenUsageRepository usages;
-    private final AiTokenAccountRepository accounts;
-    private final AiTokenService accountService;
+    private final AiTokenBalanceService balance;
     private final org.monitoring.catchholebackend.domain.validation.mapper.ValidationDataMapper sources;
     private final org.monitoring.catchholebackend.domain.validation.processor.ValidationSourceManifests sourceManifests;
 
@@ -57,7 +56,7 @@ public class ValidationUsageServiceImpl implements ValidationUsageService {
         var usage=AiTokenUsage.reserveValidation(command.requestId(),job,role.purpose(),command.model(),command.reservedTokens());
         usage.bindValidationCallInput(callInput);
         // A service-paid call (INDEX_EMBEDDING) holds nothing on the author's account.
-        if(!usage.isServicePaid())account(job).reserve(usage.getReservedCharge());
+        if(!usage.isServicePaid())balance.reserveUsage(usage);
         usages.save(usage);return view(usage);
     }
     /**
@@ -86,17 +85,17 @@ public class ValidationUsageServiceImpl implements ValidationUsageService {
             } else {
                 var held=usage.getStatus()==AiTokenUsageStatus.RESERVED?usage.getReservedCharge():BigDecimal.ZERO;
                 usage.settleValidation(command.inputTokens(),command.cachedInputTokens(),command.outputTokens(),command.outcome());
-                account(job).settle(held,usage.getChargedTokens());
+                balance.settleUsage(usage, held);
             }
         } else if(command.kind()==UsageKind.RELEASE) {
             if(command.inputTokens()!=null||command.cachedInputTokens()!=null||command.outputTokens()!=null||command.outcome()!=null)throw error(VALIDATION_RESULT_INVALID);
             if(usage.getStatus()==AiTokenUsageStatus.RESERVED) {
                 // RELEASE certifies the provider was never called. Lost/ambiguous responses use UNKNOWN.
-                access.require(job,lease,command.scope());account(job).release(usage.getReservedCharge());usage.release(AiTokenUsageOutcome.USAGE_UNAVAILABLE);
+                access.require(job,lease,command.scope());balance.releaseUsage(usage);usage.release(AiTokenUsageOutcome.USAGE_UNAVAILABLE);
             } else if(usage.getStatus()!=AiTokenUsageStatus.RELEASED)throw error(VALIDATION_PUBLICATION_CONFLICT);
         } else {
             if(command.inputTokens()!=null||command.cachedInputTokens()!=null||command.outputTokens()!=null||command.outcome()!=null)throw error(VALIDATION_RESULT_INVALID);
-            if(usage.getStatus()==AiTokenUsageStatus.RESERVED) {account(job).release(usage.getReservedCharge());usage.markValidationUnknown(AiTokenUsageOutcome.USAGE_UNAVAILABLE);}
+            if(usage.getStatus()==AiTokenUsageStatus.RESERVED) {balance.releaseUsage(usage);usage.markValidationUnknown(AiTokenUsageOutcome.USAGE_UNAVAILABLE);}
             else if(usage.getStatus()!=AiTokenUsageStatus.UNKNOWN)throw error(VALIDATION_PUBLICATION_CONFLICT);
         }
         return view(usage);
@@ -104,7 +103,7 @@ public class ValidationUsageServiceImpl implements ValidationUsageService {
     /** Called only after Work -> Job has been locked, including invalidation and physical-purge admission. */
     @Transactional public void releaseReservedValidationUsage(ValidationJob job,AiTokenUsageOutcome reason) {
         for(var u:usages.findAllByValidationJobId(job.getId()))if(u.getStatus()==AiTokenUsageStatus.RESERVED) {
-            account(job).release(u.getReservedCharge());u.markValidationUnknown(reason);
+            balance.releaseUsage(u);u.markValidationUnknown(reason);
         }
     }
     /**
@@ -122,10 +121,6 @@ public class ValidationUsageServiceImpl implements ValidationUsageService {
     private void owned(AiTokenUsage u,ValidationJob job,UUID lease,Scope scope) {
         if(scope==null||scope.contractVersion()!=1||u.getValidationJob()==null||!u.getValidationJob().getId().equals(job.getId())||lease==null||!lease.equals(u.getValidationLeaseToken())
                 ||!Objects.equals(u.getValidationGeneration(),scope.generation())||!job.getReport().getId().equals(scope.reportId())||!job.getInputDigest().equals(scope.inputDigest()))throw error(VALIDATION_LEASE_CONFLICT);
-    }
-    private AiTokenAccount account(ValidationJob job) {
-        Long member=job.getReport().getMember().getId();var a=accounts.findByMemberId(member).orElse(null);
-        if(a==null) {accountService.getUsage(member);a=accounts.findByMemberId(member).orElseThrow();}return a;
     }
     private Map<String,Object> view(AiTokenUsage u) {
         var m=new LinkedHashMap<String,Object>();m.put("requestId",u.getRequestId());m.put("role",u.getPurpose().name().substring("VALIDATION_".length()));

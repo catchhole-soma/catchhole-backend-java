@@ -1,6 +1,6 @@
-# GH441 심사 회원 전용 결제 화면 API
+# 심사 회원 전용 결제 화면과 유료 충전 API
 
-프론트의 상품·PG 결제창을 지정된 일반 회원에게만 공개한다. [이슈 #441](https://github.com/catchhole-soma/catchhole-backend-java/issues/441). 실결제 승인, 주문/지급/환불 원장, DB migration, 새 회원 역할은 추가하지 않는다.
+상품 안내와 PG 결제창을 지정된 회원에게 공개하고 서버에서 검증한 카드 승인을 토큰으로 지급한다. [이슈 #441](https://github.com/catchhole-soma/catchhole-backend-java/issues/441), [이슈 #449](https://github.com/catchhole-soma/catchhole-backend-java/issues/449).
 
 ## 서버 접근 계약
 
@@ -8,7 +8,9 @@
 - `GET /api/v1/payment-reviews/page`: 매 요청마다 허용 여부를 확인하고 결제창 설정과 구매조건·이용약관·개인정보처리방침 Markdown을 반환한다. 미허용은 403, 비로그인/비활성 회원은 기존 JWT 인증의 401이다.
 - 현재 회원 번호는 기존 JWT 서명 검증→DB 활성 상태 확인으로 얻는다. 쿼리·헤더의 임의 memberId, 이메일, ADMIN 역할은 권한을 부여하지 않는다.
 - 두 성공 응답은 `Cache-Control: no-store`. 일반 회원에게 원문이나 채널 값을 내리지 않는다. 프론트의 메뉴·페이지 가드 외에 서버 자료 API도 검증한다.
-- `GET /api/v1/payment-reviews/history`: 심사 회원의 현재 가용 토큰과 확정 차감 내역을 반환한다. 기존 AI 토큰 계정 조회와 동일한 잔액을 쓰고, 현재 회원의 양수 확정 차감만 이용 요청 시각·요청 ID의 내림차순으로 20건씩 조회한다. 예약, 0 토큰 사용, 서비스 부담 사용은 포함하지 않는다. 잔액·차감량은 정확한 십진 문자열이며, 차감에는 모델명이나 원문을 반환하지 않는다. `nextCursor`를 전달해 이전 내역을 조회하며 잘못된 커서는 400이다. 유료 충전 이력은 #449의 주문·구매 데이터에 연결한다.
+- `GET /api/v1/payment-reviews/history`는 현재 가용 토큰과 확정 차감 내역을 반환한다. 현재 회원의 양수 확정 차감을 이용 요청 시각과 요청 ID 내림차순으로 20건씩 조회한다.
+- `GET /api/v1/payment-reviews/history/top-ups`는 본인 카드 충전의 승인 일시·상품·결제 금액·충전량·사용기한·미사용 소멸량을 반환한다. 두 내역 모두 `nextCursor`로 이어서 조회하고 잘못된 커서에는 400을 반환한다. 잔액, 차감량, 소멸량은 정확한 십진 문자열이다.
+- `POST /api/v1/payment-reviews/top-ups`는 서버 상품표를 사용해 현재 회원의 주문을 만든다. `POST /api/v1/payment-reviews/top-ups/{paymentId}/confirm`은 회원 소유권과 PortOne의 LIVE 카드 승인을 확인한 뒤 한 번만 지급한다. 복귀가 유실되어도 미확정 주문을 주기적으로 재조회한다.
 - 프론트는 로그인 세대별 Query, 직접 주소 차단, 결제창 직전 재조회와 세대 확인을 적용한다. 이미 내려받은 공개 SDK 식별값을 비밀값/승인 권한으로 간주하지 않으며 이미 열린 외부 PG 창을 회수하는 API는 아니다.
 
 ## 설정과 배포
@@ -19,8 +21,11 @@
 | `PAYMENT_REVIEW_MEMBER_IDS` | 빈 목록 | 같은 위치, 쉼표 구분 실제 회원 번호 |
 | `PAYMENT_REVIEW_STORE_ID` | 빈 문자열 | PortOne 공개 상점 식별값 |
 | `PAYMENT_REVIEW_CHANNEL_KEY` | 빈 문자열 | 콘솔에서 TEST/이니시스 V2/INIpayTest임을 확인한 공개 채널 키 |
+| `PAYMENT_REVIEW_CHECKOUT_ENABLED` | false | 검증 결제창 활성화 |
+| `PAYMENT_REVIEW_CHECKOUT_CHANNEL_KEY` | 빈 문자열 | 승인된 LIVE 이니시스 V2 채널 공개 키 |
+| `PAYMENT_REVIEW_PORT_ONE_API_SECRET` | 빈 문자열 | 서버 결제 조회용 PortOne API secret |
 
-설정은 local/prod 공통이며 Worker에는 추가하지 않는다. 설정 변경 뒤 API 재시작/재배포가 필요하다. 기능 OFF·빈 목록이면 모두 거절하며 채널 누락은 ready=false다. ready는 문자열 설정의 존재만 뜻하고 PG 승인/심사 통과를 의미하지 않는다. 실채널 연결·결제 승인은 이 작업의 범위가 아니다. API secret/signkey/비밀번호는 이 설정에 넣지 않는다.
+설정 변경 뒤 API를 재시작한다. 기능 OFF나 빈 목록은 접근을 거절한다. `ready`는 기존 TEST 창의 준비 여부, `verifiedCheckout`는 서버 검증 결제창의 구성 여부다. 실제 채널은 PortOne 콘솔에서 확인하고 API secret은 서버 비밀값으로만 주입한다. 자동 환불과 PG에서 별도로 일어난 취소 반영은 출시 전 남은 작업이다.
 
 백엔드 PR을 먼저 반영하고, 심사용 일반 계정을 정상 가입 절차로 준비한 뒤 해당 회원 번호를 등록한다. 프론트 `VITE_PAYMENT_REVIEW_ENABLED=true`도 필요하다. 프론트만 먼저 배포되거나 서버가 실패하면 접근을 열지 않는다. 운영 계정 생성·허용 목록 적용·배포는 별도이며 이번 구현에서 수행하지 않았다.
 
@@ -30,7 +35,7 @@
 
 `/billing/terms`, `/billing/privacy`는 심사 계정만 접근한다. 기존 공개 `/terms`, `/privacy`와 회원가입의 `legal_documents`/`member_legal_records`는 변경하지 않는다. 가짜 문서 버전·시행일을 만들지 않는다. 실제 유료 출시 전 개정 공지·게시와 구매 동의 원장 구현을 진행한다.
 
-확정 상품: 기본 2,900원/400만, 더블 4,900원/800만 캐치홀 토큰(VAT 포함). 구매별 12개월, 무료 우선·유료분 만료순 사용, 남은 유료분 비례 환불과 3영업일 내 조치는 후속 실제 결제 구현의 요구사항이다.
+확정 상품은 기본 2,900원/400만, 더블 4,900원/800만 캐치홀 토큰(VAT 포함)이다. KST 결제일부터 1년 뒤 미사용분은 가용 잔액에서 제외한다. 무료분을 먼저 사용하고 유료분은 만료 임박 순으로 차감한다. 남은 유료분 비례 환불과 3영업일 내 조치는 후속 환불 기능의 요구사항이다.
 
 ## 검증
 
