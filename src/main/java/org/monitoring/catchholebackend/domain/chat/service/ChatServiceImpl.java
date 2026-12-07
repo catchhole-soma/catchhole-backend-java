@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.monitoring.catchholebackend.domain.aitoken.entity.*;
 import org.monitoring.catchholebackend.domain.aitoken.repository.*;
+import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenBalance;
 import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenService;
 import org.monitoring.catchholebackend.domain.aitoken.type.*;
 import org.monitoring.catchholebackend.domain.chat.dto.ChatContract.*;
@@ -42,7 +43,7 @@ public class ChatServiceImpl implements ChatService {
     private final WorkRepository works;
     private final MemberRepository members;
     private final AiTokenUsageRepository usages;
-    private final AiTokenAccountRepository accounts;
+    private final AiTokenBalance balance;
     private final AiTokenService tokenService;
     private final ChatProperties properties;
     private final ChatCapability capability;
@@ -212,7 +213,7 @@ public class ChatServiceImpl implements ChatService {
                         request.purpose(),
                         request.model(),
                         request.reservedTokens());
-        if (!run.operational()) account(run).reserve(usage.getReservedCharge());
+        if (!run.operational()) balance.reserve(usage);
         run.allocate(request.reservedTokens());
         return mapper.call(usages.save(usage));
     }
@@ -250,7 +251,7 @@ public class ChatServiceImpl implements ChatService {
                         request.cachedInputTokens(),
                         request.outputTokens(),
                         request.outcome());
-                if (!run.operational()) account(run).settle(held, u.getChargedTokens());
+                if (!run.operational()) balance.settle(u, held);
             }
         } else {
             if (request.inputTokens() != null
@@ -259,7 +260,7 @@ public class ChatServiceImpl implements ChatService {
                     || request.outcome() != null) throw new AppException(REQUEST_VALIDATION_FAILED);
             if (request.kind() == ReportKind.RELEASE) {
                 if (u.getStatus() == AiTokenUsageStatus.RESERVED) {
-                    if (!run.operational()) account(run).release(u.getReservedCharge());
+                    if (!run.operational()) balance.release(u);
                     u.release(AiTokenUsageOutcome.USAGE_UNAVAILABLE);
                 } else if (u.getStatus() != AiTokenUsageStatus.RELEASED)
                     throw new AppException(CHAT_CONFLICT);
@@ -319,7 +320,7 @@ public class ChatServiceImpl implements ChatService {
         for (var r : runs.findAllByWorkId(workId)) {
             for (var u : usages.findAllByChatRunId(r.getId()))
                 if (u.getStatus() == AiTokenUsageStatus.RESERVED) {
-                    if (!r.operational()) account(r).release(u.getReservedCharge());
+                    if (!r.operational()) balance.release(u);
                     u.markChatUnknown();
                 }
             r.invalidate();
@@ -415,7 +416,7 @@ public class ChatServiceImpl implements ChatService {
         if (!Instant.now().isBefore(r.getUsageDeadline())) {
             for (var u : usages.findAllByChatRunId(r.getId()))
                 if (u.getStatus() == AiTokenUsageStatus.RESERVED) {
-                    if (!r.operational()) account(r).release(u.getReservedCharge());
+                    if (!r.operational()) balance.release(u);
                     u.markChatUnknown();
                 }
             if (!pending(r)) r.settlementComplete();
@@ -437,10 +438,6 @@ public class ChatServiceImpl implements ChatService {
         Instant deadline = Instant.now().plus(properties.executionTimeout());
         return ChatRun.create(
                 w, q, deadline, deadline.plus(properties.usageGrace()), budget, actor, policy);
-    }
-
-    private AiTokenAccount account(ChatRun r) {
-        return accounts.findByMemberId(r.getWork().getMember().getId()).orElseThrow();
     }
 
     private boolean pending(ChatRun r) {

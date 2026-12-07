@@ -15,6 +15,8 @@ public record PaymentReviewPageResponse(
         @Schema(description = "심사 상품에 적용할 이용약관 Markdown 원문. 기존 회원 가입 동의 문서를 대체하지 않습니다.", requiredMode = Schema.RequiredMode.REQUIRED)
         String terms,
         @Schema(description = "심사 상품에 적용할 개인정보처리방침 Markdown 원문", requiredMode = Schema.RequiredMode.REQUIRED)
-        String privacy
+        String privacy,
+        @Schema(description = "사용량 지급과 연결된 실연동 주문을 서버에서 발급할지 여부")
+        boolean verifiedCheckout
 ) {
 }

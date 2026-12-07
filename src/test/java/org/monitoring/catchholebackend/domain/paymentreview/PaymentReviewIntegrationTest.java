@@ -3,12 +3,18 @@ package org.monitoring.catchholebackend.domain.paymentreview;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.monitoring.catchholebackend.domain.analysis.entity.AnalysisJob;
@@ -18,6 +24,7 @@ import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenAccount;
 import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenUsage;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenAccountRepository;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenUsageRepository;
+import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenBalance;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenPurpose;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenUsageOutcome;
 import org.monitoring.catchholebackend.domain.work.entity.Work;
@@ -31,12 +38,19 @@ import org.monitoring.catchholebackend.domain.member.entity.Member;
 import org.monitoring.catchholebackend.domain.member.repository.MemberRepository;
 import org.monitoring.catchholebackend.domain.member.type.MemberRole;
 import org.monitoring.catchholebackend.domain.member.type.MemberStatus;
+import org.monitoring.catchholebackend.domain.paymentreview.client.PortOnePaymentClient;
+import org.monitoring.catchholebackend.domain.paymentreview.client.PortOnePaymentClient.PaidReceipt;
+import org.monitoring.catchholebackend.domain.paymentreview.entity.PaymentTopUp;
+import org.monitoring.catchholebackend.domain.paymentreview.repository.PaymentTopUpRepository;
+import org.monitoring.catchholebackend.domain.paymentreview.service.PaymentTopUpService;
 import org.monitoring.catchholebackend.global.config.paymentreview.PaymentReviewProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +70,10 @@ class PaymentReviewIntegrationTest {
     @Autowired AiTokenAccountRepository accounts;
     @Autowired AiTokenUsageRepository usages;
     @Autowired JdbcTemplate jdbc;
+    @Autowired PaymentTopUpRepository topUps;
+    @Autowired PaymentTopUpService topUpService;
+    @Autowired AiTokenBalance balance;
+    @MockitoBean PortOnePaymentClient portOne;
     Member reviewer;
     Member regular;
     String reviewerToken;
@@ -71,6 +89,9 @@ class PaymentReviewIntegrationTest {
         properties.setMemberIds(Set.of(reviewer.getId()));
         properties.setStoreId("store-test-fixture");
         properties.setChannelKey("channel-key-test-fixture");
+        properties.setCheckoutEnabled(false);
+        properties.setCheckoutChannelKey("");
+        properties.setPortOneApiSecret("");
     }
 
     @Test
@@ -92,6 +113,143 @@ class PaymentReviewIntegrationTest {
                         .header("Authorization", "Bearer " + regularToken))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.error.code").value("AUTH_FORBIDDEN"))
                 .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    @DisplayName("심사 회원은 자기 계정의 확정 충전 내역을 조회할 수 있다")
+    void historyTopUpsIsProtectedAndEmptyBeforePayment() throws Exception {
+        mvc.perform(get("/api/v1/payment-reviews/history/top-ups")
+                        .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.data.topUps.length()").value(0));
+        mvc.perform(get("/api/v1/payment-reviews/history/top-ups")
+                        .header("Authorization", "Bearer " + regularToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("검증된 카드 결제만 한 번 지급되고 충전·차감·잔액에 동시에 반영된다")
+    void verifiedPaymentCreatesOneTopUpAndUpdatesBalance() throws Exception {
+        accounts.saveAndFlush(AiTokenAccount.create(reviewer, 0));
+        activateCheckout();
+        String id = placeBasicOrder();
+        when(portOne.lookupPaid(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
+
+        properties.setMemberIds(Set.of(reviewer.getId(), regular.getId()));
+        mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
+                        .header("Authorization", "Bearer " + regularToken))
+                .andExpect(status().isNotFound());
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
+                            .header("Authorization", "Bearer " + reviewerToken))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.data.credited").value(true));
+        }
+        verify(portOne).lookupPaid(id);
+        var debit = reserve(newHistoryJob(reviewer), AiTokenPurpose.SETTING_EXTRACTION);
+        balance.reserve(debit);
+        debit.settle(200, 0, 50, AiTokenUsageOutcome.SUCCESS);
+        balance.settle(debit, debit.getReservedCharge());
+        usages.saveAndFlush(debit);
+
+        mvc.perform(get("/api/v1/payment-reviews/history/top-ups")
+                        .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.topUps.length()").value(1))
+                .andExpect(jsonPath("$.data.topUps[0].amount").value(2900))
+                .andExpect(jsonPath("$.data.topUps[0].productName").value("기본 충전권"))
+                .andExpect(jsonPath("$.data.topUps[0].creditedTokens").value("4000000"));
+        mvc.perform(get("/api/v1/payment-reviews/history")
+                        .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.remainingTokens").value("3999750"))
+                .andExpect(jsonPath("$.data.debits[0].chargedTokens").value("250"));
+        assertThat(topUps.findById(id).orElseThrow().getRemainingTokens()).isEqualByComparingTo("3999750");
+    }
+
+    @Test
+    @DisplayName("미확인 승인·테스트 채널·위변조 금액에 사용량을 지급하지 않는다")
+    void unverifiedReceiptDoesNotCreateCredit() throws Exception {
+        activateCheckout();
+        String id = placeBasicOrder();
+        when(portOne.lookupPaid(id)).thenReturn(Optional.empty())
+                .thenReturn(Optional.of(receipt(id, "TEST", 2900)))
+                .thenReturn(Optional.of(receipt(id, "LIVE", 2800)));
+        mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
+                        .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.credited").value(false));
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
+                            .header("Authorization", "Bearer " + reviewerToken))
+                    .andExpect(status().isConflict());
+        }
+        assertThat(topUps.findById(id).orElseThrow().getPaidAt()).isNull();
+        assertThat(accounts.findById(reviewer.getId())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("브라우저 복귀가 없어도 조회 시점이 된 주문을 복구하고 중복 지급하지 않는다")
+    void recoversPaidOrderWhenBrowserDidNotReturn() throws Exception {
+        activateCheckout();
+        String id = placeBasicOrder();
+        var order = topUps.findById(id).orElseThrow();
+        var nextCheck = LocalDateTime.now(ZoneId.of("Asia/Seoul")).minusSeconds(1);
+        ReflectionTestUtils.setField(order, "nextCheckAt", nextCheck);
+        topUps.flush();
+        when(portOne.lookupPaid(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
+
+        topUpService.reconcilePendingOrders();
+        topUpService.reconcilePendingOrders();
+
+        verify(portOne).lookupPaid(id);
+        assertThat(order.getPaidAt()).isNotNull();
+        assertThat(order.getRemainingTokens()).isEqualByComparingTo("4000000");
+    }
+
+    @Test
+    @DisplayName("무료분과 만료가 빠른 유료분을 우선 예약하고, 만료된 예약의 미사용분은 소멸한다")
+    void freeFirstThenEarliestExpiryAndUnusedHoldExpires() {
+        var account = accounts.saveAndFlush(AiTokenAccount.create(reviewer, 100));
+        var now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+        var early = topUps.save(PaymentTopUp.order(reviewer.getId(), "store-test", "channel-key-test", "기본 충전권", 2900, 200, now.minusMonths(11)));
+        early.credit(now.minusMonths(11));
+        var later = topUps.save(PaymentTopUp.order(reviewer.getId(), "store-test", "channel-key-test", "기본 충전권", 2900, 300, now));
+        later.credit(now);
+        topUps.flush();
+        account.grant(500);
+        var debit = reserve(newHistoryJob(reviewer), AiTokenPurpose.SETTING_EXTRACTION);
+        balance.reserve(debit);
+        assertThat(debit.getPaidReservations()).hasSize(2);
+        assertThat(debit.getPaidReservations().get(early.getPaymentId())).isEqualByComparingTo("200");
+        assertThat(debit.getPaidReservations().get(later.getPaymentId())).isEqualByComparingTo("200");
+        ReflectionTestUtils.setField(early, "expiresAt", now.minusSeconds(1));
+        debit.settle(140, 0, 0, AiTokenUsageOutcome.SUCCESS);
+        balance.settle(debit, debit.getReservedCharge());
+        assertThat(early.getRemainingTokens()).isZero();
+        assertThat(early.getExpiredTokens()).isEqualByComparingTo("160");
+        assertThat(later.getRemainingTokens()).isEqualByComparingTo("300");
+        assertThat(account.remainingTokens()).isEqualByComparingTo("300");
+    }
+
+    private void activateCheckout() {
+        properties.setCheckoutEnabled(true);
+        properties.setCheckoutChannelKey("channel-key-live-fixture");
+        properties.setPortOneApiSecret("synthetic-fixture");
+    }
+
+    private String placeBasicOrder() throws Exception {
+        var result = mvc.perform(post("/api/v1/payment-reviews/top-ups")
+                        .header("Authorization", "Bearer " + reviewerToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"productId\":\"basic\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.amount").value(2900))
+                .andReturn();
+        return new com.fasterxml.jackson.databind.ObjectMapper().readTree(result.getResponse().getContentAsString())
+                .path("data").path("paymentId").asText();
+    }
+
+    private PaidReceipt receipt(String id, String mode, int amount) {
+        return new PaidReceipt(id, "store-test-fixture", "channel-key-live-fixture", mode,
+                "INICIS_V2", "V2", "KRW", "PaymentMethodCard", 0, amount, amount, 0, OffsetDateTime.now());
     }
 
     @Test

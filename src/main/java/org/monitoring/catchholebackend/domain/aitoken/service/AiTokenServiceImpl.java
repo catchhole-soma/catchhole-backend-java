@@ -16,13 +16,11 @@ import org.monitoring.catchholebackend.domain.aitoken.dto.response.AiTokenExtens
 import org.monitoring.catchholebackend.domain.aitoken.dto.response.AiTokenExtensionRequestResponse;
 import org.monitoring.catchholebackend.domain.aitoken.dto.response.AiTokenReservationResponse;
 import org.monitoring.catchholebackend.domain.aitoken.dto.response.AiTokenUsageResponse;
-import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenAccount;
 import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenExtensionRequest;
 import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenGrant;
 import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenUsage;
 import org.monitoring.catchholebackend.domain.aitoken.exception.AiTokenErrorCode;
 import org.monitoring.catchholebackend.domain.aitoken.mapper.AiTokenMapper;
-import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenAccountRepository;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenExtensionRequestRepository;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenGrantRepository;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenUsageRepository;
@@ -31,7 +29,7 @@ import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenChargePolicy;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenExtensionStatus;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenExtensionSource;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenFeedbackRewardOutcome;
-import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenGrantType;
+import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenAccount;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenPurpose;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenUsageStatus;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenUsageOutcome;
@@ -62,7 +60,7 @@ public class AiTokenServiceImpl implements AiTokenService {
     private static final int MAX_EXTENSION_FEEDBACK_LENGTH = 1000;
     private static final int MAX_REJECTION_REASON_LENGTH = 500;
 
-    private final AiTokenAccountRepository accountRepository;
+    private final AiTokenBalance balance;
     private final AiTokenExtensionRequestRepository extensionRequestRepository;
     private final AiTokenGrantRepository grantRepository;
     private final AiTokenUsageRepository usageRepository;
@@ -79,7 +77,7 @@ public class AiTokenServiceImpl implements AiTokenService {
     @Transactional
     public AiTokenUsageResponse getUsage(Long memberId) {
         return aiTokenMapper.toResponse(
-                getOrCreateAccount(memberId),
+                balance.account(memberId),
                 properties.contactEmail()
         );
     }
@@ -94,7 +92,7 @@ public class AiTokenServiceImpl implements AiTokenService {
         Member member = memberRepository.findByIdForUpdate(memberId)
                 .orElseThrow(() -> new AppException(MemberErrorCode.MEMBER_NOT_FOUND));
         member.validateActive();
-        getOrCreateAccount(memberId);
+        balance.account(memberId);
 
         AiTokenExtensionRequest pendingRequest = extensionRequestRepository
                 .findFirstByMemberIdAndStatusOrderByCreatedAtDesc(memberId, AiTokenExtensionStatus.PENDING)
@@ -127,7 +125,7 @@ public class AiTokenServiceImpl implements AiTokenService {
         Member member = memberRepository.findByIdForUpdate(memberId)
                 .orElseThrow(() -> new AppException(MemberErrorCode.MEMBER_NOT_FOUND));
         member.validateActive();
-        getOrCreateAccount(memberId);
+        balance.account(memberId);
 
         AiTokenExtensionRequest existingRewardRequest = extensionRequestRepository
                 .findFirstByMemberIdAndSource(
@@ -176,7 +174,7 @@ public class AiTokenServiceImpl implements AiTokenService {
                 requestPage.getContent().stream()
                         .map(request -> aiTokenMapper.toAdminResponse(
                                 request,
-                                getOrCreateAccount(request.getMember().getId())
+                                balance.account(request.getMember().getId())
                         ))
                         .toList()
         );
@@ -188,7 +186,7 @@ public class AiTokenServiceImpl implements AiTokenService {
         AiTokenExtensionRequest request = getExtensionRequestOrThrow(requestId);
         return aiTokenMapper.toAdminResponse(
                 request,
-                getOrCreateAccount(request.getMember().getId())
+                balance.account(request.getMember().getId())
         );
     }
 
@@ -197,7 +195,7 @@ public class AiTokenServiceImpl implements AiTokenService {
     public AiTokenExtensionAdminResponse approveExtensionRequest(Long reviewerMemberId, UUID requestId) {
         memberRepository.getByIdOrThrow(reviewerMemberId);
         AiTokenExtensionRequest request = getExtensionRequestForUpdate(requestId);
-        AiTokenAccount account = getOrCreateAccount(request.getMember().getId());
+        AiTokenAccount account = balance.account(request.getMember().getId());
         if (request.isApproved()) {
             return aiTokenMapper.toAdminResponse(request, account);
         }
@@ -230,7 +228,7 @@ public class AiTokenServiceImpl implements AiTokenService {
         String reason = normalizeRejectionReason(rejectRequest.reason());
         memberRepository.getByIdOrThrow(reviewerMemberId);
         AiTokenExtensionRequest request = getExtensionRequestForUpdate(requestId);
-        AiTokenAccount account = getOrCreateAccount(request.getMember().getId());
+        AiTokenAccount account = balance.account(request.getMember().getId());
         if (request.isRejected()) {
             return aiTokenMapper.toAdminResponse(request, account);
         }
@@ -257,7 +255,7 @@ public class AiTokenServiceImpl implements AiTokenService {
     private void ensureMinimumReservation(Long memberId, long minimumReservation) {
         // The worker chooses the model later. Only reject below every supported model's minimum;
         // the call-specific reservation still checks the actual policy under the account lock.
-        if (getOrCreateAccount(memberId).remainingTokens()
+        if (balance.account(memberId).remainingTokens()
                 .compareTo(AiTokenChargePolicy.minimumCharge(minimumReservation)) < 0) {
             throw new AppException(AiTokenErrorCode.AI_TOKEN_QUOTA_EXHAUSTED);
         }
@@ -301,7 +299,7 @@ public class AiTokenServiceImpl implements AiTokenService {
                 request.reservedTokens()
         );
         if (!usage.isServicePaid()) {
-            getOrCreateAccount(analysisJob.getWork().getMember().getId()).reserve(usage.getReservedCharge());
+            balance.reserve(usage);
         }
         usageRepository.save(usage);
         return aiTokenMapper.toResponse(usage);
@@ -353,9 +351,7 @@ public class AiTokenServiceImpl implements AiTokenService {
                 request.outcome()
         );
         if (!usage.isServicePaid()) {
-            getOrCreateAccount(usage.getMember().getId()).settle(
-                    unknownRelationshipUsage ? BigDecimal.ZERO : usage.getReservedCharge(),
-                    usage.getChargedTokens());
+            balance.settle(usage, unknownRelationshipUsage ? BigDecimal.ZERO : usage.getReservedCharge());
         }
         synchronizeTerminalJobTokenTotals(analysisJob);
     }
@@ -373,7 +369,7 @@ public class AiTokenServiceImpl implements AiTokenService {
             throw new AppException(AiTokenErrorCode.AI_TOKEN_RESERVATION_CONFLICT);
         }
         if (!usage.isServicePaid()) {
-            getOrCreateAccount(usage.getMember().getId()).release(usage.getReservedCharge());
+            balance.release(usage);
         }
         usage.release(request.outcome());
     }
@@ -389,7 +385,7 @@ public class AiTokenServiceImpl implements AiTokenService {
         usageRepository.findAllByAnalysisJobIdAndStatus(analysisJobId, AiTokenUsageStatus.RESERVED)
                 .forEach(usage -> {
                     if (!usage.isServicePaid()) {
-                        getOrCreateAccount(usage.getMember().getId()).release(usage.getReservedCharge());
+                        balance.release(usage);
                     }
                     usage.release(outcome);
                 });
@@ -402,29 +398,6 @@ public class AiTokenServiceImpl implements AiTokenService {
                 AiTokenUsageStatus.SETTLED
         );
         return new long[]{totals.getInputTokens(), totals.getOutputTokens()};
-    }
-
-    private AiTokenAccount getOrCreateAccount(Long memberId) {
-        AiTokenAccount account = accountRepository.findByMemberId(memberId).orElse(null);
-        if (account != null) {
-            return account;
-        }
-        Member member = memberRepository.findByIdForUpdate(memberId)
-                .orElseThrow(() -> new AppException(MemberErrorCode.MEMBER_NOT_FOUND));
-        account = accountRepository.findByMemberId(memberId).orElse(null);
-        if (account != null) {
-            return account;
-        }
-        AiTokenAccount created = accountRepository.save(AiTokenAccount.create(member, properties.defaultGrant()));
-        if (properties.defaultGrant() > 0) {
-            grantRepository.save(AiTokenGrant.create(
-                    member,
-                    properties.defaultGrant(),
-                    AiTokenGrantType.DEFAULT,
-                    "기본 사용자 최초 지급"
-            ));
-        }
-        return created;
     }
 
     private AiTokenExtensionRequest getExtensionRequestOrThrow(UUID requestId) {

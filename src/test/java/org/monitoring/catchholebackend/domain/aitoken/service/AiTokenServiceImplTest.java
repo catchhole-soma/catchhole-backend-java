@@ -39,6 +39,7 @@ import org.monitoring.catchholebackend.domain.analysis.type.AnalysisJobStatus;
 import org.monitoring.catchholebackend.domain.analysis.type.AnalysisJobType;
 import org.monitoring.catchholebackend.domain.member.entity.Member;
 import org.monitoring.catchholebackend.domain.member.repository.MemberRepository;
+import org.monitoring.catchholebackend.domain.paymentreview.repository.PaymentTopUpRepository;
 import org.monitoring.catchholebackend.domain.work.entity.Work;
 import org.monitoring.catchholebackend.global.config.ai.AiTokenProperties;
 import org.monitoring.catchholebackend.global.exception.AppException;
@@ -79,9 +80,12 @@ class AiTokenServiceImplTest {
             ledger.put(usage.getRequestId(), usage);
             return usage;
         });
-        service = new AiTokenServiceImpl(accounts, mock(AiTokenExtensionRequestRepository.class),
+        var tokenProperties = new AiTokenProperties(4_000_000, "team@example.test", 4256, 2256);
+        var balance = new AiTokenBalance(accounts, mock(AiTokenGrantRepository.class), mock(MemberRepository.class),
+                mock(PaymentTopUpRepository.class), tokenProperties);
+        service = new AiTokenServiceImpl(balance, mock(AiTokenExtensionRequestRepository.class),
                 mock(AiTokenGrantRepository.class), usages, jobs, leases, mock(MemberRepository.class),
-                new AiTokenProperties(4_000_000, "team@example.test", 4256, 2256), new AiTokenMapper());
+                tokenProperties, new AiTokenMapper());
     }
 
     @Test

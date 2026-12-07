@@ -1,12 +1,16 @@
 package org.monitoring.catchholebackend.domain.paymentreview.mapper;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenUsageRepository.SettledDebit;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenPurpose;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewAccessResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewHistoryResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewPageResponse;
+import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentTopUpHistoryResponse;
+import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentTopUpOrderResponse;
+import org.monitoring.catchholebackend.domain.paymentreview.entity.PaymentTopUp;
 import org.monitoring.catchholebackend.global.config.paymentreview.PaymentReviewProperties;
 import org.springframework.stereotype.Component;
 
@@ -21,8 +25,22 @@ public class PaymentReviewMapper {
         String storeId = properties.getStoreId().trim();
         String channelKey = properties.getChannelKey().trim();
         return new PaymentReviewPageResponse(storeId, channelKey,
-                storeId.startsWith("store-") && channelKey.startsWith("channel-key-"),
-                conditions, terms, privacy);
+                !properties.isCheckoutEnabled() && storeId.startsWith("store-") && channelKey.startsWith("channel-key-"),
+                conditions, terms, privacy, properties.isVerifiedCheckoutReady());
+    }
+
+    public PaymentTopUpOrderResponse toOrderResponse(PaymentTopUp order) {
+        String orderName = "캐치홀 " + order.getProductName() + " (" + order.getCreditedTokens() / 10_000 + "만 캐치홀 토큰)";
+        return new PaymentTopUpOrderResponse(order.getPaymentId(), order.getStoreId(), order.getChannelKey(),
+                orderName, order.getAmount());
+    }
+
+    public PaymentTopUpHistoryResponse toTopUpHistoryResponse(List<PaymentTopUp> orders, String nextCursor, LocalDateTime now) {
+        var topUps = orders.stream().map(order -> new PaymentTopUpHistoryResponse.TopUp(
+                order.getPaymentId(), order.getPaidAt().toString(), order.getExpiresAt().toString(),
+                order.getProductName(), order.getAmount(), Long.toString(order.getCreditedTokens()),
+                order.expiredAsOf(now).stripTrailingZeros().toPlainString())).toList();
+        return new PaymentTopUpHistoryResponse(topUps, nextCursor);
     }
 
     public PaymentReviewHistoryResponse toHistoryResponse(
