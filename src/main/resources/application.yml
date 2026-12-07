@@ -200,3 +200,6 @@ payment-review:
   member-ids: ${PAYMENT_REVIEW_MEMBER_IDS:}
   store-id: ${PAYMENT_REVIEW_STORE_ID:}
   channel-key: ${PAYMENT_REVIEW_CHANNEL_KEY:}
+  checkout-enabled: ${PAYMENT_REVIEW_CHECKOUT_ENABLED:false}
+  checkout-channel-key: ${PAYMENT_REVIEW_CHECKOUT_CHANNEL_KEY:}
+  port-one-api-secret: ${PAYMENT_REVIEW_PORT_ONE_API_SECRET:}
