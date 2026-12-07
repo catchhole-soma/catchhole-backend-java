@@ -104,7 +104,7 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
         }
         balance.account().settle(reserved, usage.getChargedTokens());
         heldForPayment.clear();
-        balance.expire();
+        balance.reconcilePaidLots();
     }
 
     @Override
@@ -116,7 +116,7 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
         }
         balance.account().release(usage.getReservedCharge());
         usage.getPaidReservations().clear();
-        balance.expire();
+        balance.reconcilePaidLots();
     }
 
     private LockedBalance lockBalance(Long memberId) {
@@ -125,7 +125,7 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
         var lots = topUps.findByMemberIdAndPaidAtIsNotNullAndRemainingTokensGreaterThanOrderByExpiresAtAscPaymentIdAsc(
                 memberId, BigDecimal.ZERO);
         var balance = new LockedBalance(account, lots, LocalDateTime.now(KOREA));
-        balance.expire();
+        balance.reconcilePaidLots();
         return balance;
     }
 
@@ -143,10 +143,17 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
     }
 
     private record LockedBalance(AiTokenAccount account, List<PaymentTopUp> lots, LocalDateTime now) {
-        void expire() {
+        void reconcilePaidLots() {
             var backing = reservationBacking();
+            var measuredDebt = freeTotal().negate().max(BigDecimal.ZERO);
             for (var lot : lots) {
-                BigDecimal expired = lot.expireAvailable(now, backing.getOrDefault(lot.getPaymentId(), BigDecimal.ZERO));
+                var protectedForReservations = backing.getOrDefault(lot.getPaymentId(), BigDecimal.ZERO);
+                var usedBeforeRelease = lot.available().subtract(protectedForReservations).min(measuredDebt);
+                if (usedBeforeRelease.signum() > 0) {
+                    lot.settle(BigDecimal.ZERO, usedBeforeRelease);
+                    measuredDebt = measuredDebt.subtract(usedBeforeRelease);
+                }
+                BigDecimal expired = lot.expireAvailable(now, protectedForReservations);
                 if (expired.signum() > 0) account.expire(expired);
             }
         }

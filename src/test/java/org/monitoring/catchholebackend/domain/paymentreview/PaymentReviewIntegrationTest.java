@@ -258,6 +258,32 @@ class PaymentReviewIntegrationTest {
         assertThat(account.remainingTokens()).isEqualByComparingTo("500");
     }
 
+    @ParameterizedTest
+    @ValueSource(longs = {150, 250})
+    @DisplayName("유료 예약 해제 시 이미 측정한 초과 사용량을 배정하고 실제 미사용분만 소멸한다")
+    void paidReleaseCoversMeasuredDebtBeforeExpiringUnusedTokens(long usedTokens) {
+        var account = accounts.saveAndFlush(AiTokenAccount.create(reviewer, 0));
+        var now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+        var order = topUps.save(PaymentTopUp.order(reviewer.getId(), "store-test", "channel-key-test", "기본 충전권", 2900, 200, now));
+        order.credit(now);
+        account.grant(200);
+        var job = newHistoryJob(reviewer);
+        var first = AiTokenUsage.reserve(UUID.randomUUID(), job, AiTokenPurpose.SETTING_EXTRACTION, 1, "gpt-6-sol", 100);
+        var pending = AiTokenUsage.reserve(UUID.randomUUID(), job, AiTokenPurpose.SETTING_EXTRACTION, 1, "gpt-6-sol", 100);
+        balance.reserveUsage(first);
+        balance.reserveUsage(pending);
+        first.settle(usedTokens, 0, 0, AiTokenUsageOutcome.SUCCESS);
+        balance.settleUsage(first, first.getReservedCharge());
+        assertThat(order.getReservedTokens()).isEqualByComparingTo("100");
+        ReflectionTestUtils.setField(order, "expiresAt", now.minusSeconds(1));
+
+        balance.releaseUsage(pending);
+        assertThat(order.getExpiredTokens()).isEqualByComparingTo(Long.toString(Math.max(200 - usedTokens, 0)));
+        assertThat(order.getRemainingTokens()).isZero();
+        account.grant(500);
+        assertThat(account.remainingTokens()).isEqualByComparingTo(Long.toString(500 - Math.max(usedTokens - 200, 0)));
+    }
+
     @Test
     @DisplayName("미확인 승인·테스트 채널·위변조 금액에 사용량을 지급하지 않는다")
     void unverifiedReceiptDoesNotCreateCredit() throws Exception {
