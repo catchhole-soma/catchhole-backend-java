@@ -284,6 +284,37 @@ class PaymentReviewIntegrationTest {
         assertThat(account.remainingTokens()).isEqualByComparingTo(Long.toString(500 - Math.max(usedTokens - 200, 0)));
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @DisplayName("정산 직전에 해제된 무료분과 먼저 만료되는 구매분을 우선 차감한다")
+    void settlementUsesReleasedFreeOrEarlierPurchaseBeforeItsPaidHold(boolean previouslyHeldFree) {
+        var account = accounts.saveAndFlush(AiTokenAccount.create(reviewer, previouslyHeldFree ? 100 : 0));
+        var now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+        PaymentTopUp earlier = null;
+        if (!previouslyHeldFree) {
+            earlier = topUps.save(PaymentTopUp.order(reviewer.getId(), "store-test", "channel-key-test", "기본 충전권", 2900, 100, now.minusDays(1)));
+            earlier.credit(now.minusDays(1));
+            account.grant(100);
+        }
+        var later = topUps.save(PaymentTopUp.order(reviewer.getId(), "store-test", "channel-key-test", "기본 충전권", 2900, 100, now));
+        later.credit(now);
+        account.grant(100);
+        var job = newHistoryJob(reviewer);
+        var first = AiTokenUsage.reserve(UUID.randomUUID(), job, AiTokenPurpose.SETTING_EXTRACTION, 1, "gpt-6-sol", 100);
+        var second = AiTokenUsage.reserve(UUID.randomUUID(), job, AiTokenPurpose.SETTING_EXTRACTION, 1, "gpt-6-sol", 100);
+        balance.reserveUsage(first);
+        balance.reserveUsage(second);
+        assertThat(second.getPaidReservations()).containsOnlyKeys(later.getPaymentId());
+
+        balance.releaseUsage(first);
+        second.settle(100, 0, 0, AiTokenUsageOutcome.SUCCESS);
+        balance.settleUsage(second, second.getReservedCharge());
+
+        assertThat(later.getRemainingTokens()).isEqualByComparingTo("100");
+        if (earlier != null) assertThat(earlier.getRemainingTokens()).isZero();
+        assertThat(account.remainingTokens()).isEqualByComparingTo("100");
+    }
+
     @Test
     @DisplayName("미확인 승인·테스트 채널·위변조 금액에 사용량을 지급하지 않는다")
     void unverifiedReceiptDoesNotCreateCredit() throws Exception {

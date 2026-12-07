@@ -78,29 +78,22 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
         BigDecimal reservedFree = reserved.subtract(reservedPaid);
         BigDecimal backedFree = reservedFree.min(balance.freeTotal().max(BigDecimal.ZERO));
         BigDecimal reserveShortfall = reservedFree.subtract(backedFree);
-        BigDecimal remaining = usage.getChargedTokens().subtract(backedFree).max(BigDecimal.ZERO);
+        BigDecimal remaining = usage.getChargedTokens().subtract(backedFree).subtract(freeAvailable).max(BigDecimal.ZERO);
         var backing = balance.reservationBacking();
         for (var lot : balance.lots()) {
             var paymentId = lot.getPaymentId();
             BigDecimal held = heldForPayment.getOrDefault(paymentId, BigDecimal.ZERO);
-            BigDecimal spent = held.min(remaining);
+            BigDecimal spentFromHold = held.min(remaining);
             BigDecimal sharedHold = backing.getOrDefault(paymentId, BigDecimal.ZERO);
-            BigDecimal spentFromBacking = sharedHold.min(reserveShortfall).min(remaining.subtract(spent));
-            if (spentFromBacking.signum() > 0) {
-                backing.put(paymentId, sharedHold.subtract(spentFromBacking));
-                reserveShortfall = reserveShortfall.subtract(spentFromBacking);
+            BigDecimal spentFromBacking = sharedHold.min(reserveShortfall).min(remaining.subtract(spentFromHold));
+            reserveShortfall = reserveShortfall.subtract(spentFromBacking);
+            BigDecimal spentFromLot = spentFromHold.add(spentFromBacking);
+            if (lot.getExpiresAt().isAfter(balance.now())) {
+                BigDecimal unreserved = lot.available().subtract(sharedHold);
+                spentFromLot = spentFromLot.add(unreserved.min(remaining.subtract(spentFromLot)));
             }
-            BigDecimal spentFromLot = spent.add(spentFromBacking);
             if (held.signum() > 0 || spentFromLot.signum() > 0) lot.settle(held, spentFromLot);
             remaining = remaining.subtract(spentFromLot);
-        }
-        remaining = remaining.subtract(freeAvailable).max(BigDecimal.ZERO);
-        for (var lot : balance.lots()) {
-            if (remaining.signum() == 0) break;
-            if (!lot.getExpiresAt().isAfter(balance.now())) continue;
-            BigDecimal spent = lot.available().subtract(backing.getOrDefault(lot.getPaymentId(), BigDecimal.ZERO)).min(remaining);
-            lot.settle(BigDecimal.ZERO, spent);
-            remaining = remaining.subtract(spent);
         }
         balance.account().settle(reserved, usage.getChargedTokens());
         heldForPayment.clear();
