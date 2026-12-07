@@ -206,7 +206,8 @@ class PaymentReviewIntegrationTest {
                 .andExpect(jsonPath("$.data.terms", containsString("기간이 끝나면 미사용 토큰은 소멸합니다.")))
                 .andExpect(jsonPath("$.data.terms", containsString("결제에 사용한 카드의 원결제 취소로만 처리합니다.")))
                 .andExpect(jsonPath("$.data.terms", not(containsString("별도 환불 방법"))))
-                .andExpect(jsonPath("$.data.privacy", containsString("유료 구매")));
+                .andExpect(jsonPath("$.data.privacy", containsString("유료 구매")))
+                .andExpect(jsonPath("$.data.privacy", not(containsString("별도 계좌 환불"))));
     }
 
     @Test
