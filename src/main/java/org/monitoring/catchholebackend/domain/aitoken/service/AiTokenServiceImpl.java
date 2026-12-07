@@ -60,7 +60,7 @@ public class AiTokenServiceImpl implements AiTokenService {
     private static final int MAX_EXTENSION_FEEDBACK_LENGTH = 1000;
     private static final int MAX_REJECTION_REASON_LENGTH = 500;
 
-    private final AiTokenBalance balance;
+    private final AiTokenBalanceService balance;
     private final AiTokenExtensionRequestRepository extensionRequestRepository;
     private final AiTokenGrantRepository grantRepository;
     private final AiTokenUsageRepository usageRepository;
@@ -77,7 +77,7 @@ public class AiTokenServiceImpl implements AiTokenService {
     @Transactional
     public AiTokenUsageResponse getUsage(Long memberId) {
         return aiTokenMapper.toResponse(
-                balance.account(memberId),
+                balance.lockAccountForMember(memberId),
                 properties.contactEmail()
         );
     }
@@ -92,7 +92,7 @@ public class AiTokenServiceImpl implements AiTokenService {
         Member member = memberRepository.findByIdForUpdate(memberId)
                 .orElseThrow(() -> new AppException(MemberErrorCode.MEMBER_NOT_FOUND));
         member.validateActive();
-        balance.account(memberId);
+        balance.lockAccountForMember(memberId);
 
         AiTokenExtensionRequest pendingRequest = extensionRequestRepository
                 .findFirstByMemberIdAndStatusOrderByCreatedAtDesc(memberId, AiTokenExtensionStatus.PENDING)
@@ -125,7 +125,7 @@ public class AiTokenServiceImpl implements AiTokenService {
         Member member = memberRepository.findByIdForUpdate(memberId)
                 .orElseThrow(() -> new AppException(MemberErrorCode.MEMBER_NOT_FOUND));
         member.validateActive();
-        balance.account(memberId);
+        balance.lockAccountForMember(memberId);
 
         AiTokenExtensionRequest existingRewardRequest = extensionRequestRepository
                 .findFirstByMemberIdAndSource(
@@ -174,7 +174,7 @@ public class AiTokenServiceImpl implements AiTokenService {
                 requestPage.getContent().stream()
                         .map(request -> aiTokenMapper.toAdminResponse(
                                 request,
-                                balance.account(request.getMember().getId())
+                                balance.lockAccountForMember(request.getMember().getId())
                         ))
                         .toList()
         );
@@ -186,7 +186,7 @@ public class AiTokenServiceImpl implements AiTokenService {
         AiTokenExtensionRequest request = getExtensionRequestOrThrow(requestId);
         return aiTokenMapper.toAdminResponse(
                 request,
-                balance.account(request.getMember().getId())
+                balance.lockAccountForMember(request.getMember().getId())
         );
     }
 
@@ -195,7 +195,7 @@ public class AiTokenServiceImpl implements AiTokenService {
     public AiTokenExtensionAdminResponse approveExtensionRequest(Long reviewerMemberId, UUID requestId) {
         memberRepository.getByIdOrThrow(reviewerMemberId);
         AiTokenExtensionRequest request = getExtensionRequestForUpdate(requestId);
-        AiTokenAccount account = balance.account(request.getMember().getId());
+        AiTokenAccount account = balance.lockAccountForMember(request.getMember().getId());
         if (request.isApproved()) {
             return aiTokenMapper.toAdminResponse(request, account);
         }
@@ -228,7 +228,7 @@ public class AiTokenServiceImpl implements AiTokenService {
         String reason = normalizeRejectionReason(rejectRequest.reason());
         memberRepository.getByIdOrThrow(reviewerMemberId);
         AiTokenExtensionRequest request = getExtensionRequestForUpdate(requestId);
-        AiTokenAccount account = balance.account(request.getMember().getId());
+        AiTokenAccount account = balance.lockAccountForMember(request.getMember().getId());
         if (request.isRejected()) {
             return aiTokenMapper.toAdminResponse(request, account);
         }
@@ -255,7 +255,7 @@ public class AiTokenServiceImpl implements AiTokenService {
     private void ensureMinimumReservation(Long memberId, long minimumReservation) {
         // The worker chooses the model later. Only reject below every supported model's minimum;
         // the call-specific reservation still checks the actual policy under the account lock.
-        if (balance.account(memberId).remainingTokens()
+        if (balance.lockAccountForMember(memberId).remainingTokens()
                 .compareTo(AiTokenChargePolicy.minimumCharge(minimumReservation)) < 0) {
             throw new AppException(AiTokenErrorCode.AI_TOKEN_QUOTA_EXHAUSTED);
         }
@@ -299,7 +299,7 @@ public class AiTokenServiceImpl implements AiTokenService {
                 request.reservedTokens()
         );
         if (!usage.isServicePaid()) {
-            balance.reserve(usage);
+            balance.reserveUsage(usage);
         }
         usageRepository.save(usage);
         return aiTokenMapper.toResponse(usage);
@@ -351,7 +351,7 @@ public class AiTokenServiceImpl implements AiTokenService {
                 request.outcome()
         );
         if (!usage.isServicePaid()) {
-            balance.settle(usage, unknownRelationshipUsage ? BigDecimal.ZERO : usage.getReservedCharge());
+            balance.settleUsage(usage, unknownRelationshipUsage ? BigDecimal.ZERO : usage.getReservedCharge());
         }
         synchronizeTerminalJobTokenTotals(analysisJob);
     }
@@ -369,7 +369,7 @@ public class AiTokenServiceImpl implements AiTokenService {
             throw new AppException(AiTokenErrorCode.AI_TOKEN_RESERVATION_CONFLICT);
         }
         if (!usage.isServicePaid()) {
-            balance.release(usage);
+            balance.releaseUsage(usage);
         }
         usage.release(request.outcome());
     }
@@ -385,7 +385,7 @@ public class AiTokenServiceImpl implements AiTokenService {
         usageRepository.findAllByAnalysisJobIdAndStatus(analysisJobId, AiTokenUsageStatus.RESERVED)
                 .forEach(usage -> {
                     if (!usage.isServicePaid()) {
-                        balance.release(usage);
+                        balance.releaseUsage(usage);
                     }
                     usage.release(outcome);
                 });

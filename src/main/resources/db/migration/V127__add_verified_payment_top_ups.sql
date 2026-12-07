@@ -10,6 +10,7 @@ CREATE TABLE payment_top_ups (
     reserved_tokens NUMERIC(22,2) NOT NULL DEFAULT 0,
     expired_tokens NUMERIC(22,2) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP NOT NULL,
     paid_at TIMESTAMP,
     expires_at TIMESTAMP,
     next_check_at TIMESTAMP NOT NULL,

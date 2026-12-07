@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Transactional(propagation = Propagation.MANDATORY)
-public class AiTokenBalance {
+public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
     private static final ZoneId KOREA = ZoneId.of("Asia/Seoul");
     private final AiTokenAccountRepository accounts;
     private final AiTokenGrantRepository grants;
@@ -32,11 +32,13 @@ public class AiTokenBalance {
     private final PaymentTopUpRepository topUps;
     private final AiTokenProperties properties;
 
-    public AiTokenAccount account(Long memberId) {
+    @Override
+    public AiTokenAccount lockAccountForMember(Long memberId) {
         return lockBalance(memberId).account();
     }
 
-    public void reserve(AiTokenUsage usage) {
+    @Override
+    public void reserveUsage(AiTokenUsage usage) {
         var balance = lockBalance(usage.getMember().getId());
         BigDecimal paidAmount = usage.getReservedCharge().subtract(balance.freeAvailable()).max(BigDecimal.ZERO);
         balance.account().reserve(usage.getReservedCharge());
@@ -50,7 +52,8 @@ public class AiTokenBalance {
         }
     }
 
-    public void settle(AiTokenUsage usage, BigDecimal reserved) {
+    @Override
+    public void settleUsage(AiTokenUsage usage, BigDecimal reserved) {
         var balance = lockBalance(usage.getMember().getId());
         var heldForPayment = usage.getPaidReservations();
         BigDecimal freeAvailable = balance.freeAvailable();
@@ -77,7 +80,8 @@ public class AiTokenBalance {
         balance.expire();
     }
 
-    public void release(AiTokenUsage usage) {
+    @Override
+    public void releaseUsage(AiTokenUsage usage) {
         var balance = lockBalance(usage.getMember().getId());
         for (var lot : balance.lots()) {
             BigDecimal held = usage.getPaidReservations().getOrDefault(lot.getPaymentId(), BigDecimal.ZERO);

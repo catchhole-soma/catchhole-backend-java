@@ -81,7 +81,7 @@ class AiTokenServiceImplTest {
             return usage;
         });
         var tokenProperties = new AiTokenProperties(4_000_000, "team@example.test", 4256, 2256);
-        var balance = new AiTokenBalance(accounts, mock(AiTokenGrantRepository.class), mock(MemberRepository.class),
+        var balance = new AiTokenBalanceServiceImpl(accounts, mock(AiTokenGrantRepository.class), mock(MemberRepository.class),
                 mock(PaymentTopUpRepository.class), tokenProperties);
         service = new AiTokenServiceImpl(balance, mock(AiTokenExtensionRequestRepository.class),
                 mock(AiTokenGrantRepository.class), usages, jobs, leases, mock(MemberRepository.class),

@@ -89,28 +89,53 @@ public class PaymentReviewController {
     }
 
     @GetMapping("/history/top-ups")
-    @Operation(operationId = "getPaymentReviewTopUps", summary = "현재 회원의 확정 유료 충전 내역")
+    @Operation(operationId = "getPaymentReviewTopUps", summary = "현재 회원의 확정 유료 충전 내역",
+            description = "본인 결제의 승인 일시, 충전량, 사용기한과 소멸량을 최신순으로 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "충전 내역 조회 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 커서", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "인증 실패", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "결제 화면 접근 권한 없음", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class)))
+    })
     public ResponseEntity<CommonResponse<PaymentTopUpHistoryResponse>> topUpHistory(
             @Parameter(hidden = true) @AuthenticationPrincipal MemberPrincipal member,
-            @RequestParam(required = false) String cursor) {
+            @Parameter(description = "이전 응답의 nextCursor") @RequestParam(required = false) String cursor) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(CommonResponse.success(topUps.history(member, cursor)));
+                .body(CommonResponse.success(topUps.getTopUpHistory(member, cursor)));
     }
 
     @PostMapping("/top-ups")
-    @Operation(operationId = "createPaymentReviewTopUp", summary = "서버 가격으로 카드 충전 주문 생성")
+    @Operation(operationId = "createPaymentReviewTopUp", summary = "서버 가격으로 카드 충전 주문 생성",
+            description = "서버의 상품 가격과 지급량을 주문에 저장하고 카드 결제창에 사용할 주문번호를 반환합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "충전 주문 생성 성공"),
+            @ApiResponse(responseCode = "400", description = "상품 정보 검증 실패", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "인증 실패", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "결제 화면 접근 권한 없음", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "503", description = "카드 결제창 이용 불가", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class)))
+    })
     public ResponseEntity<CommonResponse<PaymentTopUpOrderResponse>> createTopUp(
             @Parameter(hidden = true) @AuthenticationPrincipal MemberPrincipal member,
             @Valid @RequestBody PaymentTopUpRequest request) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(CommonResponse.success(topUps.createOrder(member, request.productId())));
+                .body(CommonResponse.success(topUps.createTopUpOrder(member, request.productId())));
     }
 
     @PostMapping("/top-ups/{paymentId}/confirm")
-    @Operation(operationId = "confirmPaymentReviewTopUp", summary = "카드 승인 확인과 토큰 지급")
+    @Operation(operationId = "confirmPaymentReviewTopUp", summary = "카드 승인 확인과 토큰 지급",
+            description = "본인 주문의 카드 승인과 지급을 확인합니다. 승인이 미확정이면 credited=false를 반환합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "결제 지급 여부 조회 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 주문번호", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "인증 실패", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "결제 화면 접근 권한 없음", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "현재 회원의 주문을 찾을 수 없음", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "승인 정보와 주문 불일치", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class))),
+            @ApiResponse(responseCode = "503", description = "승인 조회 이용 불가", content = @Content(schema = @Schema(implementation = CommonErrorResponse.class)))
+    })
     public ResponseEntity<CommonResponse<PaymentTopUpConfirmResponse>> confirmTopUp(
             @Parameter(hidden = true) @AuthenticationPrincipal MemberPrincipal member, @PathVariable String paymentId) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(CommonResponse.success(new PaymentTopUpConfirmResponse(topUps.confirm(member, paymentId))));
+                .body(CommonResponse.success(new PaymentTopUpConfirmResponse(topUps.confirmTopUp(member, paymentId))));
     }
 }

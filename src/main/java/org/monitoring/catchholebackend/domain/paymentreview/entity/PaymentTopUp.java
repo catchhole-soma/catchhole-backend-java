@@ -10,12 +10,13 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.monitoring.catchholebackend.global.common.entity.BaseEntity;
 
 @Entity
 @Table(name = "payment_top_ups")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class PaymentTopUp {
+public class PaymentTopUp extends BaseEntity {
     @Id
     @Column(name = "payment_id", length = 39)
     private String paymentId;
@@ -36,8 +37,6 @@ public class PaymentTopUp {
     private BigDecimal reservedTokens = BigDecimal.ZERO;
     @Column(nullable = false, precision = 22, scale = 2)
     private BigDecimal expiredTokens = BigDecimal.ZERO;
-    @Column(nullable = false)
-    private LocalDateTime createdAt;
     private LocalDateTime paidAt;
     private LocalDateTime expiresAt;
     @Column(nullable = false)
@@ -53,7 +52,6 @@ public class PaymentTopUp {
         order.productName = productName;
         order.amount = amount;
         order.creditedTokens = tokens;
-        order.createdAt = now;
         order.nextCheckAt = now.plusMinutes(5);
         return order;
     }

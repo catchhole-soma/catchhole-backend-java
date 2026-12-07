@@ -24,7 +24,7 @@ import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenAccount;
 import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenUsage;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenAccountRepository;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenUsageRepository;
-import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenBalance;
+import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenBalanceService;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenPurpose;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenUsageOutcome;
 import org.monitoring.catchholebackend.domain.work.entity.Work;
@@ -42,7 +42,7 @@ import org.monitoring.catchholebackend.domain.paymentreview.client.PortOnePaymen
 import org.monitoring.catchholebackend.domain.paymentreview.client.PortOnePaymentClient.PaidReceipt;
 import org.monitoring.catchholebackend.domain.paymentreview.entity.PaymentTopUp;
 import org.monitoring.catchholebackend.domain.paymentreview.repository.PaymentTopUpRepository;
-import org.monitoring.catchholebackend.domain.paymentreview.service.PaymentTopUpService;
+import org.monitoring.catchholebackend.domain.paymentreview.service.PaymentTopUpServiceImpl;
 import org.monitoring.catchholebackend.global.config.paymentreview.PaymentReviewProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -71,8 +71,8 @@ class PaymentReviewIntegrationTest {
     @Autowired AiTokenUsageRepository usages;
     @Autowired JdbcTemplate jdbc;
     @Autowired PaymentTopUpRepository topUps;
-    @Autowired PaymentTopUpService topUpService;
-    @Autowired AiTokenBalance balance;
+    @Autowired PaymentTopUpServiceImpl topUpService;
+    @Autowired AiTokenBalanceService balance;
     @MockitoBean PortOnePaymentClient portOne;
     Member reviewer;
     Member regular;
@@ -146,10 +146,13 @@ class PaymentReviewIntegrationTest {
                     .andExpect(status().isOk()).andExpect(jsonPath("$.data.credited").value(true));
         }
         verify(portOne).lookupPaid(id);
+        var creditedOrder = topUps.findById(id).orElseThrow();
+        assertThat(creditedOrder.getCreatedAt()).isNotNull();
+        assertThat(creditedOrder.getUpdatedAt()).isNotNull();
         var debit = reserve(newHistoryJob(reviewer), AiTokenPurpose.SETTING_EXTRACTION);
-        balance.reserve(debit);
+        balance.reserveUsage(debit);
         debit.settle(200, 0, 50, AiTokenUsageOutcome.SUCCESS);
-        balance.settle(debit, debit.getReservedCharge());
+        balance.settleUsage(debit, debit.getReservedCharge());
         usages.saveAndFlush(debit);
 
         mvc.perform(get("/api/v1/payment-reviews/history/top-ups")
@@ -165,6 +168,52 @@ class PaymentReviewIntegrationTest {
                 .andExpect(jsonPath("$.data.remainingTokens").value("3999750"))
                 .andExpect(jsonPath("$.data.debits[0].chargedTokens").value("250"));
         assertThat(topUps.findById(id).orElseThrow().getRemainingTokens()).isEqualByComparingTo("3999750");
+    }
+
+    @Test
+    @DisplayName("먼저 들어온 승인 요청이 지급한 뒤에는 기존 영속성 컨텍스트로 중복 지급하지 않는다")
+    void confirmationRefreshesAnOrderAlreadyCreditedByAnotherRequest() throws Exception {
+        var account = accounts.saveAndFlush(AiTokenAccount.create(reviewer, 0));
+        activateCheckout();
+        String id = placeBasicOrder();
+        var approved = receipt(id, "LIVE", 2900);
+        var paidAt = approved.paidAt().atZoneSameInstant(ZoneId.of("Asia/Seoul")).toLocalDateTime();
+        when(portOne.lookupPaid(id)).thenAnswer(invocation -> {
+            // Emulate a competing commit while the calling persistence context still has the unpaid order.
+            jdbc.update("update payment_top_ups set paid_at = ?, expires_at = ?, remaining_tokens = ? where payment_id = ?",
+                    paidAt, paidAt.plusYears(1), 4_000_000, id);
+            account.grant(4_000_000);
+            return Optional.of(approved);
+        });
+
+        mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
+                        .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.credited").value(true));
+        assertThat(account.remainingTokens()).isEqualByComparingTo("4000000");
+    }
+
+    @Test
+    @DisplayName("충전으로 정산한 초과 사용량은 구매분 만료가 지나도 다시 차감되지 않는다")
+    void purchasedTokensCoverAnOverdraftOnlyOnce() throws Exception {
+        var account = accounts.saveAndFlush(AiTokenAccount.create(reviewer, 1_000));
+        account.reserve(1_000);
+        account.settle(1_000, 1_100);
+        activateCheckout();
+        String id = placeBasicOrder();
+        when(portOne.lookupPaid(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
+
+        mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
+                        .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.credited").value(true));
+        assertThat(account.remainingTokens()).isEqualByComparingTo("3999900");
+        var order = topUps.findById(id).orElseThrow();
+        assertThat(order.getRemainingTokens()).isEqualByComparingTo("3999900");
+
+        ReflectionTestUtils.setField(order, "expiresAt", LocalDateTime.now(ZoneId.of("Asia/Seoul")).minusSeconds(1));
+        balance.lockAccountForMember(reviewer.getId());
+        account.grant(500);
+        assertThat(account.remainingTokens()).isEqualByComparingTo("500");
+        assertThat(order.getExpiredTokens()).isEqualByComparingTo("3999900");
     }
 
     @Test
@@ -218,13 +267,13 @@ class PaymentReviewIntegrationTest {
         topUps.flush();
         account.grant(500);
         var debit = reserve(newHistoryJob(reviewer), AiTokenPurpose.SETTING_EXTRACTION);
-        balance.reserve(debit);
+        balance.reserveUsage(debit);
         assertThat(debit.getPaidReservations()).hasSize(2);
         assertThat(debit.getPaidReservations().get(early.getPaymentId())).isEqualByComparingTo("200");
         assertThat(debit.getPaidReservations().get(later.getPaymentId())).isEqualByComparingTo("200");
         ReflectionTestUtils.setField(early, "expiresAt", now.minusSeconds(1));
         debit.settle(140, 0, 0, AiTokenUsageOutcome.SUCCESS);
-        balance.settle(debit, debit.getReservedCharge());
+        balance.settleUsage(debit, debit.getReservedCharge());
         assertThat(early.getRemainingTokens()).isZero();
         assertThat(early.getExpiredTokens()).isEqualByComparingTo("160");
         assertThat(later.getRemainingTokens()).isEqualByComparingTo("300");
@@ -421,6 +470,11 @@ class PaymentReviewIntegrationTest {
         assertThat(operation.path("operationId").asText()).isEqualTo("getPaymentReviewPage");
         assertThat(operation.path("security").get(0).has("bearerAuth")).isTrue();
         assertThat(operation.path("responses").has("403")).isTrue();
+        var confirmationResponses = root.path("paths").path("/api/v1/payment-reviews/top-ups/{paymentId}/confirm")
+                .path("post").path("responses");
+        for (String status : Set.of("200", "400", "401", "403", "404", "409", "503")) {
+            assertThat(confirmationResponses.has(status)).as("confirmation HTTP %s", status).isTrue();
+        }
         String output = System.getenv("PAYMENT_REVIEW_OPENAPI_OUTPUT");
         if (output != null) Files.writeString(Path.of(output), document);
     }

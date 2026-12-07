@@ -64,7 +64,15 @@ public class AiTokenAccount extends BaseEntity {
     }
 
     public BigDecimal remainingTokens() {
-        return grantedTokens.subtract(usedTokens).subtract(reservedTokens).max(BigDecimal.ZERO);
+        return availableBeforeClamp().max(BigDecimal.ZERO);
+    }
+
+    public BigDecimal outstandingTokens() {
+        return availableBeforeClamp().negate().max(BigDecimal.ZERO);
+    }
+
+    private BigDecimal availableBeforeClamp() {
+        return grantedTokens.subtract(usedTokens).subtract(reservedTokens);
     }
 
     /**

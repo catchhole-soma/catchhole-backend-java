@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.monitoring.catchholebackend.domain.aitoken.entity.*;
 import org.monitoring.catchholebackend.domain.aitoken.repository.*;
-import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenBalance;
+import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenBalanceService;
 import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenService;
 import org.monitoring.catchholebackend.domain.aitoken.type.*;
 import org.monitoring.catchholebackend.domain.chat.dto.ChatContract.*;
@@ -43,7 +43,7 @@ public class ChatServiceImpl implements ChatService {
     private final WorkRepository works;
     private final MemberRepository members;
     private final AiTokenUsageRepository usages;
-    private final AiTokenBalance balance;
+    private final AiTokenBalanceService balance;
     private final AiTokenService tokenService;
     private final ChatProperties properties;
     private final ChatCapability capability;
@@ -213,7 +213,7 @@ public class ChatServiceImpl implements ChatService {
                         request.purpose(),
                         request.model(),
                         request.reservedTokens());
-        if (!run.operational()) balance.reserve(usage);
+        if (!run.operational()) balance.reserveUsage(usage);
         run.allocate(request.reservedTokens());
         return mapper.call(usages.save(usage));
     }
@@ -251,7 +251,7 @@ public class ChatServiceImpl implements ChatService {
                         request.cachedInputTokens(),
                         request.outputTokens(),
                         request.outcome());
-                if (!run.operational()) balance.settle(u, held);
+                if (!run.operational()) balance.settleUsage(u, held);
             }
         } else {
             if (request.inputTokens() != null
@@ -260,7 +260,7 @@ public class ChatServiceImpl implements ChatService {
                     || request.outcome() != null) throw new AppException(REQUEST_VALIDATION_FAILED);
             if (request.kind() == ReportKind.RELEASE) {
                 if (u.getStatus() == AiTokenUsageStatus.RESERVED) {
-                    if (!run.operational()) balance.release(u);
+                    if (!run.operational()) balance.releaseUsage(u);
                     u.release(AiTokenUsageOutcome.USAGE_UNAVAILABLE);
                 } else if (u.getStatus() != AiTokenUsageStatus.RELEASED)
                     throw new AppException(CHAT_CONFLICT);
@@ -320,7 +320,7 @@ public class ChatServiceImpl implements ChatService {
         for (var r : runs.findAllByWorkId(workId)) {
             for (var u : usages.findAllByChatRunId(r.getId()))
                 if (u.getStatus() == AiTokenUsageStatus.RESERVED) {
-                    if (!r.operational()) balance.release(u);
+                    if (!r.operational()) balance.releaseUsage(u);
                     u.markChatUnknown();
                 }
             r.invalidate();
@@ -416,7 +416,7 @@ public class ChatServiceImpl implements ChatService {
         if (!Instant.now().isBefore(r.getUsageDeadline())) {
             for (var u : usages.findAllByChatRunId(r.getId()))
                 if (u.getStatus() == AiTokenUsageStatus.RESERVED) {
-                    if (!r.operational()) balance.release(u);
+                    if (!r.operational()) balance.releaseUsage(u);
                     u.markChatUnknown();
                 }
             if (!pending(r)) r.settlementComplete();
