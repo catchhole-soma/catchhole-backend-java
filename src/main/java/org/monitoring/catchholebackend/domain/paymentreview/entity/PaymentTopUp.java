@@ -75,15 +75,12 @@ public class PaymentTopUp extends BaseEntity {
         remainingTokens = remainingTokens.subtract(spent);
     }
 
-    public BigDecimal expireAvailable(LocalDateTime now) {
+    public BigDecimal expireAvailable(LocalDateTime now, BigDecimal backingForReservations) {
         if (expiresAt.isAfter(now)) return BigDecimal.ZERO;
-        var expired = available();
-        remainingTokens = reservedTokens;
+        var expired = available().subtract(backingForReservations);
+        remainingTokens = remainingTokens.subtract(expired);
         expiredTokens = expiredTokens.add(expired);
         return expired;
     }
 
-    public BigDecimal expiredAsOf(LocalDateTime now) {
-        return expiresAt.isAfter(now) ? expiredTokens : expiredTokens.add(available());
-    }
 }

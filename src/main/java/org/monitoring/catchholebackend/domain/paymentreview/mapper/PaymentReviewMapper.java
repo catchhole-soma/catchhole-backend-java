@@ -1,7 +1,6 @@
 package org.monitoring.catchholebackend.domain.paymentreview.mapper;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenUsageRepository.SettledDebit;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenPurpose;
@@ -35,11 +34,11 @@ public class PaymentReviewMapper {
                 orderName, order.getAmount());
     }
 
-    public PaymentTopUpHistoryResponse toTopUpHistoryResponse(List<PaymentTopUp> orders, String nextCursor, LocalDateTime now) {
+    public PaymentTopUpHistoryResponse toTopUpHistoryResponse(List<PaymentTopUp> orders, String nextCursor) {
         var topUps = orders.stream().map(order -> new PaymentTopUpHistoryResponse.TopUp(
                 order.getPaymentId(), order.getPaidAt().toString(), order.getExpiresAt().toString(),
                 order.getProductName(), order.getAmount(), Long.toString(order.getCreditedTokens()),
-                order.expiredAsOf(now).stripTrailingZeros().toPlainString())).toList();
+                order.getExpiredTokens().stripTrailingZeros().toPlainString())).toList();
         return new PaymentTopUpHistoryResponse(topUps, nextCursor);
     }
 

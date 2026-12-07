@@ -1,7 +1,6 @@
 package org.monitoring.catchholebackend.domain.paymentreview.service;
 
 import jakarta.persistence.EntityManager;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -77,10 +76,11 @@ public class PaymentTopUpServiceImpl implements PaymentTopUpService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public PaymentTopUpHistoryResponse getTopUpHistory(MemberPrincipal viewer, String cursor) {
         requireAccess(viewer);
         var before = toCursor(cursor);
+        balance.lockAccountForMember(viewer.memberId());
         var rows = orders.findHistory(viewer.memberId(), before.paidAt(), before.id(), PageRequest.of(0, PAGE_SIZE + 1));
         var page = rows.subList(0, Math.min(rows.size(), PAGE_SIZE));
         String nextCursor = null;
@@ -88,7 +88,7 @@ public class PaymentTopUpServiceImpl implements PaymentTopUpService {
             var last = page.getLast();
             nextCursor = last.getPaidAt() + "," + last.getPaymentId();
         }
-        return mapper.toTopUpHistoryResponse(page, nextCursor, now());
+        return mapper.toTopUpHistoryResponse(page, nextCursor);
     }
 
     // Recovers an approval even if the buyer closes the tab before the redirect.
@@ -124,17 +124,8 @@ public class PaymentTopUpServiceImpl implements PaymentTopUpService {
             // Open EntityManager in View may still hold the unpaid snapshot loaded before this lock.
             entityManager.refresh(order);
             if (order.getPaidAt() != null) return true;
-            var account = balance.lockAccountForMember(member.getId());
             var approvedAt = receipt.paidAt().atZoneSameInstant(KOREA).toLocalDateTime();
-            order.credit(approvedAt);
-            var now = now();
-            if (order.getExpiresAt().isAfter(now)) {
-                var coveredOverdraft = account.outstandingTokens().min(order.available());
-                order.settle(BigDecimal.ZERO, coveredOverdraft);
-                account.grant(order.getCreditedTokens());
-            } else {
-                order.expireAvailable(now);
-            }
+            balance.creditTopUp(order, approvedAt);
             return true;
         }));
     }

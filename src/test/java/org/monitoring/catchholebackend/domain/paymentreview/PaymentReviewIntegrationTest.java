@@ -33,6 +33,8 @@ import org.monitoring.catchholebackend.domain.work.type.WorkGenre;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.monitoring.catchholebackend.domain.auth.token.JwtTokenProvider;
 import org.monitoring.catchholebackend.domain.member.entity.Member;
 import org.monitoring.catchholebackend.domain.member.repository.MemberRepository;
@@ -214,6 +216,46 @@ class PaymentReviewIntegrationTest {
         account.grant(500);
         assertThat(account.remainingTokens()).isEqualByComparingTo("500");
         assertThat(order.getExpiredTokens()).isEqualByComparingTo("3999900");
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @DisplayName("기존 무료 예약이 유료 충전에 기댄 경우 예약분만 사용하거나 소멸한다")
+    void purchaseRetainsFundsForAnOutstandingReservation(boolean settleReservation) throws Exception {
+        var account = accounts.saveAndFlush(AiTokenAccount.create(reviewer, 200));
+        var job = newHistoryJob(reviewer);
+        var first = AiTokenUsage.reserve(UUID.randomUUID(), job, AiTokenPurpose.SETTING_EXTRACTION, 1, "gpt-6-sol", 100);
+        var pending = AiTokenUsage.reserve(UUID.randomUUID(), job, AiTokenPurpose.SETTING_EXTRACTION, 1, "gpt-6-sol", 100);
+        balance.reserveUsage(first);
+        balance.reserveUsage(pending);
+        first.settle(250, 0, 0, AiTokenUsageOutcome.SUCCESS);
+        balance.settleUsage(first, first.getReservedCharge());
+
+        activateCheckout();
+        String id = placeBasicOrder();
+        when(portOne.lookupPaid(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
+        mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
+                        .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.credited").value(true));
+        var order = topUps.findById(id).orElseThrow();
+        assertThat(order.getRemainingTokens()).isEqualByComparingTo("3999950");
+        assertThat(account.remainingTokens()).isEqualByComparingTo("3999850");
+        ReflectionTestUtils.setField(order, "expiresAt", LocalDateTime.now(ZoneId.of("Asia/Seoul")).minusSeconds(1));
+        mvc.perform(get("/api/v1/payment-reviews/history/top-ups").header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.topUps[0].expiredTokens").value("3999850"));
+        assertThat(account.remainingTokens()).isZero();
+
+        if (settleReservation) {
+            pending.settle(80, 0, 0, AiTokenUsageOutcome.SUCCESS);
+            balance.settleUsage(pending, pending.getReservedCharge());
+            assertThat(order.getExpiredTokens()).isEqualByComparingTo("3999870");
+        } else {
+            balance.releaseUsage(pending);
+            assertThat(order.getExpiredTokens()).isEqualByComparingTo("3999950");
+        }
+        assertThat(account.remainingTokens()).isZero();
+        account.grant(500);
+        assertThat(account.remainingTokens()).isEqualByComparingTo("500");
     }
 
     @Test

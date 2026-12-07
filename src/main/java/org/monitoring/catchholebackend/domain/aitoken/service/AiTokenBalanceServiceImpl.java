@@ -3,7 +3,9 @@ package org.monitoring.catchholebackend.domain.aitoken.service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenAccount;
 import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenGrant;
@@ -38,13 +40,28 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
     }
 
     @Override
+    public void creditTopUp(PaymentTopUp order, LocalDateTime paidAt) {
+        var balance = lockBalance(order.getMemberId());
+        order.credit(paidAt);
+        if (order.getExpiresAt().isAfter(balance.now())) {
+            // A purchase repays measured usage. Existing reservations retain their backing until they close.
+            var coveredOverdraft = balance.freeTotal().negate().max(BigDecimal.ZERO).min(order.available());
+            order.settle(BigDecimal.ZERO, coveredOverdraft);
+            balance.account().grant(order.getCreditedTokens());
+        } else {
+            order.expireAvailable(balance.now(), BigDecimal.ZERO);
+        }
+    }
+
+    @Override
     public void reserveUsage(AiTokenUsage usage) {
         var balance = lockBalance(usage.getMember().getId());
         BigDecimal paidAmount = usage.getReservedCharge().subtract(balance.freeAvailable()).max(BigDecimal.ZERO);
+        var backing = balance.reservationBacking();
         balance.account().reserve(usage.getReservedCharge());
         for (var lot : balance.lots()) {
             if (paidAmount.signum() == 0) break;
-            BigDecimal allocation = lot.available().min(paidAmount);
+            BigDecimal allocation = lot.available().subtract(backing.getOrDefault(lot.getPaymentId(), BigDecimal.ZERO)).min(paidAmount);
             if (allocation.signum() == 0) continue;
             lot.reserve(allocation);
             usage.getPaidReservations().put(lot.getPaymentId(), allocation);
@@ -59,19 +76,29 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
         BigDecimal freeAvailable = balance.freeAvailable();
         BigDecimal reservedPaid = heldForPayment.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal reservedFree = reserved.subtract(reservedPaid);
-        BigDecimal remaining = usage.getChargedTokens().subtract(reservedFree).max(BigDecimal.ZERO);
+        BigDecimal backedFree = reservedFree.min(balance.freeTotal().max(BigDecimal.ZERO));
+        BigDecimal reserveShortfall = reservedFree.subtract(backedFree);
+        BigDecimal remaining = usage.getChargedTokens().subtract(backedFree).max(BigDecimal.ZERO);
+        var backing = balance.reservationBacking();
         for (var lot : balance.lots()) {
-            BigDecimal held = heldForPayment.getOrDefault(lot.getPaymentId(), BigDecimal.ZERO);
-            if (held.signum() == 0) continue;
+            var paymentId = lot.getPaymentId();
+            BigDecimal held = heldForPayment.getOrDefault(paymentId, BigDecimal.ZERO);
             BigDecimal spent = held.min(remaining);
-            lot.settle(held, spent);
-            remaining = remaining.subtract(spent);
+            BigDecimal sharedHold = backing.getOrDefault(paymentId, BigDecimal.ZERO);
+            BigDecimal spentFromBacking = sharedHold.min(reserveShortfall).min(remaining.subtract(spent));
+            if (spentFromBacking.signum() > 0) {
+                backing.put(paymentId, sharedHold.subtract(spentFromBacking));
+                reserveShortfall = reserveShortfall.subtract(spentFromBacking);
+            }
+            BigDecimal spentFromLot = spent.add(spentFromBacking);
+            if (held.signum() > 0 || spentFromLot.signum() > 0) lot.settle(held, spentFromLot);
+            remaining = remaining.subtract(spentFromLot);
         }
         remaining = remaining.subtract(freeAvailable).max(BigDecimal.ZERO);
         for (var lot : balance.lots()) {
             if (remaining.signum() == 0) break;
             if (!lot.getExpiresAt().isAfter(balance.now())) continue;
-            BigDecimal spent = lot.available().min(remaining);
+            BigDecimal spent = lot.available().subtract(backing.getOrDefault(lot.getPaymentId(), BigDecimal.ZERO)).min(remaining);
             lot.settle(BigDecimal.ZERO, spent);
             remaining = remaining.subtract(spent);
         }
@@ -117,10 +144,31 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
 
     private record LockedBalance(AiTokenAccount account, List<PaymentTopUp> lots, LocalDateTime now) {
         void expire() {
+            var backing = reservationBacking();
             for (var lot : lots) {
-                BigDecimal expired = lot.expireAvailable(now);
+                BigDecimal expired = lot.expireAvailable(now, backing.getOrDefault(lot.getPaymentId(), BigDecimal.ZERO));
                 if (expired.signum() > 0) account.expire(expired);
             }
+        }
+
+        BigDecimal freeTotal() {
+            var paid = lots.stream().map(PaymentTopUp::getRemainingTokens).reduce(BigDecimal.ZERO, BigDecimal::add);
+            return account.getGrantedTokens().subtract(account.getUsedTokens()).subtract(paid);
+        }
+
+        Map<String, BigDecimal> reservationBacking() {
+            var reservedPaid = lots.stream().map(PaymentTopUp::getReservedTokens).reduce(BigDecimal.ZERO, BigDecimal::add);
+            var shortfall = account.getReservedTokens().subtract(reservedPaid).subtract(freeTotal().max(BigDecimal.ZERO));
+            var backing = new HashMap<String, BigDecimal>();
+            // An overage can use free tokens already promised to other work. Back that shortfall with paid lots in expiry order.
+            for (var lot : lots) {
+                if (shortfall.signum() <= 0) break;
+                BigDecimal held = lot.available().min(shortfall);
+                if (held.signum() == 0) continue;
+                backing.put(lot.getPaymentId(), held);
+                shortfall = shortfall.subtract(held);
+            }
+            return backing;
         }
 
         BigDecimal freeAvailable() {
