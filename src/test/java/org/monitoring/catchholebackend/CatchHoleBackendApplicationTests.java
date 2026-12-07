@@ -28,6 +28,7 @@ import org.monitoring.catchholebackend.domain.legal.repository.LegalDocumentRepo
 import org.monitoring.catchholebackend.domain.member.repository.MemberRepository;
 import org.monitoring.catchholebackend.domain.member.repository.MemberWithdrawalDataRepository;
 import org.monitoring.catchholebackend.domain.member.repository.MemberWithdrawalRequestRepository;
+import org.monitoring.catchholebackend.domain.paymentreview.repository.PaymentTopUpRepository;
 import org.monitoring.catchholebackend.domain.relationship.repository.RelationshipCandidateRepository;
 import org.monitoring.catchholebackend.domain.relationship.repository.RelationshipEvidenceRepository;
 import org.monitoring.catchholebackend.domain.relationship.repository.RelationshipMentionGroupRepository;
@@ -223,6 +224,9 @@ class CatchHoleBackendApplicationTests {
 
     @MockitoBean
     private AiTokenUsageRepository aiTokenUsageRepository;
+
+    @MockitoBean
+    private PaymentTopUpRepository paymentTopUpRepository;
 
     @MockitoBean
     private FeedbackRepository feedbackRepository;
