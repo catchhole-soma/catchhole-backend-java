@@ -2,6 +2,7 @@ package org.monitoring.catchholebackend.domain.paymentreview;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -198,7 +199,13 @@ class PaymentReviewIntegrationTest {
                 .andExpect(jsonPath("$.data.storeId").value("store-test-fixture"))
                 .andExpect(jsonPath("$.data.ready").value(true))
                 .andExpect(jsonPath("$.data.purchaseConditions", containsString("400만")))
+                .andExpect(jsonPath("$.data.purchaseConditions", containsString("기간이 끝나면 미사용 토큰은 소멸합니다.")))
+                .andExpect(jsonPath("$.data.purchaseConditions", containsString("결제에 사용한 카드의 원결제 취소로만 처리합니다.")))
+                .andExpect(jsonPath("$.data.purchaseConditions", not(containsString("별도 환불 방법"))))
                 .andExpect(jsonPath("$.data.terms", containsString("제7조의2")))
+                .andExpect(jsonPath("$.data.terms", containsString("기간이 끝나면 미사용 토큰은 소멸합니다.")))
+                .andExpect(jsonPath("$.data.terms", containsString("결제에 사용한 카드의 원결제 취소로만 처리합니다.")))
+                .andExpect(jsonPath("$.data.terms", not(containsString("별도 환불 방법"))))
                 .andExpect(jsonPath("$.data.privacy", containsString("유료 구매")));
     }
 
