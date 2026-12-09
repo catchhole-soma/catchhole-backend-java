@@ -497,6 +497,8 @@ class PaymentReviewIntegrationTest {
     @Test
     @DisplayName("허용 회원만 결제창 설정과 유료 약관을 받고 캐시는 금지된다")
     void reviewerReceivesPageAndNoStore() throws Exception {
+        String withdrawalNotice = "계약내용을 받은 날부터 7일 이내에 청약철회할 수 있습니다. "
+                + "충전 토큰이 그보다 늦게 지급된 경우에는 지급일부터 7일 이내에 청약철회할 수 있습니다.";
         mvc.perform(get("/api/v1/payment-reviews/access").header("Authorization", "Bearer " + reviewerToken))
                 .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.data.allowed").value(true));
@@ -505,10 +507,12 @@ class PaymentReviewIntegrationTest {
                 .andExpect(jsonPath("$.data.storeId").value("store-test-fixture"))
                 .andExpect(jsonPath("$.data.ready").value(true))
                 .andExpect(jsonPath("$.data.purchaseConditions", containsString("400만")))
+                .andExpect(jsonPath("$.data.purchaseConditions", containsString(withdrawalNotice)))
                 .andExpect(jsonPath("$.data.purchaseConditions", containsString("기간이 끝나면 미사용 토큰은 소멸합니다.")))
                 .andExpect(jsonPath("$.data.purchaseConditions", containsString("결제에 사용한 카드의 원결제 취소로만 처리합니다.")))
                 .andExpect(jsonPath("$.data.purchaseConditions", not(containsString("별도 환불 방법"))))
                 .andExpect(jsonPath("$.data.terms", containsString("제7조의2")))
+                .andExpect(jsonPath("$.data.terms", containsString(withdrawalNotice)))
                 .andExpect(jsonPath("$.data.terms", containsString("기간이 끝나면 미사용 토큰은 소멸합니다.")))
                 .andExpect(jsonPath("$.data.terms", containsString("결제에 사용한 카드의 원결제 취소로만 처리합니다.")))
                 .andExpect(jsonPath("$.data.terms", not(containsString("별도 환불 방법"))))
