@@ -229,6 +229,15 @@ class CatchHoleBackendApplicationTests {
     private PaymentTopUpRepository paymentTopUpRepository;
 
     @MockitoBean
+    private org.monitoring.catchholebackend.domain.paymentreview.repository.PaidTermsRepository paidTermsRepository;
+
+    @MockitoBean
+    private org.monitoring.catchholebackend.domain.paymentreview.repository.PurchaseConsentRepository purchaseConsentRepository;
+
+    @MockitoBean
+    private org.monitoring.catchholebackend.domain.paymentreview.repository.PaymentRefundRepository paymentRefundRepository;
+
+    @MockitoBean
     private FeedbackRepository feedbackRepository;
 
     @MockitoBean
