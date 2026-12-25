@@ -16,6 +16,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.Optional;
 import java.util.Set;
+import java.util.List;
 import java.util.UUID;
 import org.monitoring.catchholebackend.domain.analysis.entity.AnalysisJob;
 import org.monitoring.catchholebackend.domain.analysis.repository.AnalysisJobRepository;
@@ -57,7 +58,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest
+@SpringBootTest(properties = "springdoc.paths-to-exclude=/test/**")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
@@ -87,6 +88,8 @@ class PaymentReviewIntegrationTest {
         regular = members.saveAndFlush(Member.register("regular@example.com", "hash", null, "일반 회원"));
         reviewerToken = tokens.generateAccessToken(reviewer);
         regularToken = tokens.generateAccessToken(regular);
+        properties.setPublicEnabled(false);
+        properties.setShutdownAt(null);
         properties.setEnabled(true);
         properties.setMemberIds(Set.of(reviewer.getId()));
         properties.setStoreId("store-test-fixture");
@@ -94,6 +97,7 @@ class PaymentReviewIntegrationTest {
         properties.setCheckoutEnabled(false);
         properties.setCheckoutChannelKey("");
         properties.setPortOneApiSecret("");
+        properties.setWebhookSecret("");
     }
 
     @Test
@@ -136,7 +140,7 @@ class PaymentReviewIntegrationTest {
         accounts.saveAndFlush(AiTokenAccount.create(reviewer, 0));
         activateCheckout();
         String id = placeBasicOrder();
-        when(portOne.lookupPaid(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
+        when(portOne.lookup(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
 
         properties.setMemberIds(Set.of(reviewer.getId(), regular.getId()));
         mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
@@ -147,7 +151,7 @@ class PaymentReviewIntegrationTest {
                             .header("Authorization", "Bearer " + reviewerToken))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.data.credited").value(true));
         }
-        verify(portOne).lookupPaid(id);
+        org.mockito.Mockito.verify(portOne, org.mockito.Mockito.times(2)).lookup(id);
         var creditedOrder = topUps.findById(id).orElseThrow();
         assertThat(creditedOrder.getCreatedAt()).isNotNull();
         assertThat(creditedOrder.getUpdatedAt()).isNotNull();
@@ -180,7 +184,7 @@ class PaymentReviewIntegrationTest {
         String id = placeBasicOrder();
         var approved = receipt(id, "LIVE", 2900);
         var paidAt = approved.paidAt().atZoneSameInstant(ZoneId.of("Asia/Seoul")).toLocalDateTime();
-        when(portOne.lookupPaid(id)).thenAnswer(invocation -> {
+        when(portOne.lookup(id)).thenAnswer(invocation -> {
             // Emulate a competing commit while the calling persistence context still has the unpaid order.
             jdbc.update("update payment_top_ups set paid_at = ?, expires_at = ?, remaining_tokens = ? where payment_id = ?",
                     paidAt, paidAt.plusYears(1), 4_000_000, id);
@@ -202,7 +206,7 @@ class PaymentReviewIntegrationTest {
         account.settle(1_000, 1_100);
         activateCheckout();
         String id = placeBasicOrder();
-        when(portOne.lookupPaid(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
+        when(portOne.lookup(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
 
         mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
                         .header("Authorization", "Bearer " + reviewerToken))
@@ -233,7 +237,7 @@ class PaymentReviewIntegrationTest {
 
         activateCheckout();
         String id = placeBasicOrder();
-        when(portOne.lookupPaid(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
+        when(portOne.lookup(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
         mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
                         .header("Authorization", "Bearer " + reviewerToken))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.credited").value(true));
@@ -320,7 +324,9 @@ class PaymentReviewIntegrationTest {
     void unverifiedReceiptDoesNotCreateCredit() throws Exception {
         activateCheckout();
         String id = placeBasicOrder();
-        when(portOne.lookupPaid(id)).thenReturn(Optional.empty())
+        org.mockito.Mockito.doCallRealMethod().when(portOne).verify(
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+        when(portOne.lookup(id)).thenReturn(Optional.empty())
                 .thenReturn(Optional.of(receipt(id, "TEST", 2900)))
                 .thenReturn(Optional.of(receipt(id, "LIVE", 2800)));
         mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
@@ -341,15 +347,15 @@ class PaymentReviewIntegrationTest {
         activateCheckout();
         String id = placeBasicOrder();
         var order = topUps.findById(id).orElseThrow();
-        var nextCheck = LocalDateTime.now(ZoneId.of("Asia/Seoul")).minusSeconds(1);
+        var nextCheck = LocalDateTime.now(ZoneId.of("Asia/Seoul")).minusSeconds(1).withNano(123456789);
         ReflectionTestUtils.setField(order, "nextCheckAt", nextCheck);
         topUps.flush();
-        when(portOne.lookupPaid(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
+        when(portOne.lookup(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
 
         topUpService.reconcilePendingOrders();
         topUpService.reconcilePendingOrders();
 
-        verify(portOne).lookupPaid(id);
+        verify(portOne).lookup(id);
         assertThat(order.getPaidAt()).isNotNull();
         assertThat(order.getRemainingTokens()).isEqualByComparingTo("4000000");
     }
@@ -379,16 +385,103 @@ class PaymentReviewIntegrationTest {
         assertThat(account.remainingTokens()).isEqualByComparingTo("300");
     }
 
+    @Test
+    void publishedTermsGatePublicCheckoutAndConsentIsIdempotent() throws Exception {
+        properties.setPublicEnabled(true);
+        properties.setEnabled(false);
+        mvc.perform(get("/api/v1/payment-reviews/terms")).andExpect(status().isNotFound());
+        activateCheckout();
+        mvc.perform(get("/api/v1/payment-reviews/terms"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.consentVersion").value("fixture-v1"));
+        var auth = "Bearer " + regularToken;
+        var secret = properties.getWebhookSecret();
+        properties.setWebhookSecret("");
+        mvc.perform(get("/api/v1/payment-reviews/access").header("Authorization", auth))
+                .andExpect(jsonPath("$.data.purchaseAllowed").value(false));
+        properties.setWebhookSecret(secret);
+        mvc.perform(get("/api/v1/payment-reviews/page").header("Authorization", auth))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.ready").value(false))
+                .andExpect(jsonPath("$.data.verifiedCheckout").value(true))
+                .andExpect(jsonPath("$.data.terms").value("약관"))
+                .andExpect(jsonPath("$.data.channelKey").value("channel-key-live-fixture"));
+        String body = """
+                {"productId":"basic","requestId":"%s","consentVersion":"fixture-v1","acceptedTerms":true}
+                """.formatted(UUID.randomUUID());
+        var endpoint = "/api/v1/payment-reviews/top-ups";
+        for (String invalid : List.of(body.replace("true", "false"), body.replace("true", "null"), body.replace("true", "1"))) {
+            mvc.perform(post(endpoint).header("Authorization", auth)
+                    .contentType(MediaType.APPLICATION_JSON).content(invalid)).andExpect(status().isBadRequest());
+        }
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post(endpoint).header("Authorization", auth)
+                    .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isOk());
+        }
+        jdbc.update("insert into paid_terms (version, effective_at, purchase_conditions, terms, privacy) values (?, ?, ?, ?, ?)", "fixture-v2",
+                LocalDateTime.now().minusHours(2), "변경 조건", "변경 약관", "개인정보");
+        mvc.perform(post(endpoint).header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isOk());
+        mvc.perform(post(endpoint).header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON).content(body.replace("fixture-v1", "fixture-v2")))
+                .andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("select count(*) from payment_purchase_consents where member_id = ?",
+                Integer.class, regular.getId())).isEqualTo(1);
+        for (String invalid : List.of(body.replace("basic", "double"), body.replace("fixture-v1", "old"))) {
+            mvc.perform(post(endpoint).header("Authorization", auth)
+                    .contentType(MediaType.APPLICATION_JSON).content(invalid)).andExpect(status().isConflict());
+        }
+        properties.setPublicEnabled(false);
+        properties.setCheckoutEnabled(false);
+        mvc.perform(get("/api/v1/payment-reviews/access").header("Authorization", auth))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.historyAllowed").value(true))
+                .andExpect(jsonPath("$.data.purchaseAllowed").value(false));
+        mvc.perform(get("/api/v1/payment-reviews/history/top-ups").header("Authorization", auth))
+                .andExpect(status().isOk());
+        mvc.perform(post(endpoint).header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isServiceUnavailable());
+    }
+
+    @Test
+    void recoversMissedCancellationAfterSalesClose() throws Exception {
+        activateCheckout();
+        String id = placeBasicOrder();
+        var paid = receipt(id, "LIVE", 2900);
+        when(portOne.lookup(id)).thenReturn(Optional.of(paid));
+        mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
+                .header("Authorization", "Bearer " + reviewerToken)).andExpect(status().isOk());
+        properties.setCheckoutEnabled(false);
+        properties.setEnabled(false);
+        var order = topUps.findById(id).orElseThrow();
+        ReflectionTestUtils.setField(order, "nextCheckAt", LocalDateTime.now(ZoneId.of("Asia/Seoul")).minusMinutes(1).withNano(123456789));
+        topUps.flush();
+        when(portOne.lookup(id)).thenReturn(Optional.of(new PaidReceipt(id, paid.storeId(), paid.channelKey(),
+                "LIVE", "INICIS_V2", "V2", "KRW", "PaymentMethodCard", 0, 2900, 0, 2900, paid.paidAt())));
+        topUpService.reconcilePendingOrders();
+        topUpService.reconcilePendingOrders();
+        org.mockito.Mockito.verify(portOne, org.mockito.Mockito.times(2)).lookup(id);
+        mvc.perform(post("/api/v1/payment-reviews/top-ups/{id}/confirm", id)
+                .header("Authorization", "Bearer " + reviewerToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.credited").value(false))
+                .andExpect(jsonPath("$.data.status").value("CANCELLED"));
+        assertThat(order.getCancelledAmount()).isEqualTo(2900);
+        assertThat(order.getRemainingTokens()).isZero();
+    }
+
     private void activateCheckout() {
+        jdbc.update("insert into paid_terms (version, effective_at, purchase_conditions, terms, privacy) values (?, ?, ?, ?, ?)", "fixture-v1",
+                LocalDateTime.now().minusDays(1), "조건", "약관", "개인정보");
         properties.setCheckoutEnabled(true);
         properties.setCheckoutChannelKey("channel-key-live-fixture");
         properties.setPortOneApiSecret("synthetic-fixture");
+        properties.setWebhookSecret("whsec_" + java.util.Base64.getEncoder().encodeToString(
+                "local-test-webhook".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 
     private String placeBasicOrder() throws Exception {
         var result = mvc.perform(post("/api/v1/payment-reviews/top-ups")
                         .header("Authorization", "Bearer " + reviewerToken)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"productId\":\"basic\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                                {"productId":"basic","requestId":"%s","consentVersion":"fixture-v1","acceptedTerms":true}
+                                """.formatted(UUID.randomUUID())))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.amount").value(2900))
                 .andReturn();
         return new com.fasterxml.jackson.databind.ObjectMapper().readTree(result.getResponse().getContentAsString())

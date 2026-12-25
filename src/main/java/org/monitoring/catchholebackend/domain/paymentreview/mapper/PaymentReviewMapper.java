@@ -4,28 +4,21 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenUsageRepository.SettledDebit;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenPurpose;
-import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewAccessResponse;
+import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaidTermsResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewHistoryResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewPageResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentTopUpHistoryResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentTopUpOrderResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.entity.PaymentTopUp;
-import org.monitoring.catchholebackend.global.config.paymentreview.PaymentReviewProperties;
 import org.springframework.stereotype.Component;
 
 @Component
 public class PaymentReviewMapper {
-    public PaymentReviewAccessResponse toAccessResponse(boolean allowed) {
-        return new PaymentReviewAccessResponse(allowed);
-    }
-
-    public PaymentReviewPageResponse toPageResponse(PaymentReviewProperties properties,
-            String conditions, String terms, String privacy) {
-        String storeId = properties.getStoreId().trim();
-        String channelKey = properties.getChannelKey().trim();
-        return new PaymentReviewPageResponse(storeId, channelKey,
-                !properties.isCheckoutEnabled() && storeId.startsWith("store-") && channelKey.startsWith("channel-key-"),
-                conditions, terms, privacy, properties.isVerifiedCheckoutReady());
+    public PaymentReviewPageResponse toPageResponse(PaidTermsResponse documents,
+            String storeId, String channelKey, boolean test, boolean live) {
+        return new PaymentReviewPageResponse(storeId, channelKey, test,
+                documents.purchaseConditions(), documents.terms(), documents.privacy(), live,
+                live ? documents.consentVersion() : "");
     }
 
     public PaymentTopUpOrderResponse toOrderResponse(PaymentTopUp order) {

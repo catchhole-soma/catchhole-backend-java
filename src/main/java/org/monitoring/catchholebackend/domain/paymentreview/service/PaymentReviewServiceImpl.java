@@ -3,7 +3,9 @@ package org.monitoring.catchholebackend.domain.paymentreview.service;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import java.util.Optional;
 import java.util.UUID;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenUsageRepository;
 import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenService;
@@ -11,9 +13,13 @@ import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenChargePolicy;
 import org.monitoring.catchholebackend.domain.aitoken.type.AiTokenUsageStatus;
 import org.monitoring.catchholebackend.domain.auth.security.MemberPrincipal;
 import org.monitoring.catchholebackend.domain.member.type.MemberStatus;
+import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaidTermsResponse;
+import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewAccessResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewHistoryResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentReviewPageResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.mapper.PaymentReviewMapper;
+import org.monitoring.catchholebackend.domain.paymentreview.repository.PaidTermsRepository;
+import org.monitoring.catchholebackend.domain.paymentreview.repository.PaymentTopUpRepository;
 import org.monitoring.catchholebackend.global.config.paymentreview.PaymentReviewProperties;
 import org.monitoring.catchholebackend.global.exception.AppException;
 import org.monitoring.catchholebackend.global.exception.CommonErrorCode;
@@ -33,13 +39,18 @@ public class PaymentReviewServiceImpl implements PaymentReviewService {
     private final PaymentReviewMapper mapper;
     private final AiTokenService aiTokenService;
     private final AiTokenUsageRepository usageRepository;
+    private final PaidTermsRepository publications;
+    private final PaymentTopUpRepository orders;
     private final String conditions;
     private final String terms;
     private final String privacy;
 
     public PaymentReviewServiceImpl(
             PaymentReviewProperties properties, PaymentReviewMapper mapper,
-            AiTokenService aiTokenService, AiTokenUsageRepository usageRepository) throws IOException {
+            AiTokenService aiTokenService, AiTokenUsageRepository usageRepository,
+            PaidTermsRepository publications, PaymentTopUpRepository orders) throws IOException {
+        this.publications = publications;
+        this.orders = orders;
         this.properties = properties;
         this.mapper = mapper;
         this.aiTokenService = aiTokenService;
@@ -51,14 +62,60 @@ public class PaymentReviewServiceImpl implements PaymentReviewService {
 
     @Override
     public boolean isAllowed(MemberPrincipal member) {
-        return member != null && member.status() == MemberStatus.ACTIVE && properties.isEnabled()
-                && properties.getMemberIds().contains(member.memberId());
+        return getAccess(member).allowed();
+    }
+
+    @Override
+    public PaymentReviewAccessResponse getAccess(MemberPrincipal member) {
+        if (member == null || member.status() != MemberStatus.ACTIVE) {
+            return new PaymentReviewAccessResponse(false, false, false);
+        }
+        boolean reviewer = isReviewer(member);
+        boolean purchase = canPurchase(reviewer) && currentTerms().isPresent();
+        boolean history = reviewer || purchase || orders.existsByMemberId(member.memberId());
+        return new PaymentReviewAccessResponse(history, history, purchase);
+    }
+
+    private boolean isReviewer(MemberPrincipal member) {
+        return properties.isEnabled() && properties.getMemberIds().contains(member.memberId());
+    }
+
+    private boolean canPurchase(boolean reviewer) {
+        var shutdown = properties.getShutdownAt();
+        return (reviewer || properties.isPublicEnabled()) && properties.isVerifiedCheckoutReady()
+                && (shutdown == null || now().isBefore(shutdown));
+    }
+
+    private LocalDateTime now() {
+        return LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+    }
+
+    private Optional<PaidTermsResponse> currentTerms() {
+        return publications.findFirstByEffectiveAtLessThanEqualOrderByEffectiveAtDesc(now())
+                .map(row -> new PaidTermsResponse(row.getVersion(), row.getPurchaseConditions(),
+                        row.getTerms(), row.getPrivacy()));
+    }
+
+    @Override
+    public PaidTermsResponse getPublishedTerms() {
+        return currentTerms().orElseThrow(() -> new AppException(CommonErrorCode.RESOURCE_NOT_FOUND));
     }
 
     @Override
     public PaymentReviewPageResponse getPage(MemberPrincipal member) {
         if (!isAllowed(member)) throw new AppException(CommonErrorCode.AUTH_FORBIDDEN);
-        return mapper.toPageResponse(properties, conditions, terms, privacy);
+        boolean reviewer = isReviewer(member);
+        var published = currentTerms();
+        boolean live = canPurchase(reviewer) && published.isPresent();
+        String store = properties.getStoreId().trim();
+        String testKey = properties.getChannelKey().trim();
+        boolean test = reviewer && !properties.isCheckoutEnabled()
+                && store.startsWith("store-") && testKey.startsWith("channel-key-");
+        var documents = published.orElseGet(() -> reviewer
+                ? new PaidTermsResponse("", conditions, terms, privacy)
+                : new PaidTermsResponse("", "", "", ""));
+        return mapper.toPageResponse(documents, live || test ? store : "",
+                live ? properties.getCheckoutChannelKey().trim() : test ? testKey : "", test, live);
     }
 
     @Override

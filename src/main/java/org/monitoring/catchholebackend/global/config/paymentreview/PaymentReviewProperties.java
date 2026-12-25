@@ -1,5 +1,7 @@
 package org.monitoring.catchholebackend.global.config.paymentreview;
 
+import io.portone.sdk.server.webhook.WebhookVerifier;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.Getter;
@@ -11,6 +13,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "payment-review")
 public class PaymentReviewProperties {
     private boolean enabled;
+    private boolean publicEnabled;
+    private LocalDateTime shutdownAt;
+    private String webhookSecret = "";
     private Set<Long> memberIds = new HashSet<>();
     private String storeId = "";
     private String channelKey = "";
@@ -19,7 +24,17 @@ public class PaymentReviewProperties {
     private String portOneApiSecret = "";
 
     public boolean isVerifiedCheckoutReady() {
-        return checkoutEnabled && !portOneApiSecret.isBlank()
+        if (!checkoutEnabled || !isLookupReady() || webhookSecret == null || webhookSecret.isBlank()) return false;
+        try {
+            new WebhookVerifier(webhookSecret);
+            return true;
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
+    }
+
+    public boolean isLookupReady() {
+        return !portOneApiSecret.isBlank()
                 && storeId.trim().startsWith("store-") && checkoutChannelKey.trim().startsWith("channel-key-")
                 && !channelKey.trim().equals(checkoutChannelKey.trim());
     }

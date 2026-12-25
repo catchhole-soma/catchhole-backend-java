@@ -63,8 +63,15 @@ public class AiTokenAccount extends BaseEntity {
         return new AiTokenAccount(member, defaultGrant);
     }
 
+    @Column(nullable = false, precision = 22, scale = 2)
+    private BigDecimal frozenTokens = BigDecimal.ZERO;
+
+    public void changeFrozen(BigDecimal delta) {
+        frozenTokens = frozenTokens.add(delta);
+    }
+
     public BigDecimal remainingTokens() {
-        return grantedTokens.subtract(usedTokens).subtract(reservedTokens).max(BigDecimal.ZERO);
+        return grantedTokens.subtract(usedTokens).subtract(reservedTokens).subtract(frozenTokens).max(BigDecimal.ZERO);
     }
 
     /**

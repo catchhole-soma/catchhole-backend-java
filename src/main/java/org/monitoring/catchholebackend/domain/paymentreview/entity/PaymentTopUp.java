@@ -37,7 +37,19 @@ public class PaymentTopUp extends BaseEntity {
     private BigDecimal reservedTokens = BigDecimal.ZERO;
     @Column(nullable = false, precision = 22, scale = 2)
     private BigDecimal expiredTokens = BigDecimal.ZERO;
+    @Column(nullable = false, precision = 22, scale = 2)
+    private BigDecimal frozenTokens = BigDecimal.ZERO;
+    @Column(nullable = false, precision = 22, scale = 2)
+    private BigDecimal recoveredTokens = BigDecimal.ZERO;
+    private int cancelledAmount;
+    private boolean refundReview;
+    private LocalDateTime nextShutdownCheckAt;
     private LocalDateTime paidAt;
+
+    public void deferShutdown() {
+        nextShutdownCheckAt = LocalDateTime.now().plusMinutes(1);
+    }
+
     private LocalDateTime expiresAt;
     @Column(nullable = false)
     private LocalDateTime nextCheckAt;
@@ -63,7 +75,38 @@ public class PaymentTopUp extends BaseEntity {
     }
 
     public BigDecimal available() {
-        return remainingTokens.subtract(reservedTokens);
+        return remainingTokens.subtract(reservedTokens).subtract(frozenTokens);
+    }
+
+    public void markRefundReview() {
+        refundReview = true;
+    }
+
+    public void reviewOrphanedReservation() {
+        if (memberId == null && reservedTokens.signum() > 0) refundReview = true;
+    }
+
+    public void freeze(BigDecimal tokens) {
+        frozenTokens = tokens;
+    }
+
+    public void recordCancellation(int cumulativeAmount, BigDecimal recovered, boolean review) {
+        cancelledAmount = cumulativeAmount;
+        recoveredTokens = recoveredTokens.add(recovered);
+        remainingTokens = remainingTokens.subtract(recovered);
+        refundReview = review;
+    }
+
+    public int refundableAmount() {
+        int prorated = remainingTokens.multiply(BigDecimal.valueOf(amount))
+                .divide(BigDecimal.valueOf(creditedTokens), 0, java.math.RoundingMode.CEILING).intValueExact();
+        return Math.min(amount - cancelledAmount, prorated);
+    }
+
+    public BigDecimal recoveryDelta(int cumulativeAmount) {
+        return BigDecimal.valueOf(creditedTokens).multiply(BigDecimal.valueOf(cumulativeAmount))
+                .divide(BigDecimal.valueOf(amount), 2, java.math.RoundingMode.CEILING)
+                .subtract(recoveredTokens).max(BigDecimal.ZERO);
     }
 
     public void reserve(BigDecimal amount) {

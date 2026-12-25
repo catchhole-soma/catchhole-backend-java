@@ -2,7 +2,7 @@ package org.monitoring.catchholebackend.domain.paymentreview.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(description = "허용된 심사 회원에게만 제공하는 결제창 설정과 구매·법률 문서. 결제 승인이나 사용량 지급 응답이 아닙니다.")
+@Schema(description = "허용된 회원에게 제공하는 결제창 설정과 구매·법률 문서. 결제 승인이나 사용량 지급 응답이 아닙니다.")
 public record PaymentReviewPageResponse(
         @Schema(description = "PortOne 상점 ID. 비밀 API 키가 아닙니다.", example = "store-example", requiredMode = Schema.RequiredMode.REQUIRED)
         String storeId,
@@ -17,6 +17,7 @@ public record PaymentReviewPageResponse(
         @Schema(description = "심사 상품에 적용할 개인정보처리방침 Markdown 원문", requiredMode = Schema.RequiredMode.REQUIRED)
         String privacy,
         @Schema(description = "사용량 지급과 연결된 실연동 주문을 서버에서 발급할지 여부")
-        boolean verifiedCheckout
+        boolean verifiedCheckout,
+        String consentVersion
 ) {
 }

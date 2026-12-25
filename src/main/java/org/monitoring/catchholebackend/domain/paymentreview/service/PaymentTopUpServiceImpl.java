@@ -2,18 +2,22 @@ package org.monitoring.catchholebackend.domain.paymentreview.service;
 
 import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
+import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenAccountRepository;
 import org.monitoring.catchholebackend.domain.aitoken.service.AiTokenBalanceService;
 import org.monitoring.catchholebackend.domain.auth.security.MemberPrincipal;
 import org.monitoring.catchholebackend.domain.member.repository.MemberRepository;
 import org.monitoring.catchholebackend.domain.member.type.MemberStatus;
 import org.monitoring.catchholebackend.domain.paymentreview.client.PortOnePaymentClient;
-import org.monitoring.catchholebackend.domain.paymentreview.client.PortOnePaymentClient.PaidReceipt;
+import org.monitoring.catchholebackend.domain.paymentreview.dto.request.PaymentTopUpRequest;
+import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentTopUpConfirmResponse;
+import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentTopUpConfirmResponse.Status;
+import org.monitoring.catchholebackend.domain.paymentreview.entity.PurchaseConsent;
+import org.monitoring.catchholebackend.domain.paymentreview.repository.PurchaseConsentRepository;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentTopUpHistoryResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.dto.response.PaymentTopUpOrderResponse;
 import org.monitoring.catchholebackend.domain.paymentreview.entity.PaymentTopUp;
@@ -42,8 +46,11 @@ public class PaymentTopUpServiceImpl implements PaymentTopUpService {
     private final PaymentReviewService access;
     private final PaymentReviewProperties properties;
     private final PaymentTopUpRepository orders;
+    private final PurchaseConsentRepository consents;
+    private final PaymentRefundService refunds;
     private final MemberRepository members;
     private final AiTokenBalanceService balance;
+    private final AiTokenAccountRepository accounts;
     private final PortOnePaymentClient portOne;
     private final PaymentReviewMapper mapper;
     private final TransactionTemplate transaction;
@@ -51,28 +58,46 @@ public class PaymentTopUpServiceImpl implements PaymentTopUpService {
 
     @Override
     @Transactional
-    public PaymentTopUpOrderResponse createTopUpOrder(MemberPrincipal viewer, String productId) {
+    public PaymentTopUpOrderResponse createTopUpOrder(MemberPrincipal viewer, PaymentTopUpRequest request) {
         requireAccess(viewer);
-        requireCheckout();
-        Product product = PRODUCTS.get(productId);
+        if (!Boolean.TRUE.equals(request.acceptedTerms()) || request.requestId() == null) {
+            throw new AppException(CommonErrorCode.REQUEST_INVALID_ARGUMENT);
+        }
+        Product product = PRODUCTS.get(request.productId());
         if (product == null) throw new AppException(CommonErrorCode.REQUEST_INVALID_ARGUMENT);
         var member = members.findByIdForUpdate(viewer.memberId())
                 .orElseThrow(() -> new AppException(CommonErrorCode.AUTH_FORBIDDEN));
         if (member.getStatus() != MemberStatus.ACTIVE) throw new AppException(CommonErrorCode.AUTH_FORBIDDEN);
+        // Serialize retries across API servers before checking the member-scoped request key.
+        var page = access.getPage(viewer);
+        if (!page.verifiedCheckout()) throw new AppException(PaymentTopUpError.PAYMENT_CHECKOUT_UNAVAILABLE);
+        var previous = consents.findByMemberIdAndRequestId(viewer.memberId(), request.requestId());
+        if (previous.isPresent()) {
+            var consent = previous.get();
+            if (!consent.getProductId().equals(request.productId())
+                    || !consent.getConsentVersion().equals(request.consentVersion())) {
+                throw new AppException(PaymentTopUpError.PAYMENT_CONSENT_MISMATCH);
+            }
+            return mapper.toOrderResponse(orders.findById(consent.getPaymentId()).orElseThrow());
+        }
+        if (!page.consentVersion().equals(request.consentVersion())) {
+            throw new AppException(PaymentTopUpError.PAYMENT_CONSENT_MISMATCH);
+        }
+        var acceptedAt = now();
         var order = PaymentTopUp.order(viewer.memberId(), properties.getStoreId().trim(),
-                properties.getCheckoutChannelKey().trim(), product.name(), product.amount(), product.tokens(), now());
-        return mapper.toOrderResponse(orders.save(order));
+                properties.getCheckoutChannelKey().trim(), product.name(), product.amount(), product.tokens(), acceptedAt);
+        var saved = orders.saveAndFlush(order);
+        consents.save(new PurchaseConsent(saved, request, acceptedAt));
+        return mapper.toOrderResponse(saved);
     }
 
     @Override
-    public boolean confirmTopUp(MemberPrincipal viewer, String paymentId) {
+    public PaymentTopUpConfirmResponse confirmTopUp(MemberPrincipal viewer, String paymentId) {
         requireAccess(viewer);
         if (!PAYMENT_ID.matcher(paymentId).matches()) throw new AppException(CommonErrorCode.REQUEST_INVALID_ARGUMENT);
         var order = orders.findByPaymentIdAndMemberId(paymentId, viewer.memberId())
                 .orElseThrow(() -> new AppException(CommonErrorCode.RESOURCE_NOT_FOUND));
-        if (order.getPaidAt() != null) return true;
-        requireCheckout();
-        return confirmFromProvider(order);
+        return new PaymentTopUpConfirmResponse(syncStatus(order));
     }
 
     @Override
@@ -91,68 +116,82 @@ public class PaymentTopUpServiceImpl implements PaymentTopUpService {
         return mapper.toTopUpHistoryResponse(page, nextCursor);
     }
 
-    // Recovers an approval even if the buyer closes the tab before the redirect.
+    // Separate batches prevent old unpaid orders from starving cancellation checks.
     @Scheduled(fixedDelay = 30000)
     public void reconcilePendingOrders() {
-        if (!properties.isEnabled() || !properties.isVerifiedCheckoutReady()) return;
+        if (!properties.isLookupReady()) return;
         var now = now();
-        for (var order : orders.findByPaidAtIsNullAndMemberIdIsNotNullAndNextCheckAtLessThanEqualOrderByNextCheckAt(
-                now, PageRequest.of(0, 8))) {
+        var batch = PageRequest.of(0, 8);
+        for (var order : orders.findByPaidAtIsNullAndNextCheckAtLessThanEqualOrderByNextCheckAt(now, batch)) {
             var auditTime = LocalDateTime.now();
             var next = order.getCreatedAt().isAfter(auditTime.minusDays(1)) ? now.plusMinutes(5) : now.plusHours(1);
-            if (!Boolean.TRUE.equals(transaction.execute(status ->
-                    orders.pushNextCheck(order.getPaymentId(), now, next, auditTime) == 1))) {
-                continue;
-            }
-            try {
-                confirmFromProvider(order);
-            } catch (AppException e) {
-                // The order remains pending; do not expose or store the raw provider response.
-            }
+            checkDueOrder(order, now, next);
+        }
+        for (var order : orders.findPaidForReconciliation(now, batch)) {
+            checkDueOrder(order, now, now.plusHours(6));
         }
     }
 
-    private boolean confirmFromProvider(PaymentTopUp snapshot) {
-        var approval = portOne.lookupPaid(snapshot.getPaymentId());
-        if (approval.isEmpty()) return false;
+    private void checkDueOrder(PaymentTopUp order, LocalDateTime now, LocalDateTime next) {
+        // A single conditional update claims the due row and moves it into the future.
+        // Compare against the database deadline, since the managed timestamp may have extra precision.
+        if (!Boolean.TRUE.equals(transaction.execute(status -> orders.pushNextCheck(
+                order.getPaymentId(), now, next, LocalDateTime.now()) == 1))) {
+            return;
+        }
+        try {
+            sync(order);
+        } catch (AppException e) {
+            // The next scheduled lookup retries without exposing the provider response.
+        }
+    }
+
+    public boolean sync(PaymentTopUp snapshot) {
+        return syncStatus(snapshot) != Status.PENDING;
+    }
+
+    private Status syncStatus(PaymentTopUp snapshot) {
+        if (!properties.isLookupReady()) throw new AppException(PaymentTopUpError.PAYMENT_LOOKUP_UNAVAILABLE);
+        var approval = portOne.lookup(snapshot.getPaymentId());
+        if (approval.isEmpty()) return Status.PENDING;
         var receipt = approval.get();
-        verify(snapshot, receipt);
-        return Boolean.TRUE.equals(transaction.execute(status -> {
-            var member = members.findByIdForUpdate(snapshot.getMemberId()).orElse(null);
-            if (member == null || member.getStatus() != MemberStatus.ACTIVE) return false;
-            var order = orders.findByPaymentIdAndMemberId(snapshot.getPaymentId(), member.getId()).orElseThrow();
-            // Open EntityManager in View may still hold the unpaid snapshot loaded before this lock.
-            entityManager.refresh(order);
-            if (order.getPaidAt() != null) return true;
-            var approvedAt = receipt.paidAt().atZoneSameInstant(KOREA).toLocalDateTime();
-            balance.creditTopUp(order, approvedAt);
-            return true;
-        }));
-    }
-
-    private void verify(PaymentTopUp expected, PaidReceipt receipt) {
-        if (!expected.getPaymentId().equals(receipt.paymentId())
-                || !expected.getStoreId().equals(receipt.storeId())
-                || !expected.getChannelKey().equals(receipt.channelKey())
-                || !"LIVE".equals(receipt.channelType()) || !"INICIS_V2".equals(receipt.provider())
-                || !"V2".equals(receipt.version()) || !"KRW".equals(receipt.currency())
-                || !"PaymentMethodCard".equals(receipt.method())
-                || receipt.installments() < 0 || receipt.installments() > 1
-                || receipt.total() != expected.getAmount() || receipt.paid() != expected.getAmount()
-                || receipt.cancelled() != 0 || receipt.paidAt() == null
-                || receipt.paidAt().isAfter(OffsetDateTime.now().plusMinutes(1))
-                || receipt.paidAt().isBefore(expected.getCreatedAt().atZone(ZoneId.systemDefault())
-                        .toOffsetDateTime().minusMinutes(1))) {
-            throw new AppException(PaymentTopUpError.PAYMENT_RECEIPT_MISMATCH);
-        }
+        portOne.verify(snapshot, receipt);
+        return transaction.execute(status -> {
+            var member = snapshot.getMemberId() == null ? null
+                    : members.findByIdForUpdate(snapshot.getMemberId()).orElse(null);
+            // Lock the account without reconciling lots until the cached order has been refreshed.
+            if (member != null) {
+                accounts.findByMemberId(member.getId()).ifPresent(account -> {
+                    entityManager.flush();
+                    entityManager.refresh(account, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+                });
+            }
+            var order = orders.findById(snapshot.getPaymentId()).orElseThrow();
+            // Refresh the snapshot after the member lock. Withdrawal may have cleared the owner.
+            entityManager.refresh(order, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+            if (order.getPaidAt() == null) {
+                if (receipt.paidAt() == null) {
+                    order.markRefundReview();
+                    return Status.REVIEW;
+                }
+                var approvedAt = receipt.paidAt().atZoneSameInstant(KOREA).toLocalDateTime();
+                if (order.getMemberId() == null) {
+                    order.credit(approvedAt);
+                } else {
+                    if (member == null || member.getStatus() != MemberStatus.ACTIVE) return Status.PENDING;
+                    balance.creditTopUp(order, approvedAt);
+                }
+            }
+            refunds.reconcile(receipt);
+            if (order.isRefundReview()) return Status.REVIEW;
+            if (order.getCancelledAmount() > 0) return Status.CANCELLED;
+            if (order.getFrozenTokens().signum() > 0) return Status.PENDING;
+            return Status.CREDITED;
+        });
     }
 
     private void requireAccess(MemberPrincipal viewer) {
         if (!access.isAllowed(viewer)) throw new AppException(CommonErrorCode.AUTH_FORBIDDEN);
-    }
-
-    private void requireCheckout() {
-        if (!properties.isVerifiedCheckoutReady()) throw new AppException(PaymentTopUpError.PAYMENT_CHECKOUT_UNAVAILABLE);
     }
 
     private static HistoryCursor toCursor(String cursor) {
