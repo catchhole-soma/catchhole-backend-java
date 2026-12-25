@@ -1,5 +1,6 @@
 package org.monitoring.catchholebackend.domain.aitoken.service;
 
+import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -34,6 +35,12 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
     private final PaymentTopUpRepository topUps;
     private final AiTokenProperties properties;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private EntityManager entityManager;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.monitoring.catchholebackend.global.config.paymentreview.PaymentReviewProperties payments;
+
     @Override
     public AiTokenAccount lockAccountForMember(Long memberId) {
         return lockBalance(memberId).account();
@@ -56,6 +63,9 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
     @Override
     public void reserveUsage(AiTokenUsage usage) {
         var balance = lockBalance(usage.getMember().getId());
+        if (payments != null && payments.getShutdownAt() != null && !balance.now().isBefore(payments.getShutdownAt())) {
+            throw new AppException(org.monitoring.catchholebackend.domain.aitoken.exception.AiTokenErrorCode.AI_TOKEN_QUOTA_EXHAUSTED);
+        }
         BigDecimal paidAmount = usage.getReservedCharge().subtract(balance.freeAvailable()).max(BigDecimal.ZERO);
         var backing = balance.reservationBacking();
         balance.account().reserve(usage.getReservedCharge());
@@ -88,7 +98,7 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
             BigDecimal spentFromBacking = sharedHold.min(reserveShortfall).min(remaining.subtract(spentFromHold));
             reserveShortfall = reserveShortfall.subtract(spentFromBacking);
             BigDecimal spentFromLot = spentFromHold.add(spentFromBacking);
-            if (lot.getExpiresAt().isAfter(balance.now())) {
+            if (!lot.isRefundReview() && lot.getExpiresAt().isAfter(balance.now())) {
                 BigDecimal unreserved = lot.available().subtract(sharedHold);
                 spentFromLot = spentFromLot.add(unreserved.min(remaining.subtract(spentFromLot)));
             }
@@ -117,7 +127,18 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
         // All mutations of credited purchases follow the same account row lock.
         var lots = topUps.findByMemberIdAndPaidAtIsNotNullAndRemainingTokensGreaterThanOrderByExpiresAtAscPaymentIdAsc(
                 memberId, BigDecimal.ZERO);
-        var balance = new LockedBalance(account, lots, LocalDateTime.now(KOREA));
+        // An HTTP request can retain lots from the previous transaction across a provider call.
+        // Reload under the account lock before reconciling any lot, including other purchases.
+        if (entityManager != null && !lots.isEmpty()) {
+            entityManager.flush();
+            entityManager.refresh(account);
+            lots.forEach(entityManager::refresh);
+        }
+        var now = LocalDateTime.now(KOREA);
+        if (payments != null && payments.getShutdownAt() != null && now.isAfter(payments.getShutdownAt())) {
+            now = payments.getShutdownAt();
+        }
+        var balance = new LockedBalance(account, lots, now);
         balance.reconcilePaidLots();
         return balance;
     }
@@ -141,6 +162,11 @@ public class AiTokenBalanceServiceImpl implements AiTokenBalanceService {
             var measuredDebt = freeTotal().negate().max(BigDecimal.ZERO);
             for (var lot : lots) {
                 var protectedForReservations = backing.getOrDefault(lot.getPaymentId(), BigDecimal.ZERO);
+                if (lot.isRefundReview()) {
+                    var freeze = lot.available().subtract(protectedForReservations);
+                    lot.freeze(lot.getFrozenTokens().add(freeze));
+                    account.changeFrozen(freeze);
+                }
                 var usedBeforeRelease = lot.available().subtract(protectedForReservations).min(measuredDebt);
                 if (usedBeforeRelease.signum() > 0) {
                     lot.settle(BigDecimal.ZERO, usedBeforeRelease);
