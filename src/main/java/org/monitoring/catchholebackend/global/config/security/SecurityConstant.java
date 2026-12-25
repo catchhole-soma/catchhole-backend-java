@@ -31,7 +31,8 @@ public final class SecurityConstant {
     };
 
     public static final String[] PUBLIC_LEGAL_DOCUMENT_URLS = {
-            "/api/v1/legal-documents/**"
+            "/api/v1/legal-documents/**",
+            "/api/v1/payment-reviews/terms"
     };
 
     // 공용 도감 파일만 공개한다. 도감 검색과 작품의 이미지 변경은 인증을 유지한다.

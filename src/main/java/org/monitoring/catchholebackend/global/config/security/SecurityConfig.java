@@ -82,6 +82,7 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(SecurityConstant.PUBLIC_URLS).permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/payment-reviews/webhook").permitAll()
                         .requestMatchers(SecurityConstant.ADMIN_URLS).hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
