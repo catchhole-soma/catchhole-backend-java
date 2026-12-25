@@ -201,5 +201,8 @@ payment-review:
   store-id: ${PAYMENT_REVIEW_STORE_ID:}
   channel-key: ${PAYMENT_REVIEW_CHANNEL_KEY:}
   checkout-enabled: ${PAYMENT_REVIEW_CHECKOUT_ENABLED:false}
+  public-enabled: ${PAYMENT_REVIEW_PUBLIC_ENABLED:false}
+  shutdown-at: ${PAYMENT_REVIEW_SHUTDOWN_AT:}
   checkout-channel-key: ${PAYMENT_REVIEW_CHECKOUT_CHANNEL_KEY:}
   port-one-api-secret: ${PAYMENT_REVIEW_PORT_ONE_API_SECRET:}
+  webhook-secret: ${PAYMENT_REVIEW_WEBHOOK_SECRET:}
