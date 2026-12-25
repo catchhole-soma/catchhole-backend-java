@@ -347,7 +347,7 @@ class PaymentReviewIntegrationTest {
         activateCheckout();
         String id = placeBasicOrder();
         var order = topUps.findById(id).orElseThrow();
-        var nextCheck = LocalDateTime.now(ZoneId.of("Asia/Seoul")).minusSeconds(1);
+        var nextCheck = LocalDateTime.now(ZoneId.of("Asia/Seoul")).minusSeconds(1).withNano(123456789);
         ReflectionTestUtils.setField(order, "nextCheckAt", nextCheck);
         topUps.flush();
         when(portOne.lookup(id)).thenReturn(Optional.of(receipt(id, "LIVE", 2900)));
@@ -451,7 +451,7 @@ class PaymentReviewIntegrationTest {
         properties.setCheckoutEnabled(false);
         properties.setEnabled(false);
         var order = topUps.findById(id).orElseThrow();
-        ReflectionTestUtils.setField(order, "nextCheckAt", LocalDateTime.now(ZoneId.of("Asia/Seoul")).minusMinutes(1));
+        ReflectionTestUtils.setField(order, "nextCheckAt", LocalDateTime.now(ZoneId.of("Asia/Seoul")).minusMinutes(1).withNano(123456789));
         topUps.flush();
         when(portOne.lookup(id)).thenReturn(Optional.of(new PaidReceipt(id, paid.storeId(), paid.channelKey(),
                 "LIVE", "INICIS_V2", "V2", "KRW", "PaymentMethodCard", 0, 2900, 0, 2900, paid.paidAt())));

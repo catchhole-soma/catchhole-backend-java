@@ -133,8 +133,10 @@ public class PaymentTopUpServiceImpl implements PaymentTopUpService {
     }
 
     private void checkDueOrder(PaymentTopUp order, LocalDateTime now, LocalDateTime next) {
+        // A single conditional update claims the due row and moves it into the future.
+        // Compare against the database deadline, since the managed timestamp may have extra precision.
         if (!Boolean.TRUE.equals(transaction.execute(status -> orders.pushNextCheck(
-                order.getPaymentId(), order.getNextCheckAt(), now, next, LocalDateTime.now()) == 1))) {
+                order.getPaymentId(), now, next, LocalDateTime.now()) == 1))) {
             return;
         }
         try {

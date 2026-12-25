@@ -50,7 +50,7 @@ public interface PaymentTopUpRepository extends JpaRepository<PaymentTopUp, Stri
     @Modifying
     @Query("""
             update PaymentTopUp o set o.nextCheckAt = :next, o.updatedAt = :updatedAt
-            where o.paymentId = :paymentId and o.nextCheckAt = :expected and o.nextCheckAt <= :now
+            where o.paymentId = :paymentId and o.nextCheckAt <= :now
             """)
-    int pushNextCheck(String paymentId, LocalDateTime expected, LocalDateTime now, LocalDateTime next, LocalDateTime updatedAt);
+    int pushNextCheck(String paymentId, LocalDateTime now, LocalDateTime next, LocalDateTime updatedAt);
 }
