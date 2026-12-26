@@ -45,6 +45,11 @@ public class PaymentTopUp extends BaseEntity {
     private boolean refundReview;
     private LocalDateTime nextShutdownCheckAt;
     private LocalDateTime paidAt;
+    private LocalDateTime withdrawalAt;
+
+    public void recordWithdrawal(LocalDateTime requestedAt) {
+        if (withdrawalAt == null) withdrawalAt = requestedAt;
+    }
 
     public void deferShutdown() {
         nextShutdownCheckAt = LocalDateTime.now().plusMinutes(1);
@@ -119,6 +124,7 @@ public class PaymentTopUp extends BaseEntity {
     }
 
     public BigDecimal expireAvailable(LocalDateTime now, BigDecimal backingForReservations) {
+        if (withdrawalAt != null && withdrawalAt.isBefore(now)) now = withdrawalAt;
         if (expiresAt.isAfter(now)) return BigDecimal.ZERO;
         var expired = available().subtract(backingForReservations);
         remainingTokens = remainingTokens.subtract(expired);

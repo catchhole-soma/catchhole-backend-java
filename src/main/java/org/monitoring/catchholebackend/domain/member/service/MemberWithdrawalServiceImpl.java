@@ -1,6 +1,7 @@
 package org.monitoring.catchholebackend.domain.member.service;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import lombok.RequiredArgsConstructor;
 import org.monitoring.catchholebackend.domain.auth.repository.RefreshTokenRepository;
 import org.monitoring.catchholebackend.domain.member.dto.request.MemberWithdrawalCreateRequest;
@@ -11,6 +12,7 @@ import org.monitoring.catchholebackend.domain.member.exception.MemberErrorCode;
 import org.monitoring.catchholebackend.domain.member.mapper.MemberWithdrawalMapper;
 import org.monitoring.catchholebackend.domain.member.repository.MemberRepository;
 import org.monitoring.catchholebackend.domain.member.repository.MemberWithdrawalRequestRepository;
+import org.monitoring.catchholebackend.domain.paymentreview.service.PaymentRefundService;
 import org.monitoring.catchholebackend.global.exception.AppException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class MemberWithdrawalServiceImpl implements MemberWithdrawalService {
 
     private final MemberRepository memberRepository;
+    private final PaymentRefundService refunds;
     private final MemberWithdrawalRequestRepository withdrawalRequestRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
@@ -48,7 +51,9 @@ public class MemberWithdrawalServiceImpl implements MemberWithdrawalService {
                     .orElseThrow(() -> new IllegalStateException("회원 탈퇴 요청 상태가 사라졌습니다.")));
         }
 
-        LocalDateTime requestedAt = LocalDateTime.now();
+        // Match the database timestamp precision on the initial response and on retries.
+        LocalDateTime requestedAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
+        refunds.recordWithdrawal(memberId, requestedAt);
         member.startPurging();
         MemberWithdrawalRequest withdrawalRequest = withdrawalRequestRepository.save(
                 MemberWithdrawalRequest.request(memberId, requestedAt)

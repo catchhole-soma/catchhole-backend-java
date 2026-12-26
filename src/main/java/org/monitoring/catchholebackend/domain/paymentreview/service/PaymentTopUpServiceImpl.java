@@ -169,6 +169,7 @@ public class PaymentTopUpServiceImpl implements PaymentTopUpService {
             var order = orders.findById(snapshot.getPaymentId()).orElseThrow();
             // Refresh the snapshot after the member lock. Withdrawal may have cleared the owner.
             entityManager.refresh(order, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+            boolean lateApproval = order.getPaidAt() == null && order.getMemberId() == null;
             if (order.getPaidAt() == null) {
                 if (receipt.paidAt() == null) {
                     order.markRefundReview();
@@ -183,6 +184,7 @@ public class PaymentTopUpServiceImpl implements PaymentTopUpService {
                 }
             }
             refunds.reconcile(receipt);
+            if (lateApproval) refunds.enqueueLateApproval(order);
             if (order.isRefundReview()) return Status.REVIEW;
             if (order.getCancelledAmount() > 0) return Status.CANCELLED;
             if (order.getFrozenTokens().signum() > 0) return Status.PENDING;

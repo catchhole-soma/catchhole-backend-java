@@ -11,6 +11,7 @@ import org.monitoring.catchholebackend.domain.member.repository.MemberRepository
 import org.monitoring.catchholebackend.domain.member.repository.MemberWithdrawalDataRepository;
 import org.monitoring.catchholebackend.domain.member.repository.MemberWithdrawalRequestRepository;
 import org.monitoring.catchholebackend.domain.member.type.MemberWithdrawalStatus;
+import org.monitoring.catchholebackend.domain.paymentreview.service.PaymentRefundService;
 import org.monitoring.catchholebackend.domain.work.service.MemberWorkPurgeCoordinator;
 import org.monitoring.catchholebackend.domain.work.service.MemberWorkPurgeProgress;
 import org.monitoring.catchholebackend.global.config.memberwithdrawal.MemberWithdrawalProperties;
@@ -31,6 +32,7 @@ public class MemberWithdrawalProcessor {
 
     private final MemberWithdrawalRequestRepository withdrawalRequestRepository;
     private final MemberRepository memberRepository;
+    private final PaymentRefundService refunds;
     private final MemberWithdrawalDataRepository withdrawalDataRepository;
     private final MemberWorkPurgeCoordinator workPurgeCoordinator;
     private final MemberWithdrawalProperties properties;
@@ -90,6 +92,7 @@ public class MemberWithdrawalProcessor {
             return;
         }
 
+        refunds.enqueueWithdrawal(member.getId(), withdrawalRequest.getRequestedAt());
         withdrawalDataRepository.purgeMemberReferences(member.getId(), now);
         memberRepository.delete(member);
         memberRepository.flush();

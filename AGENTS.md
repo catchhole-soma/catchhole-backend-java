@@ -1275,4 +1275,5 @@ feat(global): 공통 응답 구조 및 전역 예외 핸들러 추가
 
 - 일반 판매는 기본 OFF인 PAYMENT_REVIEW_PUBLIC_ENABLED와 PAYMENT_REVIEW_CHECKOUT_ENABLED, LIVE 설정 및 유효 게시본이 모두 필요하다. 심사 회원의 TEST 결제창은 별도이며 일반 회원에게 TEST 키를 노출하지 않는다. PAYMENT_REVIEW_SHUTDOWN_AT은 KST 신규 판매 종료 시각이다. 기존 주문 조회와 승인·취소 복구는 판매 플래그와 분리한다.
 - V129 paid_terms는 게시본만 추가하는 테이블이다. 문서별 초안과 가입 동의를 혼용하지 않으며 공개 API와 주문이 같은 버전을 사용한다. 회원 잠금 안에서 payment_purchase_consents에 주문별 명시 동의와 요청 UUID를 기록해 여러 서버의 재시도에서도 중복 주문을 막는다. 게시·판매 절차는 docs/paid-launch.md를 따른다.
+- V130은 탈퇴 접수 시각을 주문에 KST로 기록한다. 회원 잠금 → 토큰 계정 잠금 → 주문 순서로 잔여분을 확인하고 회원 파기 트랜잭션에서 환불을 먼저 저장한다. PG 장애가 파기를 지연시키지 않도록 커밋 후 복구 스케줄러만 취소를 요청한다. 지연 승인과 수동 검토는 docs/paid-launch.md를 따른다.
 - PAYMENT_REVIEW_WEBHOOK_SECRET은 서버에서만 사용한다. 서명 검증과 승인·취소 재조회를 거쳐 거래를 확정하고, V128 환불 요청을 동일 식별자로 복구한다. 여러 트랜잭션이 한 요청의 영속성 컨텍스트를 공유할 수 있어 계정 잠금 뒤 미소진 구매분을 다시 읽는다.

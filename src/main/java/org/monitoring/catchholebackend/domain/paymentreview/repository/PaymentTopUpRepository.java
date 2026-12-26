@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface PaymentTopUpRepository extends JpaRepository<PaymentTopUp, String> {
+    List<PaymentTopUp> findByMemberIdOrderByPaymentId(Long memberId);
+
     boolean existsByMemberId(Long memberId);
 
     @Query("""
