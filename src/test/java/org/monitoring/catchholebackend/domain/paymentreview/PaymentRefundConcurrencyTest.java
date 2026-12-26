@@ -11,6 +11,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.monitoring.catchholebackend.domain.aitoken.entity.AiTokenAccount;
 import org.monitoring.catchholebackend.domain.aitoken.repository.AiTokenAccountRepository;
@@ -140,6 +141,7 @@ class PaymentRefundConcurrencyTest {
     }
 
     @Test
+    @DisplayName("탈퇴 시 무료분과 만료분을 제외하고 유효한 구매별 잔액을 환불 접수한다")
     void withdrawalQueuesEachUnexpiredLotAndExcludesFreeAndExpiredTokens() {
         var second = transaction.execute(tx -> {
             var full = purchase();
@@ -164,6 +166,7 @@ class PaymentRefundConcurrencyTest {
     }
 
     @Test
+    @DisplayName("검토 대상 주문이 복구 배치를 채워도 정상 환불을 처리한다")
     void reviewOrdersCannotStarveRecoveryBatch() {
         transaction.executeWithoutResult(tx -> {
             for (int i = 0; i < 8; i++) {
@@ -185,6 +188,7 @@ class PaymentRefundConcurrencyTest {
     }
 
     @Test
+    @DisplayName("회원 삭제 후 취소 요청이 시간 초과되면 같은 요청 ID로 복구한다")
     void detachedPaymentRecoversWithSameRequestAfterTimeout() {
         withdraw();
         var request = requests.findFirstByPaymentIdOrderByCreatedAtDesc(id).orElseThrow();
@@ -206,6 +210,7 @@ class PaymentRefundConcurrencyTest {
     }
 
     @Test
+    @DisplayName("탈퇴 시 기존 환불 요청을 유지하고 미해결 예약은 검토 대상으로 표시한다")
     void withdrawalPreservesExistingRequestAndFlagsUnresolvedReservations() {
         when(portOne.lookup(id)).thenReturn(java.util.Optional.empty());
         var pending = refunds.request(viewer, id, 2900, BigDecimal.valueOf(4_000_000));
@@ -229,6 +234,7 @@ class PaymentRefundConcurrencyTest {
     }
 
     @Test
+    @DisplayName("회원 삭제 후 승인된 주문은 이미 취소된 금액을 제외하고 한 번만 환불 접수한다")
     void approvalAfterDeletionQueuesOnlyUncancelledAmountOnce() {
         var pending = purchase();
         withdraw();
@@ -248,6 +254,7 @@ class PaymentRefundConcurrencyTest {
     }
 
     @Test
+    @DisplayName("파기 중 만료된 구매분은 탈퇴 시점 기준으로 환불하고 롤백 후 재시도해도 중복 접수하지 않는다")
     void expiryDuringPurgeDoesNotEraseEligibleBalanceAndRollbackDoesNotDuplicateRequests() {
         requestWithdrawal();
         var cutoff = orders.findById(id).orElseThrow().getWithdrawalAt();
@@ -268,6 +275,7 @@ class PaymentRefundConcurrencyTest {
     }
 
     @Test
+    @DisplayName("전액 사용한 구매분은 탈퇴 시 환불을 접수하지 않는다")
     void fullyConsumedPaidLotDoesNotCreateRefund() {
         transaction.executeWithoutResult(tx -> accounts.findByMemberId(viewer.memberId()).orElseThrow()
                 .settle(BigDecimal.ZERO, BigDecimal.valueOf(4_000_100)));
@@ -278,6 +286,7 @@ class PaymentRefundConcurrencyTest {
     }
 
     @Test
+    @DisplayName("회원 삭제 후 취소가 확정 거절되면 수동 검토 대상으로 표시한다")
     void definitiveRejectionAfterDeletionIsVisibleForManualReview() {
         withdraw();
         properties.setPortOneApiSecret("local-test");
@@ -293,6 +302,7 @@ class PaymentRefundConcurrencyTest {
     }
 
     @Test
+    @DisplayName("탈퇴 전에 조회한 승인은 회원 삭제 후 주문 상태를 다시 읽고 환불 접수한다")
     void approvalLoadedBeforeWithdrawalRefreshesDetachedOrderBeforeEnqueue() {
         var pending = purchase();
         var paymentId = pending.getPaymentId();
