@@ -1,6 +1,7 @@
 package org.monitoring.catchholebackend.domain.member.service;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import lombok.RequiredArgsConstructor;
 import org.monitoring.catchholebackend.domain.auth.repository.RefreshTokenRepository;
 import org.monitoring.catchholebackend.domain.member.dto.request.MemberWithdrawalCreateRequest;
@@ -50,7 +51,8 @@ public class MemberWithdrawalServiceImpl implements MemberWithdrawalService {
                     .orElseThrow(() -> new IllegalStateException("회원 탈퇴 요청 상태가 사라졌습니다.")));
         }
 
-        LocalDateTime requestedAt = LocalDateTime.now();
+        // Match the database timestamp precision on the initial response and on retries.
+        LocalDateTime requestedAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
         refunds.recordWithdrawal(memberId, requestedAt);
         member.startPurging();
         MemberWithdrawalRequest withdrawalRequest = withdrawalRequestRepository.save(

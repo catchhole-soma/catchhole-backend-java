@@ -118,6 +118,7 @@ class PaymentRefundConcurrencyTest {
         orders.findByMemberIdOrderByPaymentId(viewer.memberId()).forEach(o -> detachedIds.add(o.getPaymentId()));
         var request = new MemberWithdrawalCreateRequest("password123", "회원 탈퇴");
         var first = withdrawal.requestWithdrawal(viewer.memberId(), request);
+        assertThat(first.requestedAt().getNano() % 1_000).isZero();
         assertThat(withdrawal.requestWithdrawal(viewer.memberId(), request)).isEqualTo(first);
     }
 
