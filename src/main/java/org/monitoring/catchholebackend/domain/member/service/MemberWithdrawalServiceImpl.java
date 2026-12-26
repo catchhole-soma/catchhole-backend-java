@@ -11,6 +11,7 @@ import org.monitoring.catchholebackend.domain.member.exception.MemberErrorCode;
 import org.monitoring.catchholebackend.domain.member.mapper.MemberWithdrawalMapper;
 import org.monitoring.catchholebackend.domain.member.repository.MemberRepository;
 import org.monitoring.catchholebackend.domain.member.repository.MemberWithdrawalRequestRepository;
+import org.monitoring.catchholebackend.domain.paymentreview.service.PaymentRefundService;
 import org.monitoring.catchholebackend.global.exception.AppException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class MemberWithdrawalServiceImpl implements MemberWithdrawalService {
 
     private final MemberRepository memberRepository;
+    private final PaymentRefundService refunds;
     private final MemberWithdrawalRequestRepository withdrawalRequestRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
@@ -49,6 +51,7 @@ public class MemberWithdrawalServiceImpl implements MemberWithdrawalService {
         }
 
         LocalDateTime requestedAt = LocalDateTime.now();
+        refunds.recordWithdrawal(memberId, requestedAt);
         member.startPurging();
         MemberWithdrawalRequest withdrawalRequest = withdrawalRequestRepository.save(
                 MemberWithdrawalRequest.request(memberId, requestedAt)

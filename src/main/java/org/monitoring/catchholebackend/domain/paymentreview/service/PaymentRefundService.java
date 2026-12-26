@@ -5,6 +5,7 @@ import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,8 @@ import org.monitoring.catchholebackend.global.exception.CommonErrorCode;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
@@ -80,6 +83,66 @@ public class PaymentRefundService {
         }
     }
 
+    // Both withdrawal steps run under the member lock. Keep the account lock until commit
+    // so a concurrent settlement cannot change the lots after the final snapshot.
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordWithdrawal(Long memberId, LocalDateTime requestedAt) {
+        accounts.findByMemberId(memberId);
+        markOrders(memberId, requestedAt);
+    }
+
+    private List<PaymentTopUp> markOrders(Long memberId, LocalDateTime requestedAt) {
+        var cutoff = requestedAt.atZone(ZoneId.systemDefault()).withZoneSameInstant(KOREA).toLocalDateTime();
+        var purchases = orders.findByMemberIdOrderByPaymentId(memberId);
+        entities.flush();
+        for (var order : purchases) {
+            entities.refresh(order, LockModeType.PESSIMISTIC_WRITE);
+            order.recordWithdrawal(cutoff);
+        }
+        return purchases;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void enqueueWithdrawal(Long memberId, LocalDateTime requestedAt) {
+        var account = accounts.findByMemberId(memberId).orElse(null);
+        var purchases = markOrders(memberId, requestedAt);
+        if (account != null && !purchases.isEmpty()) balances.lockAccountForMember(memberId);
+        for (var order : purchases) {
+            if (order.getPaidAt() != null) enqueueRemaining(order, account);
+        }
+        // The caller deletes the account through JDBC in this transaction.
+        entities.flush();
+    }
+
+    // A verified payment can arrive after FK detachment. It was never credited to an account.
+    void enqueueLateApproval(PaymentTopUp order) {
+        if (order.getWithdrawalAt() == null) return;
+        order.expireAvailable(LocalDateTime.now(KOREA), BigDecimal.ZERO);
+        enqueueRemaining(order, null);
+    }
+
+    private void enqueueRemaining(PaymentTopUp order, AiTokenAccount account) {
+        if (order.isRefundReview() || order.refundableAmount() == 0) return;
+        if (order.getReservedTokens().signum() > 0 || (account != null && account.getReservedTokens().signum() > 0)) {
+            order.markRefundReview();
+            return;
+        }
+        var latest = refunds.findFirstByPaymentIdOrderByCreatedAtDesc(order.getPaymentId()).orElse(null);
+        if (latest != null && latest.getStatus() == Status.PROCESSING) return;
+        if (order.getFrozenTokens().signum() > 0) {
+            order.markRefundReview();
+            return;
+        }
+        var locked = new Locked(order, account, latest);
+        enqueue(locked, locked.response());
+    }
+
+    private RefundResponse enqueue(Locked locked, RefundResponse quote) {
+        locked.freeze(quote.tokens());
+        var request = refunds.save(new PaymentRefund(locked.order(), quote.amount(), quote.tokens(), Status.PROCESSING));
+        return new Locked(locked.order(), locked.account(), request).response();
+    }
+
     public RefundResponse quote(MemberPrincipal viewer, String paymentId) {
         requireAccess(viewer);
         return transaction.execute(tx -> lock(paymentId, viewer.memberId()).response());
@@ -103,9 +166,7 @@ public class PaymentRefundService {
             if (owner != null && (amount != quote.amount() || tokens.compareTo(quote.tokens()) != 0)) {
                 throw new AppException(PaymentTopUpError.PAYMENT_REFUND_QUOTE_CHANGED);
             }
-            locked.freeze(quote.tokens());
-            var request = refunds.save(new PaymentRefund(locked.order(), quote.amount(), quote.tokens(), Status.PROCESSING));
-            return new Locked(locked.order(), locked.account(), request).response();
+            return enqueue(locked, quote);
         });
         if (response.status() != Status.PROCESSING) return response;
         process(paymentId, response.requestId());
@@ -141,7 +202,9 @@ public class PaymentRefundService {
     private void process(String paymentId, UUID requestId) {
         try {
             var pending = transaction.execute(tx -> {
-                var latest = lock(paymentId, null).latest();
+                var locked = lock(paymentId, null);
+                if (locked.order().isRefundReview()) return null;
+                var latest = locked.latest();
                 if (latest == null || !requestId.equals(latest.getRequestId()) || latest.getStatus() != Status.PROCESSING) {
                     return null;
                 }
@@ -180,6 +243,7 @@ public class PaymentRefundService {
     private void failIfPending(Locked locked, UUID requestId) {
         if (!requestId.equals(locked.latest().getRequestId()) || locked.latest().getStatus() != Status.PROCESSING) return;
         locked.latest().finish(Status.FAILED);
+        if (locked.order().getWithdrawalAt() != null) locked.order().markRefundReview();
         locked.freeze(BigDecimal.ZERO);
     }
 
@@ -223,7 +287,7 @@ public class PaymentRefundService {
     public void recover() {
         if (properties.getPortOneApiSecret().isBlank()) return;
         var page = PageRequest.of(0, 8);
-        for (var pending : refunds.findByStatusAndNextCheckAtLessThanEqualOrderByNextCheckAt(
+        for (var pending : refunds.findRecoverable(
                 Status.PROCESSING, LocalDateTime.now(), page)) {
             process(pending.getPaymentId(), pending.getRequestId());
         }
